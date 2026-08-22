@@ -11,7 +11,7 @@ from django.urls import reverse
 
 from rest_framework import serializers
 
-from openforms.formio.typing import Component
+from formio import ComponentDict
 from openforms.plugins.plugin import AbstractBasePlugin
 from openforms.typing import JSONPrimitive
 from openforms.utils.mixins import JsonSchemaSerializerMixin
@@ -86,7 +86,7 @@ class RequiredGroupFields(TypedDict):
     error_message: str
 
 
-type RequiredCustomerFields = tuple[list[Component], list[RequiredGroupFields]]
+type RequiredCustomerFields = tuple[list[ComponentDict], list[RequiredGroupFields]]
 
 
 class BasePlugin[F: TextChoices](ABC, AbstractBasePlugin):

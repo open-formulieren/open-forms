@@ -406,6 +406,7 @@ class FormDesignerRegressionTests(E2ETestCase):
                             "id": "8cffdc85-9a26-40d3-82ec-f1a1b4aa5b5a",
                             "type": "fieldset",
                             "key": "fieldset",
+                            "label": "Fieldset",
                             "components": [
                                 {
                                     "id": "5efda90e-ba5b-4af9-a52f-3e623190a7b0",

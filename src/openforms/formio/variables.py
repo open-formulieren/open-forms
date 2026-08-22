@@ -1,17 +1,23 @@
-from collections.abc import Collection, Iterator
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
 from django.template import TemplateSyntaxError
 
+import msgspec
 import structlog
+from typing_extensions import deprecated
 
-from formio import FormioData
-from openforms.formio.typing import FormioConfiguration
+from formio import (
+    AnyComponent,
+    ComponentDict,
+    FormioConfig,
+    FormioData,
+    get_template_trace_context,
+)
+from formio.typing import ComponentValue
 from openforms.template import extract_variables_used, parse, render_from_string
 from openforms.typing import JSONValue
-from openforms.utils.helpers import recursively_apply_function
 
-from .datastructures import FormioConfigurationWrapper
 from .typing import Component
 
 logger = structlog.stdlib.get_logger(__name__)
@@ -30,16 +36,20 @@ SUPPORTED_TEMPLATE_PROPERTIES = (
 )
 
 
-def render(formio_bit: JSONValue, context: dict) -> JSONValue:
-    return recursively_apply_function(formio_bit, render_from_string, context=context)
+def _render_and_force_str(source: str, context: Mapping[str, ComponentValue]) -> str:
+    result = render_from_string(source, context)
+    # Slice the SafeString to force it into a normal string.
+    return result[:]
 
 
+@deprecated("replaced by AnyComponent.iter_template_attributes")
 def iter_template_properties(component: Component) -> Iterator[tuple[str, JSONValue]]:
     """
     Return an iterator over the formio component properties that are template-enabled.
 
     Each item returns a tuple with the key and value of the formio component.
     """
+
     # no server-side template evaluation here
     if component["type"] == "softRequiredErrors":
         return
@@ -58,7 +68,7 @@ class ComponentTemplateSyntaxError:
 
 
 def get_configuration_template_syntax_errors(
-    configuration: FormioConfiguration,
+    components: Sequence[ComponentDict],
 ) -> Collection[ComponentTemplateSyntaxError]:
     """
     Check the Formio configuration for template syntax errors.
@@ -68,33 +78,38 @@ def get_configuration_template_syntax_errors(
     components are eventually validated.
     """
     errors: list[ComponentTemplateSyntaxError] = []
-    config_wrapper = FormioConfigurationWrapper(
-        configuration=configuration,
-        validate_unique_keys=False,
-    )
-    for component in config_wrapper:
-        for property_name, property_value in iter_template_properties(component):
-            try:
-                recursively_apply_function(property_value, parse)
-            except TemplateSyntaxError:
-                key = component["key"]
-                parents = config_wrapper.get_branch(key)[:-1]
-                errors.append(
-                    ComponentTemplateSyntaxError(
-                        key=key,
-                        label=component.get("label") or key,
-                        property_name=property_name,
-                        parents_representation=" > ".join(
-                            (parent.get("label") or parent["key"]) for parent in parents
-                        ),
-                    )
+    formio_config = FormioConfig(name="<in-memory>", components=components)
+
+    def _parse(source: str) -> None:
+        try:
+            parse(source)
+        except TemplateSyntaxError:
+            trace_context = get_template_trace_context()
+            if trace_context is None:  # pragma: no cover
+                logger.debug("trace_context_unexpectedly_none")
+                return
+            component = trace_context.component
+            key = component.key
+            parents = formio_config.get_parents(key)
+            errors.append(
+                ComponentTemplateSyntaxError(
+                    key=key,
+                    label=component.get_label(),
+                    property_name=trace_context.attribute,
+                    parents_representation=" > ".join(
+                        parent.get_label() for parent in parents
+                    ),
                 )
+            )
+
+    for component in formio_config:
+        component.test_templates_with_trace(do_parse=_parse)
 
     return errors
 
 
 def inject_variables(
-    configuration: FormioConfigurationWrapper,
+    formio_config: FormioConfig,
     values: FormioData,
     keys_with_user_input: Collection[str],
 ) -> None:
@@ -107,7 +122,7 @@ def inject_variables(
     variables, that aren't entered by users, are also resolved and updated. Note that the
     configuration and values are mutated in the process!
 
-    :param configuration: A dictionary containing the static Formio configuration (from
+    :param formio_config: A dictionary containing the static Formio configuration (from
       the form designer)
     :param values: A mapping of variable key to its value (Python native objects)
     :param keys_with_user_input: A collection of component variable keys that contain
@@ -117,52 +132,56 @@ def inject_variables(
     .. todo:: Support getting non-string based configuration from variables, such as
        `validate.required` etc.
     """
-    for component in configuration:
-        for property_name, property_value in iter_template_properties(component):
-            if not property_value:
-                continue
 
-            match property_value:
-                case [str(), *_]:
-                    property_value = [s for s in property_value if isinstance(s, str)]
+    def _render(source: str) -> str:
+        try:
+            return _render_and_force_str(source, context=values.data)
+        except TemplateSyntaxError as exc:
+            logger.debug(
+                "formio.template_evaluation_failure",
+                template=source,
+                exc_info=exc,
+            )
+            # keep the original value on error
+            return source
 
-            try:
-                templated_value = render(property_value, values.data)
-                # Update the component variable along the defaultValue, but only if the
-                # component variable is part of `values` (regarding clearOnHide) and if
-                # there isn't already user-input for the component variable.
-                if (
-                    property_name == "defaultValue"
-                    and component["key"] in values
-                    and component["key"] not in keys_with_user_input
-                ):
-                    values[component["key"]] = templated_value
-            except TemplateSyntaxError as exc:
-                logger.debug(
-                    "formio.template_evaluation_failure",
-                    template=property_value,
-                    exc_info=exc,
-                )
-                # keep the original value on error
-                continue
+    for component in formio_config:
+        key = component.key
+        _original_default_value = getattr(component, "default_value", msgspec.UNSET)
+        component.render_templates(do_render=_render)
 
-            component[property_name] = templated_value
+        # workaround for #6924 - if the default_value of a component changed after
+        # templating, ensure this is reflected in the values.
+        # Update the component variable along the default_value, but only if the
+        # component variable is part of `values` (regarding clearOnHide) and if
+        # there isn't already user-input for the component variable.
+        _new_default_value = getattr(component, "default_value", msgspec.UNSET)
+        _current_value = values.get(key, msgspec.UNSET)
+        if (
+            _new_default_value is not msgspec.UNSET
+            and _new_default_value != _original_default_value
+            and _current_value is not msgspec.UNSET
+            and key not in keys_with_user_input
+        ):
+            values[key] = _new_default_value
 
 
-def extract_variables_from_template_properties(component: Component) -> set[str]:
+def extract_variables_from_template_properties(component: AnyComponent) -> set[str]:
     """
     Extract all variables used in the template expressions of the relevant properties.
 
-    Relevant properties: label, groupLabel, legend, defaultValue, description, html,
-    placeholder, tooltip, data (select), values (radio and selectboxes).
+    Each component type knows which properties can be templated, so we defer to the
+    specialized component.
 
     :param component: Component to extract variables from.
     :return: Set of variable names, empty if no variables were extracted.
     """
     variables: set[str] = set()
-    for _property_name, property_value in iter_template_properties(component):
-        recursively_apply_function(
-            property_value, lambda v: variables.update(extract_variables_used(v))
-        )
+
+    def _extract_variables(source: str) -> None:
+        nonlocal variables
+        variables.update(extract_variables_used(source))
+
+    component.test_templates_with_trace(do_parse=_extract_variables)
 
     return variables

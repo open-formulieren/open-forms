@@ -12,6 +12,7 @@ from rest_framework.reverse import reverse
 from tablib import Dataset
 from unittest_parametrize import ParametrizedTestCase, parametrize
 
+from formio import convert_components, to_python
 from openforms.appointments.models import AppointmentsConfig
 from openforms.authentication.constants import AuthAttribute
 from openforms.authentication.contrib.yivi_oidc.models import AttributeGroup
@@ -1020,6 +1021,7 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
                 )
 
     def test_export_import_export_roundtrip_produces_same_resources(self):
+        self.maxDiff = None
         form = FormFactory.create(generate_minimal_setup=True)
         email_template = ConfirmationEmailTemplateFactory.create(
             form=form, with_tags=True
@@ -1070,10 +1072,12 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
                         "uuid",
                         "url",
                     )
+                    for step in expected_data:
+                        step["configuration"]["components"] = to_python(  # pyright: ignore
+                            convert_components(step["configuration"]["components"])  # pyright: ignore
+                        )
                 case "formDefinitions":
                     _delete_keys("uuid", "url")
-                    # TODO: msgspec rework will also require ignoring the configuration
-                    # field, as it will normalize partial definitions
                 case _:
                     pass
 
@@ -1384,7 +1388,7 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
                         {
                             "url": "",
                             "type": "wms",
-                            "uuid": "",
+                            "uuid": None,
                             "label": "Basisregistratie Adressen en Gebouwen (BAG)",
                             "layers": [],
                         },
@@ -2188,7 +2192,10 @@ class ComponentConversionTests(FormioMixin, TestCase):
             {"conditional": {"eq": 0.555, "show": True, "when": "number"}},
         )
         self.assertFormioComponent(
-            configuration, "textArea3", {"conditional": {"show": None}}
+            configuration,
+            "textArea3",
+            # defaults from formio.base_component.Conditional
+            {"conditional": {"eq": "", "show": None, "when": None}},
         )
         self.assertFormioComponent(
             configuration,

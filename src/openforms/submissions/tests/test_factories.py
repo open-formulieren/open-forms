@@ -3,6 +3,7 @@ from django.utils.translation import override as override_language
 
 from privates.test import temp_private_root
 
+from formio import convert_components, to_python
 from openforms.submissions.tests.factories import SubmissionFactory
 
 
@@ -27,18 +28,22 @@ class SubmissionFactoryTests(TestCase):
         self.assertEqual(len(submission.steps), 1)
 
         actual = list(form.iter_components())
-        expected = [
-            {
-                "key": "foo",
-                "type": "textfield",
-                "label": "Foo Label",
-            },
-            {
-                "key": "bar",
-                "type": "textfield",
-                "label": "Bar",
-            },
-        ]
+        expected = to_python(
+            convert_components(
+                [
+                    {
+                        "key": "foo",
+                        "type": "textfield",
+                        "label": "Foo Label",
+                    },
+                    {
+                        "key": "bar",
+                        "type": "textfield",
+                        "label": "Bar",
+                    },
+                ]
+            )
+        )
         self.assertEqual(actual, expected)
 
     def test_from_components__with_data(self):

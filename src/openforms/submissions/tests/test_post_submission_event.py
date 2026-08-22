@@ -1430,7 +1430,7 @@ class TaskOrchestrationPostSubmissionEventTests(ParametrizedTestCase, TestCase):
 
         with (
             patch(
-                "openforms.formio.components.custom.CustomerProfile.pre_registration_hook",
+                "openforms.formio.components.custom.CustomerProfilePlugin.pre_registration_hook",
                 return_value={},
             ) as mock_profile_pre_registration_hook,
         ):
@@ -1475,7 +1475,7 @@ class TaskOrchestrationPostSubmissionEventTests(ParametrizedTestCase, TestCase):
 
         with (
             patch(
-                "openforms.formio.components.custom.CustomerProfile.pre_registration_hook",
+                "openforms.formio.components.custom.CustomerProfilePlugin.pre_registration_hook",
                 return_value={},
             ) as mock_profile_pre_registration_hook,
         ):
@@ -1535,7 +1535,7 @@ class TaskOrchestrationPostSubmissionEventTests(ParametrizedTestCase, TestCase):
 
         with (
             patch(
-                "openforms.formio.components.custom.CustomerProfile.pre_registration_hook",
+                "openforms.formio.components.custom.CustomerProfilePlugin.pre_registration_hook",
                 return_value={},
             ) as mock_profile_pre_registration_hook,
         ):
@@ -1592,7 +1592,7 @@ class TaskOrchestrationPostSubmissionEventTests(ParametrizedTestCase, TestCase):
 
         with (
             patch(
-                "openforms.formio.components.custom.CustomerProfile.pre_registration_hook",
+                "openforms.formio.components.custom.CustomerProfilePlugin.pre_registration_hook",
                 return_value={},
             ) as mock_profile_pre_registration_hook,
         ):
@@ -1679,7 +1679,7 @@ class TaskOrchestrationPostSubmissionEventTests(ParametrizedTestCase, TestCase):
 
         with (
             patch(
-                "openforms.formio.components.custom.CustomerProfile.pre_registration_hook",
+                "openforms.formio.components.custom.CustomerProfilePlugin.pre_registration_hook",
                 return_value={},
             ) as mock_profile_pre_registration_hook,
         ):
@@ -1726,7 +1726,7 @@ class TaskOrchestrationPostSubmissionEventTests(ParametrizedTestCase, TestCase):
 
         with (
             patch(
-                "openforms.formio.components.custom.CustomerProfile.pre_registration_hook",
+                "openforms.formio.components.custom.CustomerProfilePlugin.pre_registration_hook",
                 return_value={},
             ) as mock_profile_pre_registration_hook,
         ):

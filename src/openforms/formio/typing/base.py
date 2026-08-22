@@ -4,8 +4,10 @@ Base types for more specific component types.
 These are common ancestors for all specific component types.
 """
 
-from collections.abc import Sequence
-from typing import Literal, NotRequired, TypedDict
+from collections.abc import Mapping, Sequence
+from typing import Generic, Literal, NotRequired, TypedDict
+
+from typing_extensions import TypeVar
 
 from openforms.prefill.constants import IdentifierRoles
 from openforms.typing import JSONValue
@@ -115,11 +117,11 @@ class Component(TypedDict):
     tooltip: NotRequired[str]
     description: NotRequired[str]
     hidden: NotRequired[bool]
-    conditional: NotRequired[Conditional]
+    conditional: NotRequired[Conditional | None]
     clearOnHide: NotRequired[bool]
     defaultValue: NotRequired[JSONValue]
     validate: NotRequired[Validate]
-    prefill: NotRequired[PrefillConfiguration]
+    prefill: NotRequired[PrefillConfiguration | None]
     openForms: NotRequired[OpenFormsConfig]
     autocomplete: NotRequired[str]
     placeholder: NotRequired[str]
@@ -128,6 +130,9 @@ class Component(TypedDict):
     faqItems: NotRequired[list[FAQItemsConfiguration]]
 
 
-class FormioConfiguration(TypedDict):
+T = TypeVar("T", bound=Mapping, default=Component)
+
+
+class FormioConfiguration(TypedDict, Generic[T]):
     display: NotRequired[Literal["form"]]
-    components: Sequence[Component]
+    components: Sequence[T]

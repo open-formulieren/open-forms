@@ -1,6 +1,6 @@
 from django.test import TestCase, tag
 
-from openforms.formio.typing import Component
+from formio import ComponentDict
 
 from ...service import format_value
 
@@ -387,7 +387,7 @@ class IssuesTestCase(TestCase):
         unexpected non-string option value. This appears to happen when values are
         numeric and Formio keeps the number datatype instead of converting to string.
         """
-        component: Component = {  # pyright: ignore[reportAssignmentType]
+        component: ComponentDict = {
             "allowCalculateOverride": False,
             "allowMultipleMasks": False,
             "attributes": {},
@@ -469,7 +469,7 @@ class IssuesTestCase(TestCase):
 
     @tag("gh-6649")
     def test_linebreaks_converted_in_pdf_output(self):
-        component: Component = {
+        component: ComponentDict = {
             "type": "textarea",
             "key": "textarea",
             "label": "textarea",

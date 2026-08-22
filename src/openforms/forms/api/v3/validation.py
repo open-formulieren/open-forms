@@ -10,8 +10,8 @@ from json_logic.typing import Primitive
 from rest_framework import serializers
 from rest_framework.exceptions import ErrorDetail
 
+from formio import AnyComponent
 from openforms.formio.service import holds_submission_data
-from openforms.formio.typing import Component
 from openforms.products.constants import ProductSourceChoices
 from openforms.variables.constants import FormVariableDataTypes
 
@@ -36,7 +36,7 @@ def parse_and_validate_logic_actions(
     actions: Sequence[FormLogicActionData],
     *,
     form_type: FormTypeChoices,
-    find_component: Callable[[str], Component | None],
+    find_component: Callable[[str], AnyComponent | None],
     form_variables: Mapping[str, FormVariable],
     step_slug_uuid_mapping: Mapping[str, UUID],
 ) -> ActionsErrors:

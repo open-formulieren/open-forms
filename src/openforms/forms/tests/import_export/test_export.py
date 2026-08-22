@@ -1,5 +1,6 @@
 import json
 import zipfile
+from collections.abc import Sequence
 from io import BytesIO
 
 from django.http import HttpResponse
@@ -9,6 +10,7 @@ from django.utils.translation import gettext_lazy
 import msgspec
 from tablib import Dataset
 
+from formio import ComponentDict, FormioConfig
 from openforms.authentication.constants import AuthAttribute
 from openforms.authentication.tests.factories import AttributeGroupFactory
 from openforms.config.tests.factories import (
@@ -38,6 +40,8 @@ from ..factories import (
 
 
 class ExportTests(TestCase):
+    maxDiff = None
+
     def test_contains_expected_resources(self):
         form = FormFactory.create(authentication_backend="demo")
         form_definition = FormDefinitionFactory.create()
@@ -107,9 +111,15 @@ class ExportTests(TestCase):
             self.assertEqual(
                 form_definition_data["internal_name"], form_definition.internal_name
             )
+            assert isinstance(form_definition_data["configuration"], dict)
+            _components: Sequence[ComponentDict] = form_definition_data[
+                "configuration"
+            ]["components"]  # pyright: ignore[reportAssignmentType]
+            imported_components = FormioConfig(
+                name="imported", components=_components
+            ).components
             self.assertEqual(
-                form_definition_data["configuration"],
-                form_definition.configuration,
+                imported_components, form_definition.formio_config.components
             )
 
         with self.subTest("form steps resource smoketest"):
@@ -199,7 +209,14 @@ class ExportTests(TestCase):
         self.assertEqual(exported_fd["uuid"], str(fd.uuid))
         self.assertEqual(exported_fd["name"], fd.name)
         self.assertEqual(exported_fd["internal_name"], fd.internal_name)
-        self.assertEqual(exported_fd["configuration"], fd.configuration)
+        assert isinstance(exported_fd["configuration"], dict)
+        _components: Sequence[ComponentDict] = exported_fd["configuration"][
+            "components"
+        ]
+        imported_components = FormioConfig(
+            name="imported", components=_components
+        ).components
+        self.assertEqual(imported_components, fd.formio_config.components)
 
     def test_resets_submission_counter(self):
         form = FormFactory.create(submission_counter=10)
@@ -449,7 +466,7 @@ class ExportTests(TestCase):
                         "prefill": {
                             "plugin": "demo",
                             "attribute": "random_number",
-                            "identifier_role": IdentifierRoles.authorizee,
+                            "identifierRole": IdentifierRoles.authorizee,
                         },
                     },
                 ],
@@ -526,7 +543,7 @@ class ExportTests(TestCase):
             self.assertEqual(component_definition["prefill"]["plugin"], "")
             self.assertEqual(component_definition["prefill"]["attribute"], "")
             self.assertEqual(
-                component_definition["prefill"]["identifier_role"], "authorizee"
+                component_definition["prefill"]["identifierRole"], "authorizee"
             )
 
         with self.subTest(excluded="payment"):
@@ -681,15 +698,15 @@ class ExportTests(TestCase):
             self.assertEqual(map1["type"], "map")
             self.assertEqual(map1["tileLayerIdentifier"], "")
             self.assertEqual(len(map1["overlays"]), 1)
-            self.assertEqual(map1["overlays"][0]["uuid"], "")
+            self.assertIsNone(map1["overlays"][0]["uuid"])
             self.assertEqual(map1["overlays"][0]["layers"], [])
 
             self.assertEqual(map2["type"], "map")
             self.assertEqual(map2["tileLayerIdentifier"], "")
             self.assertEqual(len(map2["overlays"]), 2)
-            self.assertEqual(map2["overlays"][0]["uuid"], "")
+            self.assertIsNone(map2["overlays"][0]["uuid"])
             self.assertEqual(map2["overlays"][0]["layers"], [])
-            self.assertEqual(map2["overlays"][1]["uuid"], "")
+            self.assertIsNone(map2["overlays"][1]["uuid"])
             self.assertEqual(map2["overlays"][1]["layers"], [])
 
             # Assert that no mutations of the database content are made

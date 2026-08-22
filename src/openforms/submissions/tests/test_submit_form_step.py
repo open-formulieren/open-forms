@@ -14,6 +14,7 @@ from rest_framework import status
 from rest_framework.reverse import reverse
 from rest_framework.test import APITestCase
 
+from formio import TextField, to_python
 from openforms.forms.tests.factories import (
     FormDefinitionFactory,
     FormFactory,
@@ -77,22 +78,15 @@ class FormStepSubmissionTests(SubmissionsMixin, APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         submission_step = self.submission.submissionstep_set.get()
+        expected_components = [TextField(key="test-key", label="test")]
         self.assertEqual(
             response.json(),
             {
                 "id": str(submission_step.uuid),
                 "slug": self.step1.slug,
                 "formStepUuid": str(self.step1.uuid),
-                "configuration": {
-                    "components": [
-                        {"type": "textfield", "key": "test-key", "label": "test"}
-                    ]
-                },
-                "defaultConfiguration": {
-                    "components": [
-                        {"type": "textfield", "key": "test-key", "label": "test"}
-                    ]
-                },
+                "configuration": {"components": to_python(expected_components)},
+                "defaultConfiguration": {"components": to_python(expected_components)},
                 "data": {"test-key": "example data"},
                 "canSubmit": True,
                 "logicRules": [],
@@ -132,23 +126,15 @@ class FormStepSubmissionTests(SubmissionsMixin, APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         submission_step = self.submission.submissionstep_set.get()
-
+        expected_components = [TextField(key="test-key", label="test")]
         self.assertEqual(
             response.json(),
             {
                 "id": str(submission_step.uuid),
                 "slug": self.step1.slug,
                 "formStepUuid": str(self.step1.uuid),
-                "configuration": {
-                    "components": [
-                        {"type": "textfield", "key": "test-key", "label": "test"}
-                    ]
-                },
-                "defaultConfiguration": {
-                    "components": [
-                        {"type": "textfield", "key": "test-key", "label": "test"}
-                    ]
-                },
+                "configuration": {"components": to_python(expected_components)},
+                "defaultConfiguration": {"components": to_python(expected_components)},
                 "data": {"test-key": "example data"},
                 "canSubmit": True,
                 "logicRules": [],
@@ -371,7 +357,6 @@ class FormStepSubmissionTests(SubmissionsMixin, APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual({"nested": {"key": "some data"}}, response.json()["data"])
-
         state = submission.load_submission_value_variables_state()
         data = state.get_data(submission_step=submission_step, include_unsaved=False)
         self.assertEqual({"nested": {"key": "some data"}}, data)

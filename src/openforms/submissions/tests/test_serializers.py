@@ -1,5 +1,6 @@
 from django.test import TestCase, tag
 
+from formio import Number, TextField
 from openforms.forms.tests.factories import (
     FormLogicFactory,
     FormStepFactory,
@@ -12,6 +13,8 @@ from .factories import SubmissionFactory
 
 
 class SubmissionStepSerializerTests(TestCase):
+    maxDiff = None
+
     @tag("gh-6068")
     def test_formio_validation_does_not_use_outdated_configuration_and_or_values(self):
         step = FormStepFactory.create(
@@ -84,18 +87,12 @@ class SubmissionStepSerializerTests(TestCase):
             {"textfield": "foo", "number": 42, "user_defined": "Initial value"},
             data.data,
         )
-        self.assertEqual(
-            {
-                "components": [
-                    {"type": "textfield", "key": "textfield", "label": "Textfield"},
-                    {
-                        "type": "number",
-                        "key": "number",
-                        "label": "number",
-                        "hidden": False,
-                        "clearOnHide": True,
-                    },
-                ]
-            },
-            submission_step.form_step.form_definition.configuration,
+        updated_components = (
+            submission_step.form_step.form_definition.formio_config.components
         )
+        expected_components = [
+            TextField(key="textfield", label="Textfield"),
+            Number(key="number", label="number", hidden=False, clear_on_hide=True),
+        ]
+
+        self.assertEqual(updated_components, expected_components)

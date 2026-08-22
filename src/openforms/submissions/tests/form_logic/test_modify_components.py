@@ -2,7 +2,10 @@ import unittest
 
 from django.test import TestCase, tag
 
-from openforms.formio.service import FormioData
+from formio import FormioData, Postcode, TextField, to_python
+from formio.components.postcode import PostcodeValidate
+from formio.components.textfield import TextfieldValidate
+from openforms.formio.tests.assertions import FormioMixin
 from openforms.forms.constants import LogicActionTypes
 from openforms.forms.tests.factories import (
     FormFactory,
@@ -15,7 +18,9 @@ from ...form_logic import evaluate_form_logic
 from ..factories import SubmissionFactory, SubmissionStepFactory
 
 
-class ComponentModificationTests(TestCase):
+class ComponentModificationTests(FormioMixin, TestCase):
+    maxDiff = None
+
     def test_change_component_to_hidden(self):
         form = FormFactory.create()
         step1 = FormStepFactory.create(
@@ -81,17 +86,10 @@ class ComponentModificationTests(TestCase):
 
         configuration = evaluate_form_logic(submission, submission_step_2)
 
-        expected = {
-            "components": [
-                {
-                    "type": "textfield",
-                    "key": "step2_textfield1",
-                    "label": "step2_textfield1",
-                    "hidden": True,
-                }
-            ]
-        }
-        self.assertEqual(configuration, expected)
+        expected_components = to_python(
+            [TextField(key="step2_textfield1", label="step2_textfield1", hidden=True)]
+        )
+        self.assertEqual(configuration["components"], expected_components)
 
     @tag("gh-1871", "gh-2340", "gh-2409", "gh-6275")
     def test_hiding_component_empties_its_data(self):
@@ -183,26 +181,24 @@ class ComponentModificationTests(TestCase):
             ),
         )
 
-        expected = {
-            "components": [
-                {
-                    "type": "textfield",
-                    "key": "component1",
-                    "label": "component1",
-                    "hidden": False,
-                    "clearOnHide": True,
-                },
-                {
-                    "type": "textfield",
-                    "key": "component2",
-                    "label": "component2",
-                    "hidden": True,
-                    "clearOnHide": True,
-                    "defaultValue": "default",
-                },
+        expected_components = to_python(
+            [
+                TextField(
+                    key="component1",
+                    label="component1",
+                    hidden=False,
+                    clear_on_hide=True,
+                ),
+                TextField(
+                    key="component2",
+                    label="component2",
+                    hidden=True,
+                    clear_on_hide=True,
+                    default_value="default",
+                ),
             ]
-        }
-        self.assertEqual(configuration, expected)
+        )
+        self.assertEqual(configuration["components"], expected_components)
         # Component is hidden -> value removed from evaluation context -> should not be
         # present in unsaved_data
         self.assertEqual({}, submission_step.unsaved_data)
@@ -255,9 +251,9 @@ class ComponentModificationTests(TestCase):
                         "type": "property",
                         "property": {
                             "type": "object",
-                            "value": "validate",
+                            "value": "validate.required",
                         },
-                        "state": {"required": True},
+                        "state": True,
                     },
                 }
             ],
@@ -277,17 +273,16 @@ class ComponentModificationTests(TestCase):
 
         configuration = evaluate_form_logic(submission, submission_step_2)
 
-        expected = {
-            "components": [
-                {
-                    "type": "textfield",
-                    "key": "surname",
-                    "label": "surname",
-                    "validate": {"required": True},
-                }
+        expected_components = to_python(
+            [
+                TextField(
+                    key="surname",
+                    label="surname",
+                    validate=TextfieldValidate(required=True),
+                )
             ]
-        }
-        self.assertEqual(configuration, expected)
+        )
+        self.assertEqual(configuration["components"], expected_components)
 
     def test_change_component_to_hidden_if_text_contains(self):
         form = FormFactory.create()
@@ -354,17 +349,10 @@ class ComponentModificationTests(TestCase):
 
         configuration = evaluate_form_logic(submission, submission_step_2)
 
-        expected = {
-            "components": [
-                {
-                    "type": "textfield",
-                    "key": "test",
-                    "label": "test",
-                    "hidden": False,
-                }
-            ]
-        }
-        self.assertEqual(configuration, expected)
+        expected_components = to_python(
+            [TextField(key="test", label="test", hidden=False)]
+        )
+        self.assertEqual(configuration["components"], expected_components)
 
     def test_change_component_to_hidden_if_array_contains(self):
         form = FormFactory.create()
@@ -431,17 +419,10 @@ class ComponentModificationTests(TestCase):
 
         configuration = evaluate_form_logic(submission, submission_step_2)
 
-        expected = {
-            "components": [
-                {
-                    "type": "textfield",
-                    "key": "test",
-                    "label": "test",
-                    "hidden": False,
-                }
-            ]
-        }
-        self.assertEqual(configuration, expected)
+        expected_components = to_python(
+            [TextField(key="test", label="test", hidden=False)]
+        )
+        self.assertEqual(configuration["components"], expected_components)
 
     def test_dont_change_component_to_hidden_if_text_does_not_contain(self):
         form = FormFactory.create()
@@ -508,17 +489,10 @@ class ComponentModificationTests(TestCase):
 
         configuration = evaluate_form_logic(submission, submission_step_2)
 
-        expected = {
-            "components": [
-                {
-                    "type": "textfield",
-                    "key": "test",
-                    "label": "test",
-                    "hidden": True,
-                }
-            ]
-        }
-        self.assertEqual(configuration, expected)
+        expected_components = to_python(
+            [TextField(key="test", label="test", hidden=True)]
+        )
+        self.assertEqual(configuration["components"], expected_components)
 
     def test_dont_change_component_to_hidden_if_array_does_not_contain(self):
         form = FormFactory.create()
@@ -585,17 +559,10 @@ class ComponentModificationTests(TestCase):
 
         configuration = evaluate_form_logic(submission, submission_step_2)
 
-        expected = {
-            "components": [
-                {
-                    "type": "textfield",
-                    "key": "test",
-                    "label": "test",
-                    "hidden": True,
-                }
-            ]
-        }
-        self.assertEqual(configuration, expected)
+        expected_components = to_python(
+            [TextField(key="test", label="test", hidden=True)]
+        )
+        self.assertEqual(configuration["components"], expected_components)
 
     def test_extract_value(self):
         form = FormFactory.create()
@@ -653,17 +620,10 @@ class ComponentModificationTests(TestCase):
 
         configuration = evaluate_form_logic(submission, submission_step_2)
 
-        expected = {
-            "components": [
-                {
-                    "type": "textfield",
-                    "key": "step2_textfield1",
-                    "label": "step2_textfield1",
-                    "hidden": False,
-                }
-            ]
-        }
-        self.assertEqual(configuration, expected)
+        expected_components = to_python(
+            [TextField(key="step2_textfield1", label="step2_textfield1", hidden=False)]
+        )
+        self.assertEqual(configuration["components"], expected_components)
         self.assertEqual(
             {"step2_textfield1": "some value"}, submission_step_2.unsaved_data
         )
@@ -716,9 +676,9 @@ class ComponentModificationTests(TestCase):
                         "type": "property",
                         "property": {
                             "type": "json",
-                            "value": "validate",
+                            "value": "validate.required",
                         },
-                        "state": {"required": True},
+                        "state": True,
                     },
                 }
             ],
@@ -739,17 +699,16 @@ class ComponentModificationTests(TestCase):
         configuration = evaluate_form_logic(submission, submission_step_2)
 
         # Expect configuration unchanged
-        expected = {
-            "components": [
-                {
-                    "type": "textfield",
-                    "key": "surname",
-                    "validate": {"required": False},
-                    "label": "surname",
-                }
+        expected_components = to_python(
+            [
+                TextField(
+                    key="surname",
+                    label="surname",
+                    validate=TextfieldValidate(required=False),
+                )
             ]
-        }
-        self.assertEqual(configuration, expected)
+        )
+        self.assertEqual(configuration["components"], expected_components)
 
     def test_change_component_with_nested_components(self):
         form = FormFactory.create()
@@ -890,17 +849,12 @@ class ComponentModificationTests(TestCase):
 
         configuration = evaluate_form_logic(submission, submission_step1)
 
-        # Nothing changed in the current step, because the action in the rule references a component in another step
-        expected = {
-            "components": [
-                {
-                    "type": "textfield",
-                    "key": "step1_textfield",
-                    "label": "step1_textfield",
-                }
-            ]
-        }
-        self.assertEqual(configuration, expected)
+        # Nothing changed in the current step, because the action in the rule references
+        # a component in another step
+        expected_components = to_python(
+            [TextField(key="step1_textfield", label="step1_textfield")]
+        )
+        self.assertEqual(configuration["components"], expected_components)
 
     def test_component_visible_in_frontend(self):
         form = FormFactory.create()
@@ -1004,18 +958,6 @@ class ComponentModificationTests(TestCase):
             form=form,
             form_definition__configuration={
                 "components": [
-                    {
-                        "type": "textfield",
-                        "key": "textFieldA",
-                        "label": "textFieldA",
-                        "hidden": True,
-                        "conditional": {
-                            "eq": "",
-                            "show": "",
-                            "when": None,
-                        },  # show is "" instead of None
-                        "clearOnHide": True,
-                    },
                     {
                         "type": "textfield",
                         "key": "textFieldB",
@@ -1157,17 +1099,9 @@ class ComponentModificationTests(TestCase):
                         "key": "nicePostcode",
                         "label": "nicePostcode",
                         "validate": {
-                            "custom": "",
-                            "unique": False,
                             "pattern": "^[1-9][0-9]{3} ?(?!sa|sd|ss|SA|SD|SS)[a-zA-Z]{2}$",
                             "plugins": [],
-                            "multiple": False,
                             "required": True,
-                            "maxLength": "",
-                            "minLength": "",
-                            "customMessage": "Invalid Postcode",
-                            "customPrivate": False,
-                            "strictDateValidation": False,
                         },
                     }
                 ]
@@ -1202,30 +1136,19 @@ class ComponentModificationTests(TestCase):
 
         configuration = evaluate_form_logic(submission, submission_step)
 
-        expected = {
-            "components": [
-                {
-                    "type": "postcode",
-                    "key": "nicePostcode",
-                    "label": "nicePostcode",
-                    "validate": {
-                        "custom": "",
-                        "unique": False,
-                        "pattern": "^[1-9][0-9]{3} ?(?!sa|sd|ss|SA|SD|SS)[a-zA-Z]{2}$",
-                        "plugins": [],
-                        "multiple": False,
-                        "required": False,  # Changed
-                        "maxLength": "",
-                        "minLength": "",
-                        "customMessage": "Invalid Postcode",
-                        "customPrivate": False,
-                        "strictDateValidation": False,
-                    },
-                }
+        expected_components = to_python(
+            [
+                Postcode(
+                    key="nicePostcode",
+                    label="nicePostcode",
+                    validate=PostcodeValidate(
+                        required=False,  # changed
+                        pattern=r"^[1-9][0-9]{3} ?(?!sa|sd|ss|SA|SD|SS)[a-zA-Z]{2}$",
+                    ),
+                )
             ]
-        }
-
-        self.assertEqual(configuration, expected)
+        )
+        self.assertEqual(configuration["components"], expected_components)
 
     @tag("gh-6014")
     def test_hidden_fieldset_with_partially_overlapping_key(self):
@@ -1585,30 +1508,29 @@ class ComponentModificationTests(TestCase):
 
         configuration = evaluate_form_logic(submission, submission_step, data)
 
-        expected = {
-            "components": [
-                {
-                    "type": "textfield",
-                    "key": "textField",
-                    "label": "TextField",
-                    "hidden": True,
-                    "clearOnHide": True,
-                },
-                {"type": "checkbox", "key": "checkbox", "label": "Checkbox"},
-                {
-                    "type": "textfield",
-                    "key": "textField1",
-                    "label": "TextField 1",
-                    "hidden": False,
-                    "clearOnHide": False,
-                },
-            ]
-        }
+        expected = [
+            {
+                "type": "textfield",
+                "key": "textField",
+                "label": "TextField",
+                "hidden": True,
+                "clearOnHide": True,
+            },
+            {"type": "checkbox", "key": "checkbox", "label": "Checkbox"},
+            {
+                "type": "textfield",
+                "key": "textField1",
+                "label": "TextField 1",
+                "hidden": False,
+                "clearOnHide": False,
+            },
+        ]
 
         state = submission.variables_state
         data = state.get_data(include_unsaved=True)
 
-        self.assertEqual(configuration, expected)
+        for component in expected:
+            self.assertFormioComponent(configuration, component["key"], component)
         # test and textField1 have their initial values
         # the textField (with clearOnHide) is set to undefined and therefore is None
         # the checkbox has been checked by the user so it's set to True

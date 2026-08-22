@@ -827,7 +827,7 @@ class FormVariableManagerTests(TestCase):
                     self.assertEqual(textfield_variable.data_subtype, "")
                     self.assertEqual(textfield_variable.data_format, "")
                     self.assertFalse(textfield_variable.is_sensitive_data)
-                    self.assertIsNone(textfield_variable.initial_value)
+                    self.assertEqual(textfield_variable.initial_value, "")
 
         # update some components, remove one and add a new one
         with self.subTest("update form definition"):

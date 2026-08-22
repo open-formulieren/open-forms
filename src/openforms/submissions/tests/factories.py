@@ -12,9 +12,10 @@ import factory
 import magic
 from sqids import Sqids
 
+from formio import ComponentDict
 from openforms.authentication.constants import AuthAttribute
 from openforms.config.constants import DEFAULT_ALPHABET
-from openforms.formio.service import FormioData
+from openforms.formio.service import FormioData, _dump_to_legacy_component
 from openforms.formio.typing import Component
 from openforms.forms.tests.factories import (
     FormDefinitionFactory,
@@ -221,7 +222,7 @@ class SubmissionFactory(factory.django.DjangoModelFactory):
     @classmethod
     def from_components(
         cls,
-        components_list: Sequence[Component] | list[dict],
+        components_list: Sequence[ComponentDict | Component | dict],
         submitted_data: dict | None = None,
         form_definition_kwargs: dict | None = None,
         **kwargs,
@@ -265,7 +266,7 @@ class SubmissionFactory(factory.django.DjangoModelFactory):
 
         form = submission.form
 
-        components = list()
+        components = []
 
         for _comp in components_list:
             component = copy.deepcopy(_comp)
@@ -329,9 +330,8 @@ class SubmissionStepFactory(factory.django.DjangoModelFactory):
 
             configuration = {}
             if variable.source == FormVariableSources.component:
-                configuration = variable.form_definition.configuration_wrapper[
-                    variable.key
-                ]
+                component = variable.form_definition.formio_config[variable.key]
+                configuration = _dump_to_legacy_component(component)
 
             SubmissionValueVariableFactory.create(
                 submission=submission_step.submission,

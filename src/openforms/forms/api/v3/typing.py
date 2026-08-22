@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Literal, NotRequired, TypedDict
 from uuid import UUID
 
+from formio import ComponentDict
 from openforms.config.models import Theme
 from openforms.data_removal.constants import RemovalMethods
 from openforms.emails.typing import ConfirmationEmailTemplateTranslatedData
@@ -74,7 +75,7 @@ class FormDefinitionData(TypedDict):
     uuid: UUID
     internal_name: NotRequired[str]
     slug: NotRequired[str]
-    configuration: FormioConfiguration
+    configuration: FormioConfiguration[ComponentDict]
     login_required: NotRequired[bool]
     is_reusable: NotRequired[bool]
     translations: NotRequired[FormDefinitionTranslationsData]

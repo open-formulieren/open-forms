@@ -9,6 +9,8 @@ from rest_framework import status
 from rest_framework.reverse import reverse
 from rest_framework.test import APITestCase
 
+from formio import TextField, to_python
+from openforms.formio.tests.assertions import FormioMixin
 from openforms.forms.tests.factories import (
     FormFactory,
     FormLogicFactory,
@@ -23,7 +25,9 @@ from ..factories import SubmissionFactory, SubmissionStepFactory
 from ..mixins import SubmissionsMixin
 
 
-class CheckLogicSubmissionTest(SubmissionsMixin, APITestCase):
+class CheckLogicSubmissionTest(SubmissionsMixin, FormioMixin, APITestCase):
+    maxDiff = None
+
     def test_check_logic_on_whole_submission(self):
         form = FormFactory.create()
         step1 = FormStepFactory.create(
@@ -613,7 +617,7 @@ class CheckLogicSubmissionTest(SubmissionsMixin, APITestCase):
 
             self.assertEqual(response.status_code, status.HTTP_200_OK)
             configuration = response.json()["configuration"]
-            self.assertEqual(
+            self.assertComponentProperties(
                 configuration["components"][1],
                 {
                     "key": "when-unchecked",
@@ -622,7 +626,7 @@ class CheckLogicSubmissionTest(SubmissionsMixin, APITestCase):
                     "hidden": True,
                 },
             )
-            self.assertEqual(
+            self.assertComponentProperties(
                 configuration["components"][2],
                 {
                     "key": "when-checked",
@@ -637,7 +641,7 @@ class CheckLogicSubmissionTest(SubmissionsMixin, APITestCase):
 
             self.assertEqual(response.status_code, status.HTTP_200_OK)
             configuration = response.json()["step"]["configuration"]
-            self.assertEqual(
+            self.assertComponentProperties(
                 configuration["components"][1],
                 {
                     "key": "when-unchecked",
@@ -646,7 +650,7 @@ class CheckLogicSubmissionTest(SubmissionsMixin, APITestCase):
                     "hidden": False,
                 },
             )
-            self.assertEqual(
+            self.assertComponentProperties(
                 configuration["components"][2],
                 {
                     "key": "when-checked",
@@ -661,7 +665,7 @@ class CheckLogicSubmissionTest(SubmissionsMixin, APITestCase):
 
             self.assertEqual(response.status_code, status.HTTP_200_OK)
             configuration = response.json()["step"]["configuration"]
-            self.assertEqual(
+            self.assertComponentProperties(
                 configuration["components"][1],
                 {
                     "key": "when-unchecked",
@@ -670,7 +674,7 @@ class CheckLogicSubmissionTest(SubmissionsMixin, APITestCase):
                     "hidden": True,
                 },
             )
-            self.assertEqual(
+            self.assertComponentProperties(
                 configuration["components"][2],
                 {
                     "key": "when-checked",
@@ -1500,7 +1504,7 @@ class CheckLogicSubmissionTest(SubmissionsMixin, APITestCase):
             form=form,
             form_definition__configuration={
                 "components": [
-                    {"type": "textfield2", "key": "Textfield 2", "label": "textfield2"}
+                    {"type": "textfield", "key": "textfield2", "label": "Textfield 2"}
                 ],
             },
         )
@@ -2586,6 +2590,8 @@ def is_jsonb_invariant(value: JSONValue) -> bool:
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
 class EvaluateLogicSubmissionTest(SubmissionsMixin, APITestCase):
+    maxDiff = None
+
     def test_evaluate_logic_with_default_values(self):
         form = FormFactory.create(
             generate_minimal_setup=True,
@@ -2637,15 +2643,14 @@ class EvaluateLogicSubmissionTest(SubmissionsMixin, APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         configuration = response.json()["configuration"]
-        self.assertEqual(
-            configuration["components"][1],
-            {
-                "key": "optional",
-                "label": "optional",
-                "type": "textfield",
-                "hidden": True,
-            },
+        expected_textfield = to_python(
+            TextField(
+                key="optional",
+                label="optional",
+                hidden=True,
+            )
         )
+        self.assertEqual(configuration["components"][1], expected_textfield)
 
     def test_json_logic_in_trigger_doesnt_raise_error(self):
         form = FormFactory.create(

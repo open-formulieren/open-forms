@@ -26,9 +26,7 @@ from openforms.payments.contrib.worldline.tests.factories import (
 from openforms.prefill.constants import IdentifierRoles
 from openforms.products.models import Product
 from openforms.products.tests.factories import ProductFactory
-from openforms.variables.constants import (
-    FormVariableSources,
-)
+from openforms.variables.constants import FormVariableSources
 
 from ..models import Category, Form, FormDefinition, FormVersion
 from .factories import (
@@ -108,7 +106,7 @@ class RestoreVersionTest(FormioMixin, ParametrizedTestCase, TestCase):
                         "prefill": {
                             "plugin": "demo",
                             "attribute": "random_number",
-                            "identifier_role": IdentifierRoles.authorizee,
+                            "identifierRole": IdentifierRoles.authorizee,
                         },
                     },
                     {
@@ -307,7 +305,7 @@ class RestoreVersionTest(FormioMixin, ParametrizedTestCase, TestCase):
                     "prefill": {
                         "plugin": "demo",
                         "attribute": "random_number",
-                        "identifier_role": IdentifierRoles.authorizee,
+                        "identifierRole": IdentifierRoles.authorizee,
                     },
                 },
             )
