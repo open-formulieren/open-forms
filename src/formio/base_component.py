@@ -5,7 +5,13 @@ Base building blocks for Formio component type definitions.
 from __future__ import annotations
 
 from abc import ABCMeta, abstractmethod
-from collections.abc import Callable, Iterator, Mapping, MutableMapping
+from collections.abc import (
+    Callable,
+    Iterator,
+    Mapping,
+    MutableMapping,
+    Sequence,
+)
 from typing import (
     TYPE_CHECKING,
     Annotated,
@@ -21,7 +27,7 @@ import structlog
 from typing_extensions import TypeIs
 
 from .templating import TestWithTrace, trace
-from .typing import ComponentValue
+from .typing import ComponentValue, Value
 
 if TYPE_CHECKING:
     from .components import AnyComponent
@@ -215,6 +221,34 @@ class Component(msgspec.Struct, tag_field="type", metaclass=ComponentMeta):
                 do_parse(source)
 
         self._test_templates(_test_with_trace)
+
+    def matches_value(self, *, reference: Value, own: ComponentValue) -> bool:
+        """
+        Check whether the reference value matches the own value.
+
+        A value match is defined as:
+
+        * having the same value for single-value components.
+        * being present in the collection of values for multi-value components.
+
+        Specific component types can override this for specialized semantics.
+
+        This matches formio's :type:`formio.typing.Conditional` semantics.
+
+        :param reference: the value acting as the comparison value of the component's
+          current value. It must always be a scalar - collections are not supported.
+        :param own: the current value of the component.
+        :returns: A boolean indicating whether there's a match or not.
+        """
+
+        # by default, a match for components that are multi-value is found when the
+        # reference value is present in the current value
+        if supports_multiple(self) and self.multiple:
+            assert isinstance(own, Sequence) and not isinstance(own, str)
+            return reference in own
+
+        # by default, do an equality check
+        return own == reference
 
 
 class MultipleComponent(Protocol):

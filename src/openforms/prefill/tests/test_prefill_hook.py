@@ -7,9 +7,9 @@ from django.test import TransactionTestCase
 from django.utils.crypto import get_random_string
 from django.utils.translation import gettext as _
 
+from formio import FormioConfig, to_python
 from openforms.authentication.service import AuthAttribute
 from openforms.config.models import GlobalConfiguration
-from openforms.formio.service import FormioConfigurationWrapper
 from openforms.formio.typing import Component, FormioConfiguration
 from openforms.forms.tests.factories import FormFactory, FormStepFactory
 from openforms.logging.models import TimelineLogProxy
@@ -75,8 +75,9 @@ def apply_prefill(
     configuration = deepcopy(configuration)
     _submission = Submission.objects.get(pk=submission.pk)
     prefill_variables(_submission, register=register)
-    inject_prefill(FormioConfigurationWrapper(configuration), _submission)
-    return configuration
+    config = FormioConfig(name="<test>", components=configuration["components"])
+    inject_prefill(config, _submission)
+    return {"components": to_python(config.components)}
 
 
 class PrefillHookTests(TransactionTestCase):

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterator
 from copy import deepcopy
 from typing import TYPE_CHECKING
 
@@ -11,7 +12,9 @@ from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _, override
 
 from autoslug import AutoSlugField
+from typing_extensions import deprecated
 
+from formio import CustomerProfile, Email, FormioConfig
 from openforms.formio.utils import iter_components
 from openforms.utils.helpers import get_charfield_max_length, truncate_str_if_needed
 
@@ -19,8 +22,6 @@ from ..models import Form
 from ..validators import validate_template_expressions
 
 if TYPE_CHECKING:
-    from openforms.formio.service import FormioConfigurationWrapper
-
     from ..models import FormStep
 
 
@@ -28,8 +29,11 @@ def _get_number_of_components(form_definition: FormDefinition) -> int:
     """
     Given a form definition, count the total number of (nested) components in the configuration.
     """
-    all_components = iter_components(form_definition.configuration, recursive=True)
-    return len(list(all_components))
+    count = 0
+    for __ in form_definition.formio_config:
+        count += 1
+    del form_definition.formio_config  # avoid stale caches in tests etc.
+    return count
 
 
 class FormDefinition(models.Model):
@@ -53,6 +57,8 @@ class FormDefinition(models.Model):
         populate_from="name",
         editable=True,
     )
+    # TODO: this should ideally be a smarter field that exclusively communicates in
+    # FormioConfig data structures
     configuration = models.JSONField(
         _("Form.io configuration"),
         help_text=_("The form definition as Form.io JSON schema"),
@@ -163,11 +169,12 @@ class FormDefinition(models.Model):
         )
 
     @cached_property
-    def configuration_wrapper(self) -> FormioConfigurationWrapper:
-        from openforms.formio.service import FormioConfigurationWrapper
+    def formio_config(self) -> FormioConfig:
+        return FormioConfig(
+            name=self.admin_name, components=self.configuration.get("components", [])
+        )
 
-        return FormioConfigurationWrapper(self.configuration)
-
+    @deprecated("Deprecated in favour of formio_config datastructure")
     def iter_components(self, configuration=None, recursive=True, **kwargs):
         if configuration is None:
             configuration = self.configuration
@@ -175,15 +182,15 @@ class FormDefinition(models.Model):
             configuration=configuration, recursive=recursive, **kwargs
         )
 
-    def get_keys_for_email_confirmation(self) -> list[tuple[str, str]]:
+    def get_keys_for_email_confirmation(self) -> Iterator[str]:
         """Return the key of fields to include in the confirmation email"""
-        keys_for_email_confirmation = []
-
-        for component in self.iter_components(recursive=True):
-            if component.get("confirmationRecipient"):
-                keys_for_email_confirmation.append(component["key"])
-
-        return keys_for_email_confirmation
+        for component in self.formio_config:
+            match component:
+                case (
+                    Email(confirmation_recipient=True)
+                    | CustomerProfile(confirmation_recipient=True)
+                ):
+                    yield component.key
 
     @property
     def admin_name(self):

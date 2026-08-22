@@ -1,9 +1,10 @@
-from collections.abc import MutableSet, Sequence
+from collections.abc import Iterable, Iterator, MutableSet, Sequence
 from itertools import pairwise
 from string import ascii_letters, digits
 from typing import get_args, get_type_hints
 
-from hypothesis import strategies as st
+import msgspec
+from hypothesis import reject, strategies as st
 
 from ..components import (
     AnyComponent,
@@ -12,8 +13,11 @@ from ..components import (
     EditGrid,
     Email,
     Fieldset,
+    Number,
     TextField,
 )
+from ..datastructures import FormioData
+from ..typing import MutableComponentValue
 
 
 def formio_key():
@@ -114,11 +118,56 @@ def email_component(
     )
 
 
+def _number_value(
+    *, allow_negative: bool, decimal_limit: int | msgspec.UnsetType
+) -> st.SearchStrategy[float]:
+    """
+    Draw a (non-empty) number value that respects the number component configuration.
+    """
+    values = st.floats(
+        min_value=None if allow_negative else 0.0,
+        allow_nan=False,
+        allow_infinity=False,
+    )
+    if decimal_limit is not msgspec.UNSET:
+        values = values.map(lambda value: round(value, decimal_limit))
+    return values
+
+
+@st.composite
+def number_component(
+    draw: st.DrawFn, key: st.SearchStrategy[str] | None = None
+) -> Number:
+    allow_negative = draw(st.booleans())
+    decimal_limit = draw(
+        st.just(msgspec.UNSET) | st.integers(min_value=0, max_value=10)
+    )
+    number_value = _number_value(
+        allow_negative=allow_negative, decimal_limit=decimal_limit
+    )
+    return Number(
+        key=draw(formio_key() if key is None else key),
+        label=draw(_text()),
+        allow_negative=allow_negative,
+        decimal_limit=decimal_limit,
+        default_value=draw(st.none() | number_value),
+        description=draw(_text()),
+        tooltip=draw(_text()),
+        hidden=draw(st.booleans()),
+        clear_on_hide=draw(st.booleans()),
+        is_sensitive_data=draw(st.booleans()),
+    )
+
+
 def _leaf_component(key: st.SearchStrategy[str]) -> st.SearchStrategy[AnyComponent]:
     """
     Components without children. Extend as more component strategies are added.
     """
-    return st.one_of(textfield_component(key=key), email_component(key=key))
+    return st.one_of(
+        textfield_component(key=key),
+        email_component(key=key),
+        number_component(key=key),
+    )
 
 
 @st.composite
@@ -303,3 +352,96 @@ def component_lists(
     return draw(
         st.lists(_component(key, max_depth), min_size=min_size, max_size=max_size)
     )
+
+
+def _iter_value_components(
+    components: Iterable[AnyComponent],
+) -> Iterator[AnyComponent]:
+    """
+    Yield the components that hold their own value.
+
+    Layout components are transparent - their (nested) children are yielded instead.
+    Editgrids are yielded as-is, since their value includes that of their children.
+    """
+    for component in components:
+        match component:
+            case Fieldset() | Columns():
+                yield from _iter_value_components(
+                    child for child, _ in component.iter_children()
+                )
+            case _:
+                yield component
+
+
+@st.composite
+def _formio_data(draw: st.DrawFn, components: Iterable[AnyComponent]) -> FormioData:
+    """
+    A search strategy that produces the data for all components holding a value.
+
+    Nested components inside layout/editgrid components get a value too.
+    """
+    data = FormioData()
+    for component in _iter_value_components(components):
+        value = draw(component_value(component))
+        assert value is not msgspec.UNSET
+        try:
+            data[component.key] = value
+        except TypeError:
+            # Conflicting nested keys, like ``foo`` and ``foo.bar`` - the data
+            # structure can't hold both.
+            reject()
+    return data
+
+
+def component_value(
+    component: AnyComponent,
+) -> st.SearchStrategy[MutableComponentValue | msgspec.UnsetType]:
+    """
+    A search strategy that produces a valid value for the given component.
+
+    Layout components (fieldset, columns) don't have a value of their own, for those
+    ``msgspec.UNSET`` is produced.
+
+    Extend as more component strategies are added.
+    """
+    strategy = st.SearchStrategy[MutableComponentValue | msgspec.UnsetType]
+    match component:
+        case TextField(multiple=multiple):
+            strategy = st.lists(_text(), max_size=3) if multiple else _text()
+        case Email(multiple=multiple):
+            email = st.just("") | st.emails()
+            strategy = st.lists(email, max_size=3) if multiple else email
+        case Number(allow_negative=allow_negative, decimal_limit=decimal_limit):
+            strategy = st.none() | _number_value(
+                allow_negative=allow_negative, decimal_limit=decimal_limit
+            )
+        case EditGrid():
+            item = _formio_data(component.components).map(lambda data: data.data)
+            strategy = st.lists(item, max_size=3)
+        case Fieldset() | Columns():
+            strategy = st.just(msgspec.UNSET)
+        case _:  # pragma: no cover
+            raise NotImplementedError(
+                f"No value strategy for component type '{component.type}'."
+            )
+    # hypothesis inference doesn't work with the invariant MutableComponentValue
+    return strategy  # pyright: ignore[reportReturnType]
+
+
+@st.composite
+def component_with_data(
+    draw: st.DrawFn, *, max_depth: int = 2
+) -> tuple[AnyComponent, FormioData]:
+    """
+    Produce any supported component and valid data for it.
+
+    The data holds a value for every component in the produced tree that has one. Layout
+    components (fieldset, columns) don't have a value of their own, but the values of
+    their (nested) children are included. Editgrid values are lists of items holding
+    the values of the (nested) children.
+
+    :param max_depth: Maximum nesting depth of container components.
+    """
+    component = draw(any_component(max_depth=max_depth))
+    data = draw(_formio_data([component]))
+    return component, data
