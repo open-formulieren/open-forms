@@ -184,7 +184,6 @@ class ExportTests(TestCase):
             "url": "http://testserver/api/v2/formio/fileupload",
             "label": "test-key",
             "file": {"type": []},
-            "filePattern": "",
         }
         assert "allowedTypesLabels" not in file_component["file"]
         form = FormFactory.create(

@@ -171,7 +171,6 @@ class ImportConversionTests(OFVCRMixin, TestCase):
                                 "key": "toplevel.file1",
                                 "label": "Top level file",
                                 "file": {"type": []},
-                                "filePattern": "",
                                 "registration": {
                                     "bronorganisatie": "100000009",
                                     "docVertrouwelijkheidaanduiding": "geheim",
@@ -196,7 +195,6 @@ class ImportConversionTests(OFVCRMixin, TestCase):
                                         "key": "editgridFile",
                                         "label": "Editgrid file",
                                         "file": {"type": []},
-                                        "filePattern": "",
                                         "registration": {
                                             "bronorganisatie": "100000009",
                                             "titel": "Another title",

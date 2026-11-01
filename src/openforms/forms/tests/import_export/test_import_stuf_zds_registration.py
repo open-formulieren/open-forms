@@ -56,7 +56,6 @@ class ImportConversionTests(TestCase):
                                 "key": "toplevel.file1",
                                 "label": "Top level file",
                                 "file": {"type": []},
-                                "filePattern": "",
                                 "registration": {
                                     "bronorganisatie": "100000009",
                                     "docVertrouwelijkheidaanduiding": "geheim",
@@ -75,7 +74,6 @@ class ImportConversionTests(TestCase):
                                 "key": "toplevel.file2",
                                 "label": "Top level file 2",
                                 "file": {"type": []},
-                                "filePattern": "",
                                 "registration": {
                                     "documentType": {
                                         "catalogue": {
@@ -97,7 +95,6 @@ class ImportConversionTests(TestCase):
                                         "key": "editgridFile",
                                         "label": "Editgrid file",
                                         "file": {"type": []},
-                                        "filePattern": "",
                                         "registration": {
                                             "bronorganisatie": "100000009",
                                             "titel": "Another title",
