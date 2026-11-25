@@ -9,7 +9,7 @@ from openforms.forms.models import Form, FormVariable
 from openforms.plugins.registry import (
     VENDOR_HINT_METRIC_LABEL,
     BaseRegistry,
-    MetricLabels,
+    PluginUsageReport,
 )
 
 from .base import BasePlugin
@@ -24,7 +24,7 @@ class Registry(BaseRegistry[BasePlugin]):
 
     module = "prefill"
 
-    def report_plugin_usage(self) -> Iterable[tuple[BasePlugin, int, MetricLabels]]:
+    def report_plugin_usage(self) -> Iterable[PluginUsageReport]:
         usage_counts: dict[tuple[BasePlugin, str | None], int] = defaultdict(int)
 
         active_form_variables = (
@@ -38,13 +38,27 @@ class Registry(BaseRegistry[BasePlugin]):
                 logger.warning(
                     "ignore_unknown_plugin",
                     plugin_id=form_variable.prefill_plugin,
+                    form_uuid=str(form_variable.form.uuid),
+                    form_variable=form_variable.key,
                 )
                 continue
 
             plugin = self[form_variable.prefill_plugin]
             serializer = plugin.options(data=form_variable.prefill_options)
-            serializer.is_valid(raise_exception=True)
-            vendor_hint = plugin.get_vendor_hint(serializer.validated_data)
+
+            # Don't raise exceptions here to avoid (possibly) spamming our error
+            # monitoring if the configuration is invalid.
+            if serializer.is_valid():
+                vendor_hint = plugin.get_vendor_hint(serializer.validated_data)
+            else:
+                logger.warning(
+                    "failed_retrieving_vendor_hint",
+                    reason="invalid_options",
+                    plugin_id=form_variable.prefill_plugin,
+                    form_uuid=str(form_variable.form.uuid),
+                    form_variable=form_variable.key,
+                )
+                vendor_hint = None
 
             usage_counts[(plugin, vendor_hint)] += 1
 

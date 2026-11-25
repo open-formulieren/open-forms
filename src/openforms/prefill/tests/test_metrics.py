@@ -113,7 +113,7 @@ class ReportPluginUsageTests(TestCase):
             )
         )
 
-    def test_vendor_hint_included_in_metrics(self):
+    def test_report_includes_vendor_hint(self):
         class DummyPlugin(BasePlugin):
             def get_vendor_hint(self, options):
                 return "https://api.example.com"
@@ -134,7 +134,7 @@ class ReportPluginUsageTests(TestCase):
             tags, {"openforms.plugin.vendor_hint": "https://api.example.com"}
         )
 
-    def test_report_plugin_usage_deserializes_options(self):
+    def test_report_includes_vendor_hint_with_configuration_serializer(self):
         class ConfigSerializer(serializers.Serializer):
             service_url = serializers.URLField(
                 default="https://service.example.com/", required=False

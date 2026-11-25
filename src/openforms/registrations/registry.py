@@ -8,7 +8,7 @@ import structlog
 from openforms.plugins.registry import (
     VENDOR_HINT_METRIC_LABEL,
     BaseRegistry,
-    MetricLabels,
+    PluginUsageReport,
 )
 
 from .base import BasePlugin
@@ -29,7 +29,7 @@ class Registry(BaseRegistry[BasePlugin]):
                 "Please specify 'configuration_options' attribute for plugin class."
             )
 
-    def report_plugin_usage(self) -> Iterable[tuple[BasePlugin, int, MetricLabels]]:
+    def report_plugin_usage(self) -> Iterable[PluginUsageReport]:
         from openforms.forms.models import Form, FormRegistrationBackend
 
         usage_counts: dict[tuple[BasePlugin, str | None], int] = defaultdict(int)
@@ -43,15 +43,27 @@ class Registry(BaseRegistry[BasePlugin]):
                 logger.warning(
                     "ignore_unknown_plugin",
                     plugin_id=backend.backend,
+                    form_uuid=str(backend.form.uuid),
                 )
                 continue
+
             plugin = self[backend.backend]
             serializer = plugin.configuration_options(
                 data=backend.options,
                 context={"validate_business_logic": False},
             )
-            serializer.is_valid(raise_exception=True)
-            vendor_hint = plugin.get_vendor_hint(serializer.validated_data)
+            # Don't raise exceptions here to avoid (possibly) spamming our error
+            # monitoring if the configuration is invalid.
+            if serializer.is_valid():
+                vendor_hint = plugin.get_vendor_hint(serializer.validated_data)
+            else:
+                logger.warning(
+                    "failed_retrieving_vendor_hint",
+                    reason="invalid_options",
+                    plugin_id=backend.backend,
+                    form_uuid=str(backend.form.uuid),
+                )
+                vendor_hint = None
 
             usage_counts[(plugin, vendor_hint)] += 1
 
