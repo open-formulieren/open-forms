@@ -2,7 +2,7 @@ import json
 from decimal import Decimal
 from unittest.mock import patch
 
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.utils.translation import gettext as _
 
 import time_machine
@@ -412,3 +412,14 @@ class MSGraphRegistrationBackendFailureTests(TestCase):
             ):
                 graph_submission = MSGraphRegistration("microsoft-graph")
                 graph_submission.register_submission(submission, options)
+
+
+class MSGraphVendorHintTests(SimpleTestCase):
+    def test_get_vendor_hint_uses_graph_api_root(self):
+        plugin = MSGraphRegistration("microsoft-graph")
+        options: MicrosoftGraphOptions = {
+            "folder_path": "/open-forms/",
+            "drive_id": "",
+        }
+
+        self.assertEqual(plugin.get_vendor_hint(options), "microsoft-graph")

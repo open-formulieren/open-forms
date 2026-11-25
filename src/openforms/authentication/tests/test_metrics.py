@@ -9,6 +9,7 @@ from openforms.forms.tests.factories import (
 )
 from openforms.plugins.registry import VENDOR_HINT_METRIC_LABEL
 
+from ..base import BasePlugin
 from ..contrib.demo.plugin import DemoBSNAuthentication, DemoKVKAuthentication
 from ..registry import Registry
 
@@ -62,13 +63,31 @@ class ReportPluginUsageTests(TestCase):
             )
         )
 
-    def test_report_plugin_usage_deserializes_options(self):
+    def test_report_includes_vendor_hint(self):
+        class DummyPlugin(BasePlugin):
+            def get_vendor_hint(self, options):
+                return "https://api.example.com"
+
+        custom_register = Registry()
+        custom_register("dummy")(DummyPlugin)
+        FormFactory.create(authentication_backend="dummy")
+
+        reports = list(custom_register.report_plugin_usage())
+        self.assertEqual(len(reports), 1)
+        _plugin, count, tags = reports[0]
+        self.assertEqual(count, 1)
+        self.assertEqual(
+            tags,
+            {VENDOR_HINT_METRIC_LABEL: "https://api.example.com"},
+        )
+
+    def test_report_includes_vendor_hint_with_configuration_serializer(self):
         class ConfigSerializer(serializers.Serializer):
             service_url = serializers.URLField(
                 default="https://auth.example.com/", required=False
             )
 
-        class SerializedPlugin(DemoBSNAuthentication):
+        class SerializedPlugin(BasePlugin):
             configuration_options = ConfigSerializer
 
             def get_vendor_hint(self, options):

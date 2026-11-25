@@ -26,14 +26,18 @@ from ...exceptions import RegistrationFailed
 from ...registry import register
 from .config import MicrosoftGraphOptions, MicrosoftGraphOptionsSerializer
 
+PLUGIN_IDENTIFIER = "microsoft-graph"
 
-@register("microsoft-graph")
+
+@register(PLUGIN_IDENTIFIER)
 class MSGraphRegistration(BasePlugin[MicrosoftGraphOptions]):
     verbose_name = _("Microsoft Graph (OneDrive/SharePoint)")
     configuration_options = MicrosoftGraphOptionsSerializer
 
     def get_vendor_hint(self, options: MicrosoftGraphOptions) -> str | None:
-        return "https://graph.microsoft.com/v1.0"
+        # This plugin has no configurable service, so we just return the plugin
+        # identifier
+        return PLUGIN_IDENTIFIER
 
     @staticmethod
     def _get_folder_name(

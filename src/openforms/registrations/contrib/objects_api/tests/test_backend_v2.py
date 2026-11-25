@@ -3,7 +3,7 @@ from decimal import Decimal
 from unittest.mock import patch
 from uuid import UUID, uuid4
 
-from django.test import TestCase, tag
+from django.test import SimpleTestCase, TestCase, tag
 from django.utils import timezone
 
 import time_machine
@@ -1841,3 +1841,33 @@ class IdempotencyTests(OFVCRMixin, TestCase):
                 ),
                 attachment_document_urls,
             )
+
+
+class ObjectsAPIVendorHintTests(SimpleTestCase):
+    def test_get_vendor_hint_uses_objects_service_api_root(self):
+        group = ObjectsAPIGroupConfigFactory.build(
+            objects_service__api_root="https://objects.example/api/"
+        )
+        plugin = ObjectsAPIRegistration("objects-api")
+
+        options: RegistrationOptionsV2 = {
+            "version": 2,
+            "objects_api_group": group,
+            "objecttype": UUID("db4e8653-1f84-4df7-82bd-96787c52b298"),
+            "objecttype_version": 1,
+            "catalogue": {"domain": "", "rsin": ""},
+            "iot_attachment": "",
+            "iot_submission_csv": "",
+            "iot_submission_report": "",
+            "upload_submission_csv": False,
+            "auth_attribute_path": [],
+            "update_existing_object": False,
+            "variables_mapping": [],
+            "transform_to_list": [],
+            "use_empty_string_for_empty_datelike_variables": True,
+        }
+
+        self.assertEqual(
+            plugin.get_vendor_hint(options),
+            "https://objects.example/api/",
+        )

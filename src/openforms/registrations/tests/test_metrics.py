@@ -8,6 +8,7 @@ from openforms.forms.tests.factories import (
     FormRegistrationBackendFactory,
 )
 
+from ..base import BasePlugin
 from ..contrib.demo.plugin import DemoRegistration
 from ..registry import Registry
 
@@ -65,23 +66,47 @@ class ReportPluginUsageTests(TestCase):
             )
         )
 
-    def test_report_plugin_usage_deserializes_options(self):
+    def test_report_includes_vendor_hint(self):
+        class DummyPlugin(BasePlugin):
+            def register_submission(self, submission, options):
+                pass
+
+            def get_vendor_hint(self, options):
+                return "https://service.example.com/"
+
+        custom_register = Registry()
+        custom_register("serialized")(DummyPlugin)
+        FormRegistrationBackendFactory.create(
+            backend="serialized",
+            options={},
+        )
+
+        reports = list(custom_register.report_plugin_usage())
+        self.assertEqual(len(reports), 1)
+        _plugin, count, tags = reports[0]
+        self.assertEqual(count, 1)
+        self.assertEqual(
+            tags, {"openforms.plugin.vendor_hint": "https://service.example.com/"}
+        )
+
+    def test_report_includes_vendor_hint_with_configuration_serializer(self):
         class ConfigSerializer(serializers.Serializer):
             service_url = serializers.URLField(
                 default="https://service.example.com/", required=False
             )
 
-        class SerializedPlugin(DemoRegistration):
+        class SerializedPlugin(BasePlugin):
             configuration_options = ConfigSerializer
+
+            def register_submission(self, submission, options):
+                pass
 
             def get_vendor_hint(self, options):
                 return options["service_url"]
 
         custom_register = Registry()
         custom_register("serialized")(SerializedPlugin)
-        form = FormFactory.create()
         FormRegistrationBackendFactory.create(
-            form=form,
             backend="serialized",
             options={},
         )

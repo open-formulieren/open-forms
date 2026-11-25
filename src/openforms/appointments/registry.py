@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
@@ -7,11 +5,11 @@ from openforms.forms.constants import FormTypeChoices
 from openforms.plugins.registry import (
     VENDOR_HINT_METRIC_LABEL,
     BaseRegistry,
-    MetricLabels,
+    PluginUsageReport,
 )
 
 if TYPE_CHECKING:
-    from .base import BasePlugin
+    from .base import BasePlugin  # noqa: F401
 
 
 class Registry(BaseRegistry["BasePlugin"]):
@@ -21,7 +19,7 @@ class Registry(BaseRegistry["BasePlugin"]):
 
     module = "appointments"
 
-    def report_plugin_usage(self) -> Iterable[tuple[BasePlugin, int, MetricLabels]]:
+    def report_plugin_usage(self) -> Iterable[PluginUsageReport]:
         from openforms.forms.models import Form
 
         from .models import AppointmentsConfig
