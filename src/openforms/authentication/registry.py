@@ -10,7 +10,7 @@ from rest_framework.request import Request
 from openforms.plugins.registry import (
     VENDOR_HINT_METRIC_LABEL,
     BaseRegistry,
-    MetricLabels,
+    PluginUsageReport,
 )
 
 if TYPE_CHECKING:
@@ -61,7 +61,7 @@ class Registry(BaseRegistry["BasePlugin"]):
             options.append(info)
         return options
 
-    def report_plugin_usage(self) -> Iterable[tuple[BasePlugin, int, MetricLabels]]:
+    def report_plugin_usage(self) -> Iterable[PluginUsageReport]:
         from openforms.forms.models import Form, FormAuthenticationBackend
 
         usage_counts: dict[tuple[BasePlugin, str | None], int] = defaultdict(int)
@@ -75,20 +75,28 @@ class Registry(BaseRegistry["BasePlugin"]):
                 logger.warning(
                     "ignore_unknown_plugin",
                     plugin_id=auth_backend.backend,
+                    form_uuid=str(auth_backend.form.uuid),
                 )
                 continue
             plugin = self[auth_backend.backend]
+            options = {}
             if plugin.configuration_options:
                 serializer = plugin.configuration_options(
                     data=auth_backend.options or {}
                 )
-                serializer.is_valid(raise_exception=True)
-                options = serializer.validated_data
-            else:
-                options = auth_backend.options or {}
+                # Don't raise exceptions here to avoid (possibly) spamming our error
+                # monitoring if the configuration is invalid.
+                if serializer.is_valid():
+                    options = serializer.validated_data
+                else:
+                    logger.warning(
+                        "failed_retrieving_vendor_hint",
+                        reason="invalid_options",
+                        plugin_id=auth_backend.backend,
+                        form_uuid=str(auth_backend.form.uuid),
+                    )
 
             vendor_hint = plugin.get_vendor_hint(options)
-
             usage_counts[(plugin, vendor_hint)] += 1
 
         for plugin in self:
