@@ -28,7 +28,6 @@ from openforms.config.tests.factories import (
 from openforms.contrib.objects_api.tests.factories import ObjectsAPIGroupConfigFactory
 from openforms.emails.models import ConfirmationEmailTemplate
 from openforms.emails.tests.factories import ConfirmationEmailTemplateFactory
-from openforms.forms.import_export.export_form import get_export_artifact
 from openforms.payments.contrib.worldline.tests.factories import (
     WorldlineMerchantFactory,
 )
@@ -75,6 +74,7 @@ from ..import_export.service import (
     FormExportOptions,
     FormImportOptions,
     export_form,
+    get_export_artifact,
     import_form,
 )
 from ..models import (

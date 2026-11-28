@@ -41,18 +41,8 @@ def get_version_export_blob(form: Form) -> Mapping[str, str]:
     artifact = get_export_artifact(
         form,
         export_options=FormExportOptions(
-            form_configuration=[
-                FormConfigurationOptions.registration_backends,
-                FormConfigurationOptions.prefill,
-                FormConfigurationOptions.payment_backend,
-                FormConfigurationOptions.auth_backends,
-            ],
-            additional_form_configuration=[
-                AdditionalFormConfigurationOptions.product,
-                AdditionalFormConfigurationOptions.wms_tile_layers,
-                AdditionalFormConfigurationOptions.wmts_tile_layers,
-                AdditionalFormConfigurationOptions.yivi_attribute_groups,
-            ],
+            form_configuration=list(FormConfigurationOptions),
+            additional_form_configuration=list(AdditionalFormConfigurationOptions),
             remove_sensitive_content=False,
         ),
     )

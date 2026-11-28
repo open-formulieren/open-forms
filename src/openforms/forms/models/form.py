@@ -732,7 +732,7 @@ class Form(models.Model):
 
     @transaction.atomic
     def restore_old_version(
-        self, form_version_uuid: str | UUID, user: User | None = None
+        self, form_version_uuid: UUID, user: User | None = None
     ) -> None:
         from ..import_export.service import (
             AdditionalFormConfigurationOptions,
@@ -760,7 +760,7 @@ class Form(models.Model):
         # it will be replaced with the import data.
         self._delete_current_form_configuration()
 
-        import_form_data(  # pyright: ignore[reportUnusedCallResult]
+        import_form_data(
             form_version.get_import_artifact(),
             FormImportOptions(
                 form_configuration=list(FormConfigurationOptions),

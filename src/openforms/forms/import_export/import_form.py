@@ -61,7 +61,7 @@ def import_form(
     import_file: Path | str | ZipReadable,
     import_options: FormImportOptions,
     existing_form_instance: Form | None = None,
-) -> Form | None:
+) -> Form:
     artifact = Artifact.from_zip(import_file)
     return import_form_data(artifact, import_options, existing_form_instance)
 
@@ -80,11 +80,10 @@ def import_form_data(
     artifact: Artifact,
     import_options: FormImportOptions,
     existing_form_instance: Form | None = None,
-) -> Form | None:
+) -> Form:
     uuid_map = UUIDMap()
 
     request: HttpRequest = _get_mock_request()
-    imported_form: Form | None = None
     restoring_previous_version: bool = existing_form_instance is not None
 
     context: ImportContext = {
@@ -112,8 +111,6 @@ def import_form_data(
         context=context,
         existing_form_instance=existing_form_instance,
     )
-
-    assert imported_form is not None, "No form data has been imported"
     context["form"] = imported_form
 
     form_definitions = _import_form_definition_resources(
@@ -147,7 +144,7 @@ def _import_additional_form_configuration_data(
     """
     Import additional form configuration data from the given resources.
 
-    :param resources: A mapping of resource names to their JSON data.
+    :param artifact: The export artifact containing the form data to import.
     :param import_options: The import options, specifying which additional form
         configuration data to import.
     :param uuid_map: The UUID mapping to update with the imported data.
@@ -221,7 +218,7 @@ def _import_form_resource(
     uuid_map: UUIDMap,
     context: ImportContext,
     existing_form_instance: Form | None,
-) -> Form | None:
+) -> Form:
     assert len(data) == 1, "expected exactly one form in the import data"
     form_data = uuid_map.apply_to(data[0])
     old_uuid: str | None = form_data.get("uuid")
@@ -234,7 +231,7 @@ def _import_form_resource(
     )
 
     deserialized.is_valid(raise_exception=True)
-    imported_form: Form = deserialized.save()
+    imported_form = deserialized.save()
 
     if instance := deserialized.instance:
         uuid_map.add(old_uuid, instance.uuid)

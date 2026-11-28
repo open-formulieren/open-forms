@@ -807,8 +807,6 @@ class FormsImportAPIView(views.APIView):
                 category=serializer.validated_data.get("category"),
             ),
         )
-        assert form_instance
-
         response_serializer = FormImportResponseSerializer(instance=form_instance)
 
         return response.Response(

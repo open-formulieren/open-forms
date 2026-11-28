@@ -112,7 +112,7 @@ def process_forms_import(
                 )
 
                 # This normalizes the path before extracting the files (to avoid writing outside the temp_dir)
-                import_form(  # pyright: ignore[reportUnusedCallResult]
+                import_form(
                     zip_file.extract(member=zipped_form_file, path=temp_dir),
                     FormImportOptions(
                         form_configuration=form_configuration_options,
