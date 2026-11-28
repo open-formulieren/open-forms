@@ -32,10 +32,7 @@ from ..import_export.service import (
     FormImportOptions,
 )
 from ..models import Form
-from .factories import (
-    CategoryFactory,
-    FormFactory,
-)
+from .factories import CategoryFactory, FormFactory
 
 
 class ExportAPIAccessControlTests(APITestCase):

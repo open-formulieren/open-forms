@@ -15,9 +15,7 @@ from unittest_parametrize import ParametrizedTestCase, parametrize
 
 from openforms.accounts.tests.factories import UserFactory
 from openforms.authentication.contrib.digid.constants import DIGID_DEFAULT_LOA
-from openforms.config.tests.factories import (
-    ThemeFactory,
-)
+from openforms.config.tests.factories import ThemeFactory
 
 from ...import_export.service import (
     AdditionalFormConfigurationOptions,
@@ -27,10 +25,7 @@ from ...import_export.service import (
     FormImportOptions,
 )
 from ...models import Form
-from ...tests.factories import FormFactory
-from ..factories import (
-    CategoryFactory,
-)
+from ..factories import CategoryFactory, FormFactory
 
 
 class FuzzyExportOptionsFactory(factory.DictFactory):

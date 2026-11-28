@@ -730,7 +730,8 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
         self.assertRegex(form.slug, r"^my-slug-[0-9a-z]{6}$")
 
     def test_import_does_not_duplicate_identical_reusable_form_definitions(self):
-        # the importer matches existing form definitions on the exact same configuration
+        # the importer matches existing reusable form definitions on the exact same
+        # configuration
         formio_configuration = {
             "components": [
                 {
@@ -752,7 +753,7 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
                     "name": "Irrelevant",
                     "slug": "Irrelevant",
                     "configuration": formio_configuration,
-                    "is_reusable": True,
+                    "is_reusable": False,  # Irrelevant
                 }
             ],
             form_steps=[

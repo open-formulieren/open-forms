@@ -94,7 +94,7 @@ class ExportTests(TestCase):
                 ],
             )
             assert isinstance(form_data["steps"], list)
-            self.assertEqual(len(form_data["steps"]), form.formstep_set.count())
+            self.assertEqual(len(form_data["steps"]), 1)
             self.assertIsNone(form_data["product"])
 
         with self.subTest("form definitions resource smoketest"):
