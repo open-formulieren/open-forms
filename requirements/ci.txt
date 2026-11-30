@@ -646,6 +646,10 @@ numpy==2.4.2
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   shapely
+nutree==1.2.0
+    # via
+    #   -c requirements/base.txt
+    #   -r requirements/base.txt
 o365==2.1.9
     # via
     #   -c requirements/base.txt
@@ -1180,6 +1184,7 @@ typing-extensions==4.15.0
     #   django-timeline-logger
     #   grpcio
     #   mozilla-django-oidc-db
+    #   nutree
     #   opentelemetry-api
     #   opentelemetry-exporter-otlp-proto-grpc
     #   opentelemetry-exporter-otlp-proto-http
