@@ -47,7 +47,6 @@ from openforms.utils.validators import BSNValidator, IBANValidator
 from openforms.validations.service import PluginValidator
 from openforms.variables.constants import FormVariableDataTypes, FormVariableSources
 
-from ..datastructures import FormioData
 from ..dynamic_config.date import mutate as mutate_min_max_validation
 from ..formatters.custom import (
     AddressNLFormatter,
@@ -62,6 +61,7 @@ from ..formatters.formio import (
     TextFieldFormatter,
 )
 from ..registry import BasePlugin, ComponentPreRegistrationResult, register
+from ..service import FormioData
 from ..typing import (
     AddressNLComponent,
     ChildrenComponent,

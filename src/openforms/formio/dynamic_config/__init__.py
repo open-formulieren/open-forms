@@ -8,7 +8,9 @@ from typing import TYPE_CHECKING
 
 from rest_framework.request import Request
 
-from ..datastructures import FormioConfigurationWrapper, FormioData
+from formio.datastructures import FormioData
+
+from ..datastructures import FormioConfigurationWrapper
 from ..registry import register
 
 if TYPE_CHECKING:

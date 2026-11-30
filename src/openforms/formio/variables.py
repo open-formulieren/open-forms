@@ -5,12 +5,13 @@ from django.template import TemplateSyntaxError
 
 import structlog
 
+from formio.datastructures import FormioData
 from openforms.formio.typing import FormioConfiguration
 from openforms.template import extract_variables_used, parse, render_from_string
 from openforms.typing import JSONValue
 from openforms.utils.helpers import recursively_apply_function
 
-from .datastructures import FormioConfigurationWrapper, FormioData
+from .datastructures import FormioConfigurationWrapper
 from .typing import Component
 
 logger = structlog.stdlib.get_logger(__name__)

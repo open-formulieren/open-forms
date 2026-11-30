@@ -16,10 +16,11 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from opentelemetry import trace
 
+from formio.datastructures import FormioData
 from openforms.typing import JSONObject, JSONValue, VariableValue
 from openforms.variables.constants import FormVariableDataTypes
 
-from .datastructures import DuplicateKeyError, FormioConfigurationWrapper, FormioData
+from .datastructures import DuplicateKeyError, FormioConfigurationWrapper
 from .dynamic_config import (
     get_translated_custom_error_messages,
     localize_components,
