@@ -8,8 +8,8 @@ from .registry import register
 from .typing import Column, Component, ConditionalCompareValue
 
 if TYPE_CHECKING:
-    from .datastructures import (
-        FormioConfiguration,
+    from .datastructures import FormioConfiguration
+    from .service import (
         FormioConfigurationWrapper,
         FormioData,
     )
@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 class GetEvaluationData(Protocol):
     def __call__(self, data: FormioData) -> FormioData:
         """Get evaluation data context."""
+        ...
 
 
 def get_conditional(

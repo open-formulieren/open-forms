@@ -20,7 +20,7 @@ from openforms.submissions.rendering.constants import RenderModes
 from openforms.submissions.rendering.renderer import Renderer
 from openforms.utils.urls import build_absolute_uri
 
-from ..datastructures import FormioData
+from ..service import FormioData
 from ..utils import iter_components
 from ..visibility import is_hidden
 from .conf import RENDER_CONFIGURATION

@@ -6,7 +6,7 @@ from django.utils import timezone
 
 import time_machine
 
-from ..datastructures import FormioConfigurationWrapper, FormioData
+from ..service import FormioConfigurationWrapper, FormioData
 from ..variables import inject_variables, render
 
 VARIABLES = FormioData(

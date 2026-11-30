@@ -43,7 +43,7 @@ from .typing import Component
 if TYPE_CHECKING:
     from openforms.submissions.models import Submission
 
-    from .datastructures import FormioConfigurationWrapper, FormioData
+    from .service import FormioConfigurationWrapper, FormioData
 
 ComponentT = TypeVar("ComponentT", bound=Component, contravariant=True)
 

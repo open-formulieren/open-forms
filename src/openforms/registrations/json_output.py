@@ -16,8 +16,7 @@ from typing import Protocol, cast  # noqa: TID251
 
 from django.core.serializers.json import DjangoJSONEncoder
 
-from openforms.formio.datastructures import FormioData
-from openforms.formio.service import as_json_data
+from openforms.formio.service import FormioData, as_json_data
 from openforms.formio.typing import Component, EditGridComponent
 from openforms.forms.json_schema import NestedDict, generate_json_schema
 from openforms.forms.models.form_variable import FormVariable
