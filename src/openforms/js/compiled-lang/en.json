@@ -149,6 +149,12 @@
       "value": "Resize image"
     }
   ],
+  "+gcuZO": [
+    {
+      "type": 0,
+      "value": "The uploaded file is empty."
+    }
+  ],
   "+hAGg7": [
     {
       "type": 0,
