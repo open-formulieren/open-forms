@@ -1,8 +1,8 @@
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime, time
-from typing import TypedDict
 
 from dateutil.relativedelta import relativedelta
+from typing_extensions import TypedDict
 
 type JSONPrimitive = str | int | float | bool | None
 type Value = JSONPrimitive | date | datetime | time | relativedelta
@@ -13,7 +13,7 @@ Values in the Python domain that may be assigned to formio components.
 """
 
 
-class ComponentDict(TypedDict):
+class ComponentDict(TypedDict, extra_items=object):
     """
     Ultra-minimal typed-dict definition for a Formio component definition.
 
