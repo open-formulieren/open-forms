@@ -245,7 +245,7 @@ class NestedProductField(serializers.HyperlinkedRelatedField):
             raise serializers.ValidationError({"url": exc.detail})
 
 
-class FormSerializer(PublicFieldsSerializerMixin, serializers.ModelSerializer):
+class FormSerializer(PublicFieldsSerializerMixin, serializers.ModelSerializer[Form]):
     """
     Represent a single `Form` definition.
 

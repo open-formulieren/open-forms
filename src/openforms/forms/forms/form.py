@@ -3,7 +3,7 @@ from django.utils.translation import gettext_lazy as _
 
 from openforms.config.models import Theme
 
-from ..import_export.constants import (
+from ..import_export.service import (
     AdditionalFormConfigurationOptions,
     FormConfigurationOptions,
 )
@@ -16,23 +16,20 @@ class FormImportForm(forms.Form):
         required=True,
         help_text=_("Upload your exported ZIP-file."),
     )
-    form_configuration = forms.MultipleChoiceField(
+    form_configuration = forms.TypedMultipleChoiceField(
         label=_("Form configuration"),
+        coerce=FormConfigurationOptions,
         required=False,
         widget=forms.CheckboxSelectMultiple,
-        initial=[
-            FormConfigurationOptions.registration_backends,
-            FormConfigurationOptions.prefill,
-            FormConfigurationOptions.payment_backend,
-            FormConfigurationOptions.auth_backends,
-        ],
+        initial=list(FormConfigurationOptions),
         choices=FormConfigurationOptions.choices,
         help_text=_(
             "Which form configuration should be included in the export file content."
         ),
     )
-    additional_form_configuration = forms.MultipleChoiceField(
+    additional_form_configuration = forms.TypedMultipleChoiceField(
         label=_("Additional form configuration"),
+        coerce=AdditionalFormConfigurationOptions,
         required=False,
         widget=forms.CheckboxSelectMultiple,
         choices=AdditionalFormConfigurationOptions.choices,
