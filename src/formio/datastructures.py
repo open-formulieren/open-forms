@@ -4,15 +4,52 @@ Datastructures tailored to work with Formio-shaped form definitions.
 
 from __future__ import annotations
 
+import copy
 from collections import UserDict
-from collections.abc import Collection, Iterator, MutableSequence, Sequence
+from collections.abc import (
+    Collection,
+    Iterator,
+    MutableMapping,
+    MutableSequence,
+    Sequence,
+)
+from datetime import date, datetime, time
+from itertools import pairwise
+from typing import assert_never
 
 import msgspec
+import structlog
+from dateutil.relativedelta import relativedelta
 from nutree import Node, SkipBranch, Tree
 
 from .components import AnyComponent, Columns, EditGrid, Fieldset
 from .tree import _calc_component_data_id, build_component_tree
 from .typing import ComponentDict, ComponentValue
+
+logger = structlog.stdlib.get_logger(__name__)
+
+
+def _require_string_key(key: object) -> str:
+    """
+    Validate and narrow the 'key' type.
+    """
+    if not isinstance(key, str):
+        raise TypeError("Data keys must be strings.")
+    return key
+
+
+def _backfill_arraylike[T](
+    data_to_backfill: MutableSequence[T],
+    *,
+    until_index: int,
+    value: T,  # value to use for backfilled elements
+) -> None:
+    num_to_add = until_index + 1 - len(data_to_backfill)
+    data_to_backfill.extend(copy.copy(value) for _ in range(num_to_add))
+    if num_to_add > 1:
+        logger.warning(
+            "sparse_sequence_backfilled", extra_elements_added=num_to_add - 1
+        )
 
 
 class FormioData(UserDict):
@@ -53,7 +90,7 @@ class FormioData(UserDict):
         Keys are expected to be strings and can indicate nested data, e.g.
         ``variable.key``.
         """
-        assert isinstance(key, str)
+        key = _require_string_key(key)
 
         if "." not in key:
             return self.data[key]
@@ -79,40 +116,122 @@ class FormioData(UserDict):
 
         return value
 
-    def __setitem__(self, key: str, value: ComponentValue):
+    def __setitem__(self, key: str, item: ComponentValue):
         """
         Set a value to the internal data dict.
 
         Keys are expected to be strings and can indicate nested data, e.g.
         ``variable.key``.
+
+        When processing the assignment value, we (mostly) follow Formio.js' rules, which
+        are cursed at times. Exceptions are made for those situations where our own
+        renderer doesn't support the use case. The relevant rules are:
+
+        1. Value types may not change - if there's already something present, raise
+           rather than doing implicit type mangling.
+        2. If a segment of the key (part between periods) is numeric/integer, treat it
+           as an array index if possible.
+
+           1. If there's no data yet, create a list
+           2. If there's data that is not a list, it must be a dict, in which case we
+              use the segment as a string key lookup/assignment.
+
+        3. Missing (intermediate) data is created if necessary.
         """
-        # TODO: fix type checker errors
-        assert isinstance(key, str)
+        key = _require_string_key(key)
 
         if "." not in key:
-            self.data[key] = value
+            self.data[key] = item
             return
 
-        data = self.data
-        key_list = key.split(".")
-        for k in key_list[:-1]:
-            if isinstance(data, dict):
-                child = data.get(k, None)
-            elif isinstance(data, list):
-                try:
-                    k = int(k)
-                    child = data[k]
-                except (ValueError, IndexError):
-                    raise KeyError(f"Cannot set an item in a list on index '{k}'")
-            else:
-                raise TypeError(f"Item '{data}' does not support '{k}' key access")
+        # process the key segment-by-segment
+        segments = key.split(".")
+        data: ComponentValue = self.data
 
-            if not isinstance(child, dict | list):
-                data[k] = {}
+        for segment, next_segment in pairwise(segments):
+            child: ComponentValue
+            # if we get index access for an array that doesn't yet exist,
+            # ensure we initialize a list
+            default_if_missing: ComponentValue = [] if next_segment.isnumeric() else {}
 
-            data = data[k]
+            match data:
+                case MutableMapping():
+                    data.setdefault(segment, default_if_missing)
+                    child = data[segment]
+                case MutableSequence():
+                    # if we're looking at a mutable sequence (read: list) as container,
+                    # then the segment *must* be numeric and support casting to int,
+                    # as other kinds of index/key access on sequences don't make sense.
+                    # If this cast fails, we want to see it in Sentry because it implies
+                    # a real bug.
+                    index = int(segment)
 
-        data[key_list[-1]] = value
+                    # if the index is beyond the range of the current sequence length,
+                    # we should populate the element at that index rather and use that
+                    # as child. However, this requires a compromise:
+                    #
+                    # - indices may be sparse, but python lists don't support that,
+                    #   which requires us fill in the blanks for a dense list, which
+                    #   is essentially "inventing" data
+                    # - use dicts insteads of lists, but then the expected collection
+                    #   type is a mismatch with the intention of the key/key segments
+                    #
+                    # We stick to a consistent type here and go with a dense list, but
+                    # log a warning as this is funky behaviour that should be
+                    # discouraged.
+                    with structlog.contextvars.bound_contextvars(
+                        key=key, segment=segment
+                    ):
+                        _backfill_arraylike(
+                            data, until_index=index, value=default_if_missing
+                        )
+
+                    # now the index is guaranteed to exist
+                    child = data[index]
+                case (
+                    str()
+                    | int()
+                    | float()
+                    | datetime()
+                    | date()
+                    | time()
+                    | relativedelta()
+                    | None
+                ):
+                    raise TypeError(f"{type(data)} does not support key/index access.")
+                case _:  # pragma: no cover
+                    assert_never(data)
+
+            # recurse into the data structure and treat the child as parent now
+            data = child
+
+        # pairwise ends at the last pair, so `next_segment` is never looked up, meaning
+        # we need one last lookup/assignment for the last segment
+        last_segment: str | int = segments[-1]
+        try:
+            last_segment = int(last_segment)
+        except ValueError:
+            pass
+
+        # finally, assign the value
+        match last_segment:
+            case int() if isinstance(data, MutableSequence):
+                # best-effort - guess the type from the first element or fall back to
+                # empty string. We have nothing better to guess from
+                size = len(data)
+                backfill_value = data[0] if size > 0 else ""
+                with structlog.contextvars.bound_contextvars(
+                    key=key, segment=last_segment
+                ):
+                    _backfill_arraylike(
+                        data, until_index=last_segment, value=backfill_value
+                    )
+                data[last_segment] = item
+            case str() if isinstance(data, MutableMapping):
+                data[last_segment] = item
+            # it's some kind of primitive, which does not support key/index operations
+            case _:
+                raise TypeError(f"{type(data)} does not support key/index access.")
 
     def __contains__(self, key: object) -> bool:
         """
@@ -122,7 +241,7 @@ class FormioData(UserDict):
         be returned or not. Keys are expected to be strings taken from ``variable.key``
         fields.
         """
-        assert isinstance(key, str)
+        key = _require_string_key(key)
 
         if "." not in key:
             return key in self.data
@@ -151,7 +270,7 @@ class FormioData(UserDict):
         Keys are expected to be strings and can indicate nested data, e.g.
         ``variable.key``.
         """
-        assert isinstance(key, str)
+        key = _require_string_key(key)
 
         if "." not in key:
             del self.data[key]
