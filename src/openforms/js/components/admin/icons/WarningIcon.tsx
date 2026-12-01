@@ -1,10 +1,14 @@
 import classNames from 'classnames';
-import PropTypes from 'prop-types';
 import React from 'react';
 
 import FAIcon from './FAIcon';
 
-const WarningIcon = ({asLead = false, text}) => (
+interface WarningIconProps {
+  text: string;
+  asLead?: boolean;
+}
+
+const WarningIcon: React.FC<WarningIconProps> = ({asLead = false, text}) => (
   <FAIcon
     icon="exclamation-triangle"
     extraClassname={classNames('icon', 'icon--warning', 'icon--no-pointer', {
@@ -13,10 +17,5 @@ const WarningIcon = ({asLead = false, text}) => (
     accessibleLabel={text}
   />
 );
-
-WarningIcon.propTypes = {
-  asLead: PropTypes.bool,
-  text: PropTypes.string,
-};
 
 export default WarningIcon;

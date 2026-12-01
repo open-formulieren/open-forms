@@ -1,7 +1,19 @@
-import PropTypes from 'prop-types';
 import React, {useId} from 'react';
 
-const FAIcon = ({icon, title, accessibleLabel, extraClassname = '', ...props}) => {
+interface FAIconProps extends React.HTMLAttributes<HTMLElement> {
+  icon: string;
+  title?: string;
+  accessibleLabel?: string;
+  extraClassname?: string;
+}
+
+const FAIcon: React.FC<FAIconProps> = ({
+  icon,
+  title,
+  accessibleLabel,
+  extraClassname = '',
+  ...props
+}) => {
   const id = useId();
 
   let className = `fa-solid fa-${icon}`;
@@ -24,13 +36,6 @@ const FAIcon = ({icon, title, accessibleLabel, extraClassname = '', ...props}) =
       />
     </>
   );
-};
-
-FAIcon.propTypes = {
-  icon: PropTypes.string.isRequired,
-  accessibleLabel: PropTypes.string,
-  title: PropTypes.string,
-  extraClassname: PropTypes.string,
 };
 
 export default FAIcon;

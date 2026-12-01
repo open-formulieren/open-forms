@@ -1,9 +1,13 @@
-import PropTypes from 'prop-types';
 import React from 'react';
 
 import FAIcon from './FAIcon';
 
-const EditIcon = ({label, onClick}) => (
+interface EditIconProps {
+  label: string;
+  onClick: () => void;
+}
+
+const EditIcon: React.FC<EditIconProps> = ({label, onClick}) => (
   <button
     type="button"
     onClick={onClick}
@@ -14,10 +18,5 @@ const EditIcon = ({label, onClick}) => (
     <FAIcon icon="edit" extraClassname="fa-lg" />
   </button>
 );
-
-EditIcon.propTypes = {
-  label: PropTypes.string.isRequired,
-  onClick: PropTypes.func.isRequired,
-};
 
 export default EditIcon;

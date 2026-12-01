@@ -1,8 +1,11 @@
+import {Meta, StoryObj} from '@storybook/react-vite';
 import {fn} from 'storybook/test';
 
 import SubmitRow from 'components/admin/forms/SubmitRow';
 
 import FormModal from './FormModal';
+
+type Story = StoryObj<typeof FormModal>;
 
 export default {
   title: 'Admin/Custom/Modals/Form',
@@ -41,9 +44,9 @@ export default {
       },
     },
   },
-};
+} satisfies Meta<typeof FormModal>;
 
-export const Default = {
+export const Default: Story = {
   args: {
     title: 'A form modal with submit row',
     extraModifiers: [],

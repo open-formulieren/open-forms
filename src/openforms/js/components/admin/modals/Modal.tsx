@@ -1,19 +1,32 @@
 import classNames from 'classnames';
-import PropTypes from 'prop-types';
-import React, {createContext, useContext} from 'react';
+import React, {ReactNode, createContext, useContext} from 'react';
 import {useIntl} from 'react-intl';
 import ReactModal from 'react-modal';
 
 import {FAIcon} from 'components/admin/icons';
 
-export const ModalContext = createContext({});
+export const CONTENT_MODIFIERS = ['small', 'confirmation', 'large', 'with-form'] as const;
+export type ContentModifier = (typeof CONTENT_MODIFIERS)[number];
+
+interface ModalContextValue {
+  ariaHideApp?: boolean;
+  parentSelector?: () => HTMLElement;
+}
+
+interface ModalProps {
+  isOpen?: boolean;
+  title?: ReactNode;
+  children?: ReactNode;
+  contentModifiers?: ContentModifier[];
+  closeModal: () => void;
+}
+
+export const ModalContext = createContext<ModalContextValue>({});
 ModalContext.displayName = 'ModalContext';
 
 const CONTENT_CLASS_NAME = 'react-modal__content';
 
-export const CONTENT_MODIFIERS = ['small', 'confirmation', 'large', 'with-form'];
-
-const Modal = ({
+const Modal: React.FC<ModalProps> = ({
   isOpen = false,
   title = '',
   closeModal,
@@ -51,14 +64,6 @@ const Modal = ({
       {children}
     </ReactModal>
   );
-};
-
-Modal.propTypes = {
-  isOpen: PropTypes.bool,
-  title: PropTypes.node,
-  closeModal: PropTypes.func.isRequired,
-  children: PropTypes.node,
-  contentModifiers: PropTypes.arrayOf(PropTypes.oneOf(CONTENT_MODIFIERS)),
 };
 
 export default Modal;
