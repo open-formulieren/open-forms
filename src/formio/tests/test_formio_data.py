@@ -123,7 +123,7 @@ class FormioDataTests(TestCase):
 
         for key in bad_keys:
             with self.assertRaises(Exception) as cm:
-                key in formio_data  # type: ignore  # noqa: B015
+                key in formio_data  # pyright: ignore[reportUnusedExpression]  # noqa: B015
                 self.assertIsInstance(cm.exception, AssertionError | TypeError)
 
     def test_keyerror_for_absent_keys(self):
@@ -242,3 +242,92 @@ class FormioDataTests(TestCase):
             with self.assertRaises(KeyError):
                 del data["simply.3"]
             self.assertEqual(data["simply"], "lovely")
+
+    def test_assignment_with_odd_references(self):
+        # Reference behaviour from building a form on
+        # https://formio.github.io/formio.js/app/builder.html with components in the
+        # order of the formio data created here, and filling them out top-down to assign
+        # the values. This is pretty cursed...
+        formio_data = FormioData(
+            {
+                "foo.bar.0.nested": "Test?",
+                "foo.bar.1.nested": "Uh okay",
+            }
+        )
+
+        with self.subTest("initialization assignment"):
+            # formio just completely overwrites preceding data if variable keys have overlap
+            # with incompatible types. It also *adds* the elements that aren't present yet.
+            self.assertEqual(
+                formio_data.data,
+                {
+                    "foo": {
+                        "bar": [
+                            {"nested": "Test?"},
+                            {"nested": "Uh okay"},
+                        ],
+                    },
+                },
+            )
+
+        with self.subTest("assignment after initialization"):
+            formio_data["foo.bar.3.nested"] = "fourth"
+
+            assert isinstance(formio_data.data["foo"], dict)
+            assert isinstance(formio_data.data["foo"]["bar"], list)
+            self.assertEqual(
+                formio_data.data["foo"]["bar"][3],
+                {"nested": "fourth"},
+            )
+            # side-effect because python lists can't be sparse
+            self.assertEqual(formio_data.data["foo"]["bar"][2], {})
+
+        with self.subTest("assign array index value"):
+            formio_data["foo.bar.3"] = {"nested": "modified"}
+
+            self.assertEqual(
+                formio_data.data["foo"]["bar"][3],
+                {"nested": "modified"},
+            )
+
+        with self.subTest("assign array index leaf adds missing item"):
+            formio_data["foo.bar.4"] = {}
+
+            self.assertEqual(len(formio_data.data["foo"]["bar"]), 5)
+            self.assertEqual(formio_data.data["foo"]["bar"][4], {})
+
+    def test_assignment_with_odd_references_conflicting_data_types(self):
+        # Reference behaviour from building a form on
+        # https://formio.github.io/formio.js/app/builder.html with components in the
+        # order of the formio data created here, and filling them out top-down to assign
+        # the values. This is pretty cursed...
+        formio_data = FormioData(
+            {
+                "some.string": "henlo",
+                "foo": "bar",
+            }
+        )
+
+        with self.subTest("initialization assignment"):
+            self.assertEqual(
+                formio_data.data,
+                {
+                    "some": {"string": "henlo"},
+                    "foo": "bar",
+                },
+            )
+
+        # NOTE: this is not supported by our own renderer - the mix of data types trips
+        # up the renderer and crashes it. That's a Good Thing, we should not allow these
+        # kind of nonsensical constructs.
+        with (
+            self.subTest("assignment after initialization"),
+            self.assertRaises(TypeError),
+        ):
+            formio_data["some.string.0"] = "g"
+
+        with (
+            self.subTest("assignment into primitive type"),
+            self.assertRaises(TypeError),
+        ):
+            formio_data["foo.bar.keyThatDoesNotExist"] = "bar"
