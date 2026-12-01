@@ -22,6 +22,7 @@ from rest_framework import ISO_8601, serializers
 from rest_framework.fields import get_error_detail
 from rest_framework.request import Request
 
+from formio.typing import ComponentValue
 from of_datetime_utils import TIMEZONE_AMS, datetime_in_amsterdam
 from openforms.api.geojson import (
     GeoJsonGeometryPolymorphicSerializer,
@@ -41,7 +42,7 @@ from openforms.prefill.contrib.family_members.plugin import (
     PLUGIN_IDENTIFIER as FM_PLUGIN_IDENTIFIER,
 )
 from openforms.submissions.models import Submission
-from openforms.typing import JSONObject, JSONValue, VariableValue
+from openforms.typing import JSONObject, JSONValue
 from openforms.utils.json_schema import GEO_JSON_COORDINATE_SCHEMAS, to_multiple
 from openforms.utils.validators import BSNValidator, IBANValidator
 from openforms.validations.service import PluginValidator
@@ -755,7 +756,7 @@ class AddressNL(BasePlugin[AddressNLComponent]):
         )
 
     @staticmethod
-    def as_json_data(component: Component, value: VariableValue) -> VariableValue:
+    def as_json_data(component: Component, value: ComponentValue) -> ComponentValue:
         """
         Drop internal keys from the data.
         """
@@ -901,7 +902,7 @@ class Partners(BasePlugin[Component]):
         return PartnerListField(component=component)
 
     @staticmethod
-    def as_json_data(component: Component, value: VariableValue) -> VariableValue:
+    def as_json_data(component: Component, value: ComponentValue) -> ComponentValue:
         """
         Drop the internal data keys from the partner objects.
         """
@@ -1076,7 +1077,7 @@ class Children(BasePlugin[ChildrenComponent]):
         return ChildListField(component=component)
 
     @staticmethod
-    def as_json_data(component: Component, value: VariableValue) -> VariableValue:
+    def as_json_data(component: Component, value: ComponentValue) -> ComponentValue:
         """
         Filter out deselected children and drop internal keys from the data.
         """
