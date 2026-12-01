@@ -1,4 +1,4 @@
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping, MutableMapping, MutableSequence, Sequence
 from datetime import date, datetime, time
 
 from dateutil.relativedelta import relativedelta
@@ -11,6 +11,12 @@ type ComponentValue = Value | Mapping[str, ComponentValue] | Sequence[ComponentV
 """
 Values in the Python domain that may be assigned to formio components.
 """
+
+type MutableComponentValue = (
+    Value
+    | MutableMapping[str, MutableComponentValue]
+    | MutableSequence[MutableComponentValue]
+)
 
 
 class ComponentDict(TypedDict, extra_items=object):

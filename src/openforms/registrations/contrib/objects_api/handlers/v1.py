@@ -2,19 +2,20 @@
 Helpers for the template based Objects API registration handler.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from decimal import Decimal
 from typing import TypedDict
 
 from django.conf import settings
 
+from formio.typing import ComponentValue
 from openforms.authentication.service import AuthAttribute
 from openforms.contrib.objects_api.rendering import render_to_json
 from openforms.formio.service import FormioData
 from openforms.submissions.constants import SubmissionValueVariableSources
 from openforms.submissions.models import Submission
-from openforms.typing import JSONObject, VariableValue
+from openforms.typing import JSONObject
 from openforms.variables.service import get_static_variables
 
 from ..registration_variables import get_cosign_value
@@ -78,7 +79,7 @@ class JSONTemplateContext(TypedDict):
     productaanvraag_type: str
     payment: PaymentContextData
     cosign_data: CosignContextData | None
-    variables: dict[str, VariableValue]
+    variables: Mapping[str, ComponentValue]
     submission: SubmissionContext
 
 
@@ -86,7 +87,7 @@ def _get_variables_for_context(
     submission: Submission,
     *,
     use_legacy_mode_for_datelike: bool = False,
-) -> dict[str, VariableValue]:
+) -> Mapping[str, ComponentValue]:
     """
     Return the key/value pairs of data in the state (static, user-defined, and component
     variables). If specified in the settings, strings will be escaped for HTML.
@@ -102,7 +103,10 @@ def _get_variables_for_context(
     # ``get_variables_for_context``
     for variable in state.saved_variables.values():
         if variable.source != SubmissionValueVariableSources.sensitive_data_cleaner:
-            data[variable.key] = variable.to_json(
+            # JSONValue uses (read-only) Sequence and its own recursive alias, which
+            # pyright can't relate to MutableComponentValue (invariance). At runtime
+            # these are plain dicts/lists of JSON primitives.
+            data[variable.key] = variable.to_json(  # pyright: ignore[reportArgumentType]
                 use_legacy_mode_for_datelike=use_legacy_mode_for_datelike
             )
     data.update(
@@ -112,11 +116,11 @@ def _get_variables_for_context(
         }
     )
 
-    data = data.data
+    result: Mapping[str, ComponentValue] = data.data
     if settings.ESCAPE_REGISTRATION_OUTPUT:
-        data = recursively_escape_html_strings(data)
+        result = recursively_escape_html_strings(result)
 
-    return data
+    return result
 
 
 def render_template(

@@ -1,10 +1,11 @@
 from django.utils.html import escape
 
+from formio.typing import ComponentValue
 from openforms.contrib.objects_api.models import ObjectsAPIGroupConfig
 from openforms.typing import VariableValue
 
 
-def recursively_escape_html_strings[T: VariableValue](value: T) -> T:
+def recursively_escape_html_strings[T: VariableValue | ComponentValue](value: T) -> T:
     """
     Recursively apply HTML escaping to string value nodes.
     """

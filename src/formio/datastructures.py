@@ -24,7 +24,7 @@ from nutree import Node, SkipBranch, Tree
 
 from .components import AnyComponent, Columns, EditGrid, Fieldset
 from .tree import _calc_component_data_id, build_component_tree
-from .typing import ComponentDict, ComponentValue
+from .typing import ComponentDict, MutableComponentValue
 
 logger = structlog.stdlib.get_logger(__name__)
 
@@ -81,9 +81,9 @@ class FormioData(UserDict):
         serializers need to be able to iterate over the data.
     """
 
-    data: dict[str, ComponentValue]
+    data: dict[str, MutableComponentValue]
 
-    def __getitem__(self, key: str) -> ComponentValue:
+    def __getitem__(self, key: str) -> MutableComponentValue:
         """
         Get a value from the internal data dict.
 
@@ -116,7 +116,7 @@ class FormioData(UserDict):
 
         return value
 
-    def __setitem__(self, key: str, item: ComponentValue):
+    def __setitem__(self, key: str, item: MutableComponentValue):
         """
         Set a value to the internal data dict.
 
@@ -146,13 +146,15 @@ class FormioData(UserDict):
 
         # process the key segment-by-segment
         segments = key.split(".")
-        data: ComponentValue = self.data
+        data: MutableComponentValue = self.data
 
         for segment, next_segment in pairwise(segments):
-            child: ComponentValue
+            child: MutableComponentValue
             # if we get index access for an array that doesn't yet exist,
             # ensure we initialize a list
-            default_if_missing: ComponentValue = [] if next_segment.isnumeric() else {}
+            default_if_missing: MutableComponentValue = (
+                [] if next_segment.isnumeric() else {}
+            )
 
             match data:
                 case MutableMapping():

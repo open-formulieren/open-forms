@@ -33,6 +33,7 @@ from django.utils.translation import gettext as _
 from rest_framework import serializers
 from rest_framework.request import Request
 
+from formio.typing import ComponentValue
 from openforms.plugins.plugin import AbstractBasePlugin
 from openforms.plugins.registry import BaseRegistry
 from openforms.typing import JSONObject, JSONValue, VariableValue
@@ -144,7 +145,7 @@ class BasePlugin(Generic[ComponentT], AbstractBasePlugin, abc.ABC):  # noqa: UP0
         """Translate a component configuration into a serializer."""
 
     @staticmethod
-    def as_json_data(component: ComponentT, value: VariableValue) -> VariableValue:
+    def as_json_data(component: ComponentT, value: ComponentValue) -> ComponentValue:
         """
         Process the input value for json data output.
 
@@ -397,7 +398,9 @@ class ComponentRegistry(BaseRegistry[BasePlugin]):
         component_plugin = self[component_type]
         return component_plugin.build_serializer_field(component)
 
-    def as_json_data(self, component: Component, value: VariableValue) -> VariableValue:
+    def as_json_data(
+        self, component: Component, value: ComponentValue
+    ) -> ComponentValue:
         """
         Process the input value for json data output.
 

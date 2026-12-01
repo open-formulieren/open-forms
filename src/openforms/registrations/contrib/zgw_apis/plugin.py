@@ -14,6 +14,7 @@ import structlog
 from furl import furl
 from glom import assign
 
+from formio.typing import ComponentValue
 from of_datetime_utils import datetime_in_amsterdam
 from openforms.authentication.service import get_branch_number
 from openforms.config.data import Action
@@ -76,7 +77,7 @@ class VariablesProperties(TypedDict):
 
 def get_property_mappings_from_submission(
     submission: Submission, mappings: list[VariablesProperties]
-) -> dict[str, VariableValue]:
+) -> Mapping[str, ComponentValue]:
     """
     Extract the values from the submission and map onto the provided properties (eigenschappen).
     """
@@ -176,7 +177,7 @@ class ZaakTemplateContext(TypedDict):
     _submission: Submission
     form_name: str
     productaanvraag_type: str
-    variables: dict[str, VariableValue]
+    variables: Mapping[str, ComponentValue]
     submission: SubmissionContext
 
 
