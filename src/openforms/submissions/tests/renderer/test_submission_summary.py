@@ -756,7 +756,6 @@ class SubmissionCompletionTests(SubmissionsMixin, APITestCase):
                     "key": "file",
                     "label": "Upload",
                     "file": {"type": []},
-                    "filePattern": "",
                 },
             ],
             submitted_data={
