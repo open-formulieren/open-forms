@@ -914,7 +914,7 @@ CELERY_BEAT_SCHEDULE = {
     },
     "update-saml-digid-eherkenning": {
         "task": "openforms.authentication.tasks.update_saml_metadata",
-        "schedule": crontab(hour=0, minute=0, day_of_week="sunday"),
+        "schedule": crontab(hour=7, minute=0, day_of_week="*"),
     },
     "cleanup-initial-data": {
         "task": "openforms.initial_data.tasks.cleanup_expired_initial_data",
