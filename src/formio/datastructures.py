@@ -312,8 +312,11 @@ class FormioConfig:
 
     Uses a proper tree-processing library under the hood to model the component tree
     definition, while making sure all component operations are done with/on msgspec
-    structs. It's the bridge/glue between :attr:`formio_types.AnyComponent` and tree
+    structs. It's the bridge/glue between :attr:`formio.AnyComponent` and tree
     visiting/processing of a Formio configuration shape.
+
+    Tree building validates component key uniqueness and uses namespaced addressing
+    for editgrid component children.
     """
 
     _tree: Tree | None = None
@@ -357,23 +360,28 @@ class FormioConfig:
 
     def __iter__(self) -> Iterator[AnyComponent]:
         """
-        Yield the components in the configuration visiting the tree nodes.
+        Yield the components present in the configuration.
 
-        Each (unique) component is guaranteed to be yielded only once, even though
-        it may be present multiple times in the internal datastructures.
+        Each (unique) component is guaranteed to be yielded only once.
 
         Components inside edit grids are *NOT* included/yielded - if those need to
         be processed separately, you can probably create a nested :class:`FormioConfig`
-        from them and recurse your processing.
+        from them and perform your processing in a recursive way.
         """
         for node in self.tree:
             yield node.data
 
     def __contains__(self, key: str) -> bool:
+        """
+        Test whether a component with ``key`` exists in the formio definition.
+        """
         node = self.tree.find_first(data_id=key)
         return node is not None
 
     def __getitem__(self, key: str) -> AnyComponent:
+        """
+        Look up the component in the formio definition by its ``key``.
+        """
         node = self.tree.find_first(data_id=key)
         if node is None:
             raise KeyError(f"Component with key '{key}' not found.")
@@ -409,8 +417,8 @@ class FormioConfig:
         """
         Get all 'real' child components of the component with the provided key.
 
-        Note that editgrid components are considered leaf nodes - it's blueprint
-        children are not returned.
+        Note that editgrid components are considered leaf nodes - its children (which
+        act as a blueprint) are not returned.
         """
         node = self.tree.find_first(data_id=key)
         if node is None:
