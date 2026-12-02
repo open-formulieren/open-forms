@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Collection
 from functools import partial
 from typing import TYPE_CHECKING, Any, override
 
@@ -43,9 +44,6 @@ logger = structlog.stdlib.get_logger(__name__)
 class ObjectsAPIRegistration(BasePlugin[RegistrationOptions]):
     verbose_name = _("Objects API registration")
     configuration_options = ObjectsAPIOptionsSerializer
-
-    def get_vendor_hint(self, options: RegistrationOptions) -> str | None:
-        return options["objects_api_group"].objects_service.api_root
 
     @staticmethod
     def set_defaults(options: RegistrationOptions) -> None:
@@ -292,3 +290,11 @@ class ObjectsAPIRegistration(BasePlugin[RegistrationOptions]):
                     )
             case _:
                 pass
+
+    def get_vendor_hints(self, options: RegistrationOptions) -> Collection[str]:
+        return {
+            options["objects_api_group"].objects_service.api_root,
+            options["objects_api_group"].objecttypes_service.api_root,
+            options["objects_api_group"].drc_service.api_root,
+            options["objects_api_group"].catalogi_service.api_root,
+        }

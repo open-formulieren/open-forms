@@ -1,3 +1,5 @@
+from collections.abc import Collection
+
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
@@ -29,9 +31,6 @@ PLUGIN_IDENTIFIER = "objects_api"
 class ObjectsAPIPrefill(BasePlugin[ObjectsAPIOptions]):
     verbose_name = _("Objects API")
     options = ObjectsAPIOptionsSerializer
-
-    def get_vendor_hint(self, options: ObjectsAPIOptions) -> str | None:
-        return options["objects_api_group"].objects_service.api_root
 
     def verify_initial_data_ownership(
         self, submission: Submission, prefill_options: ObjectsAPIOptions
@@ -101,3 +100,7 @@ class ObjectsAPIPrefill(BasePlugin[ObjectsAPIOptions]):
                 for group in ObjectsAPIGroupConfig.objects.iterator()
             ]
         }
+
+    def get_vendor_hints(self, options: ObjectsAPIOptions) -> Collection[str]:
+        # Only the objects service is relevant for this plugin
+        return [options["objects_api_group"].objects_service.api_root]

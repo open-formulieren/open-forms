@@ -27,6 +27,9 @@ class YiviOptions(TypedDict):
     pass
 
 
+# TODO: does this plugin need a vendor hint?
+
+
 @register("yivi")
 class YiviPrefill(BasePlugin[YiviOptions]):
     verbose_name = _("Yivi")

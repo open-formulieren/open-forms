@@ -115,8 +115,8 @@ class ReportPluginUsageTests(TestCase):
 
     def test_report_includes_vendor_hint(self):
         class DummyPlugin(BasePlugin):
-            def get_vendor_hint(self, options):
-                return "https://api.example.com"
+            def get_vendor_hints(self, options):
+                return ["https://api.example.com", "https://api.example2.com"]
 
         custom_register = Registry()
         custom_register("dummy")(DummyPlugin)
@@ -127,11 +127,19 @@ class ReportPluginUsageTests(TestCase):
         )
 
         reports = list(custom_register.report_plugin_usage())
-        self.assertEqual(len(reports), 1)
-        _plugin, count, tags = reports[0]
-        self.assertEqual(count, 1)
+        self.assertEqual(len(reports), 2)
+        report_1, report_2 = reports
+
+        self.assertEqual(report_1[0].identifier, "dummy")
+        self.assertEqual(report_1[1], 1)
         self.assertEqual(
-            tags, {"openforms.plugin.vendor_hint": "https://api.example.com"}
+            report_1[2], {"openforms.plugin.vendor_hint": "https://api.example.com"}
+        )
+
+        self.assertEqual(report_2[0].identifier, "dummy")
+        self.assertEqual(report_2[1], 1)
+        self.assertEqual(
+            report_2[2], {"openforms.plugin.vendor_hint": "https://api.example2.com"}
         )
 
     def test_report_includes_vendor_hint_with_configuration_serializer(self):
@@ -143,8 +151,8 @@ class ReportPluginUsageTests(TestCase):
         class SerializedPlugin(BasePlugin):
             options = ConfigSerializer
 
-            def get_vendor_hint(self, options):
-                return options["service_url"]
+            def get_vendor_hints(self, options):
+                return [options["service_url"]]
 
         custom_register = Registry()
         custom_register("serialized")(SerializedPlugin)
@@ -156,7 +164,8 @@ class ReportPluginUsageTests(TestCase):
 
         reports = list(custom_register.report_plugin_usage())
         self.assertEqual(len(reports), 1)
-        _plugin, count, tags = reports[0]
+        plugin, count, tags = reports[0]
+        self.assertEqual(plugin.identifier, "serialized")
         self.assertEqual(count, 1)
         self.assertEqual(
             tags, {"openforms.plugin.vendor_hint": "https://service.example.com/"}

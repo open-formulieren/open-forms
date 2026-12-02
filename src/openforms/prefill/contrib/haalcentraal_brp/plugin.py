@@ -37,14 +37,6 @@ class HaalCentraalPrefill(BasePlugin):
     verbose_name = _("Haal Centraal: BRP Personen Bevragen")
     requires_auth = (AuthAttribute.bsn,)
 
-    def get_vendor_hint(self, options: Options) -> str | None:
-        config = HaalCentraalConfig.get_solo()
-        return (
-            config.brp_personen_service.api_root
-            if config.brp_personen_service
-            else None
-        )
-
     @staticmethod
     def get_available_attributes() -> Iterable[tuple[str, StrOrPromise]]:
         AttributesCls = get_attributes_cls()
@@ -186,3 +178,11 @@ class HaalCentraalPrefill(BasePlugin):
                 ),
             ),
         ]
+
+    def get_vendor_hints(self, options: Options) -> Collection[str]:
+        config = HaalCentraalConfig.get_solo()
+        return (
+            [config.brp_personen_service.api_root]
+            if config.brp_personen_service
+            else []
+        )
