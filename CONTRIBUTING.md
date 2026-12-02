@@ -2,6 +2,8 @@
 
 If you want to contribute, we ask you to follow these guidelines.
 
+By contributing to this project, you accept and agree the the terms and conditions as specified in the [Contributor Licence Agreement](CLA.md).
+
 ## Reporting bugs
 
 If you have encountered a bug in this project, please check if an issue already exists in the list
