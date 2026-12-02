@@ -1,8 +1,10 @@
 # Contribution guidelines
 
-If you want to contribute, we ask you to follow these guidelines.
+Awesome! You're probably reading this because you want to contribute. If you want to contribute, we
+ask you to follow these guidelines.
 
-By contributing to this project, you accept and agree the the terms and conditions as specified in the [Contributor Licence Agreement](CLA.md).
+By contributing to this project, you accept and agree the the terms and conditions as specified in
+the [Contributor Licence Agreement](CLA.md).
 
 ## Reporting bugs
 
@@ -17,6 +19,22 @@ Before making making changes to the code, we advise you to first check the list 
 [issues][issues] for this project to see if an issue for the suggested changes already exists. If
 such an issue does not exist, you can create a [new issue][new_issue]. Creating an issue gives an
 opportunity for other developers to give tips even before you start coding.
+
+### Scope
+
+An open source project allows you to change everything! However, as the main maintainer of this
+project, we limit the scope of features that we will accept. We do this, to keep a healthy
+product, limit time on reviewing and code-discussions, and sustain a core team that understands its
+code base in-depth. The scope that we explicitly exclude from accepting:
+
+* Changes in [core modules](docs/developers/backend/core/index.rst) in the `open-forms` repo
+ ([documentation](https://open-forms.readthedocs.io/en/latest/developers/backend/core/index.html)).
+* Changes in anything except the `registry`-package in the `formio-renderer` repo.
+* Changes in the `open-forms-sdk` repo.
+* Features that the development team considers larger than "small".
+
+If you want to change something outside this scope, that's still possible! Just create an issue and
+the core team will see if they can help out!
 
 ### Code style
 
