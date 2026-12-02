@@ -193,9 +193,9 @@ class BasePlugin[OptionsT: Options](AbstractBasePlugin):
     def configuration_context(cls) -> JSONObject | None:
         return None
 
-    def get_vendor_hint(self, options: OptionsT) -> str | None:
+    def get_vendor_hints(self, options: OptionsT) -> Collection[str]:
         """
-        Extract the vendor hint (e.g., api root, service URL or SOAP endpoint)
+        Extract the vendor hints (e.g., api root, service URL or SOAP endpoint)
         from the prefill options.
         """
-        return None
+        return ()

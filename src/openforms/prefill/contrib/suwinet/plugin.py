@@ -1,3 +1,5 @@
+from collections.abc import Collection
+
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
@@ -32,10 +34,6 @@ class SuwinetPrefill(BasePlugin):
     requires_auth = (AuthAttribute.bsn,)
     verbose_name = _("Suwinet")
     for_components = ()
-
-    def get_vendor_hint(self, options: Options) -> str | None:
-        config = SuwinetConfig.get_solo()
-        return config.service.url if config.service else None
 
     @staticmethod
     def get_available_attributes():
@@ -106,3 +104,7 @@ class SuwinetPrefill(BasePlugin):
                 ),
             )
         ]
+
+    def get_vendor_hints(self, options: Options) -> Collection[str]:
+        config = SuwinetConfig.get_solo()
+        return [config.service.url] if config.service else []

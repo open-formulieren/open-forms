@@ -179,14 +179,25 @@ class KVKVendorHintTests(SimpleTestCase):
     @patch("openforms.contrib.kvk.models.KVKConfig.get_solo")
     def test_get_vendor_hint_uses_configured_service_api_root(self, get_solo):
         get_solo.return_value = KVKConfig(
-            profile_service=ServiceFactory.build(api_root="https://kvk.example/api/"),
-            branch_profile_service=None,
+            profile_service=ServiceFactory.build(
+                api_root="https://kvk.example/api/profile"
+            ),
+            branch_profile_service=ServiceFactory.build(
+                api_root="https://kvk.example/api/branch_profile"
+            ),
+            search_service=ServiceFactory.build(
+                api_root="https://kvk.example/api/search"
+            ),
         )
         plugin = KVK_KVKNumberPrefill("kvk-kvknumber")
         serializer = plugin.options(data={})
         serializer.is_valid(raise_exception=True)
 
         self.assertEqual(
-            plugin.get_vendor_hint(serializer.validated_data),
-            "https://kvk.example/api/",
+            set(plugin.get_vendor_hints(serializer.validated_data)),
+            {
+                "https://kvk.example/api/search",
+                "https://kvk.example/api/branch_profile",
+                "https://kvk.example/api/profile",
+            },
         )

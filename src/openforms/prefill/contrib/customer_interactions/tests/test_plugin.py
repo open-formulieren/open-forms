@@ -526,6 +526,6 @@ class CommunicationPreferencesVendorHintTests(TestCase):
         serializer.is_valid(raise_exception=True)
 
         self.assertEqual(
-            plugin.get_vendor_hint(serializer.validated_data),
-            "https://klant.example/api/",
+            list(plugin.get_vendor_hints(serializer.validated_data)),
+            ["https://klant.example/api/"],
         )

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
 from typing import TYPE_CHECKING
 
@@ -8,7 +8,6 @@ import structlog
 from rest_framework.request import Request
 
 from openforms.plugins.registry import (
-    VENDOR_HINT_METRIC_LABEL,
     BaseRegistry,
     PluginUsageReport,
 )
@@ -16,7 +15,7 @@ from openforms.plugins.registry import (
 if TYPE_CHECKING:
     from openforms.forms.models import Form
 
-    from .base import BasePlugin, LoginInfo
+    from .base import BasePlugin, LoginInfo  # noqa: F401
 
 logger = structlog.stdlib.get_logger(__name__)
 
@@ -64,7 +63,7 @@ class Registry(BaseRegistry["BasePlugin"]):
     def report_plugin_usage(self) -> Iterable[PluginUsageReport]:
         from openforms.forms.models import Form, FormAuthenticationBackend
 
-        usage_counts: dict[tuple[BasePlugin, str | None], int] = defaultdict(int)
+        usage_counts: dict[str, Counter[str | None]] = defaultdict(Counter)
 
         active_auth_backends = FormAuthenticationBackend.objects.filter(
             form__in=Form.objects.live()
@@ -87,29 +86,20 @@ class Registry(BaseRegistry["BasePlugin"]):
                 # Don't raise exceptions here to avoid (possibly) spamming our error
                 # monitoring if the configuration is invalid.
                 if serializer.is_valid():
-                    options = serializer.validated_data
-                else:
+                    vendor_hint = plugin.get_vendor_hint(serializer.validated_data)
+                else:  # pragma: no cover
+                    vendor_hint = None
                     logger.warning(
                         "failed_retrieving_vendor_hint",
                         reason="invalid_options",
                         plugin_id=auth_backend.backend,
                         form_uuid=str(auth_backend.form.uuid),
                     )
-
-            vendor_hint = plugin.get_vendor_hint(options)
-            usage_counts[(plugin, vendor_hint)] += 1
-
-        for plugin in self:
-            plugin_usages = {k: v for k, v in usage_counts.items() if k[0] == plugin}
-
-            if not plugin_usages:
-                yield plugin, 0, {}
             else:
-                for (p, vendor_hint), count in plugin_usages.items():
-                    tags = (
-                        {VENDOR_HINT_METRIC_LABEL: vendor_hint} if vendor_hint else {}
-                    )
-                    yield p, count, tags
+                vendor_hint = plugin.get_vendor_hint(options)
+            usage_counts[plugin.identifier][vendor_hint] += 1
+
+        yield from self._build_usage_report(usage_counts)
 
 
 # Sentinel to provide the default registry. You can easily instantiate another

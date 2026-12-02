@@ -1,4 +1,4 @@
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from typing import Any, assert_never
 
 from django.urls import reverse
@@ -49,11 +49,6 @@ class KVK_KVKNumberPrefill(BasePlugin):
     verbose_name = _("KvK Company by KvK number")
 
     requires_auth = (AuthAttribute.kvk,)
-
-    def get_vendor_hint(self, options: Options) -> str | None:
-        config = KVKConfig.get_solo()
-        service = config.branch_profile_service or config.profile_service
-        return service.api_root if service else None
 
     @staticmethod
     def get_available_attributes() -> Iterable[tuple[str, StrOrPromise]]:
@@ -172,3 +167,12 @@ class KVK_KVKNumberPrefill(BasePlugin):
                 ),
             ),
         ]
+
+    def get_vendor_hints(self, options: Options) -> Collection[str]:
+        config = KVKConfig.get_solo()
+        services = (
+            config.profile_service,
+            config.branch_profile_service,
+            config.search_service,
+        )
+        return {service.api_root for service in services if service is not None}

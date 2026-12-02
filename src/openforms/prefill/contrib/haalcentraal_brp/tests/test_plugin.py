@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
 
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
 from glom import glom
 from zgw_consumers.constants import AuthTypes
@@ -221,7 +221,7 @@ class HaalCentraalFindPersonV2Tests(OFVCRMixin, TestCase):
             self.assertEqual(values, {})
 
 
-class HaalCentraalVendorHintTests(TestCase):
+class HaalCentraalVendorHintTests(SimpleTestCase):
     @patch("openforms.contrib.haal_centraal.models.HaalCentraalConfig.get_solo")
     def test_get_vendor_hint_uses_service_api_root(self, get_solo):
         get_solo.return_value = HaalCentraalConfig(
@@ -234,6 +234,6 @@ class HaalCentraalVendorHintTests(TestCase):
         serializer.is_valid(raise_exception=True)
 
         self.assertEqual(
-            plugin.get_vendor_hint(serializer.validated_data),
-            "https://personen.example/api/",
+            list(plugin.get_vendor_hints(serializer.validated_data)),
+            ["https://personen.example/api/"],
         )

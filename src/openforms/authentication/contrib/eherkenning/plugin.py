@@ -37,10 +37,6 @@ def loa_order(loa: str) -> int:
 class AuthenticationBasePlugin(BasePlugin):
     session_key: str
 
-    def get_vendor_hint(self, options: Options) -> str | None:
-        config = EherkenningConfiguration.get_solo()
-        return config.metadata_file_source or None
-
     def _get_attr_consuming_service_index(self) -> str:
         config = EherkenningConfiguration.get_solo()
         indices = {
@@ -120,6 +116,10 @@ class AuthenticationBasePlugin(BasePlugin):
     def logout(self, request: HttpRequest):
         if self.session_key in request.session:
             del request.session[self.session_key]
+
+    def get_vendor_hint(self, options: Options) -> str | None:
+        config = EherkenningConfiguration.get_solo()
+        return config.metadata_file_source or None
 
 
 @register("eherkenning")

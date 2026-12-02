@@ -97,10 +97,6 @@ class StufBgPrefill(BasePlugin):
     verbose_name = _("StUF-BG")
     requires_auth = (AuthAttribute.bsn,)
 
-    def get_vendor_hint(self, options: Options) -> str | None:
-        config = StufBGConfig.get_solo()
-        return config.service.soap_service.url if config.service else None
-
     @staticmethod
     def get_available_attributes() -> Iterable[tuple[str, StrOrPromise]]:
         return FieldChoices.choices
@@ -230,3 +226,7 @@ class StufBgPrefill(BasePlugin):
                 ),
             ),
         ]
+
+    def get_vendor_hints(self, options: Options) -> Collection[str]:
+        config = StufBGConfig.get_solo()
+        return [config.service.soap_service.url] if config.service else []

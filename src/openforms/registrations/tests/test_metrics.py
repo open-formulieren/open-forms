@@ -71,8 +71,8 @@ class ReportPluginUsageTests(TestCase):
             def register_submission(self, submission, options):
                 pass
 
-            def get_vendor_hint(self, options):
-                return "https://service.example.com/"
+            def get_vendor_hints(self, options):
+                return ["https://service.example.com/"]
 
         custom_register = Registry()
         custom_register("serialized")(DummyPlugin)
@@ -101,8 +101,8 @@ class ReportPluginUsageTests(TestCase):
             def register_submission(self, submission, options):
                 pass
 
-            def get_vendor_hint(self, options):
-                return options["service_url"]
+            def get_vendor_hints(self, options):
+                return [options["service_url"]]
 
         custom_register = Registry()
         custom_register("serialized")(SerializedPlugin)
@@ -117,4 +117,67 @@ class ReportPluginUsageTests(TestCase):
         self.assertEqual(count, 1)
         self.assertEqual(
             tags, {"openforms.plugin.vendor_hint": "https://service.example.com/"}
+        )
+
+    def test_report_counts_each_vendor_hint(self):
+        class MultiHintPlugin(BasePlugin):
+            def register_submission(self, submission, options):
+                pass
+
+            def get_vendor_hints(self, options):
+                return ["https://a.example.com/", "https://b.example.com/"]
+
+        custom_register = Registry()
+        custom_register("multi")(MultiHintPlugin)
+        FormRegistrationBackendFactory.create_batch(2, backend="multi", options={})
+
+        result = {
+            tags["openforms.plugin.vendor_hint"]: count
+            for _plugin, count, tags in custom_register.report_plugin_usage()
+        }
+
+        self.assertEqual(
+            result, {"https://a.example.com/": 2, "https://b.example.com/": 2}
+        )
+
+    def test_plugin_without_vendor_hints_is_still_counted(self):
+        # demo plugin does not override ``get_vendor_hints``
+        FormRegistrationBackendFactory.create(backend="demo1", options={})
+
+        reports = [
+            (count, tags)
+            for plugin, count, tags in register.report_plugin_usage()
+            if plugin.identifier == "demo1"
+        ]
+
+        self.assertEqual(reports, [(1, {})])
+
+    def test_plugin_with_invalid_options_is_still_counted(self):
+        class ConfigSerializer(serializers.Serializer):
+            service_url = serializers.URLField()
+
+        class SerializedPlugin(BasePlugin):
+            configuration_options = ConfigSerializer
+
+            def register_submission(self, submission, options):
+                pass
+
+            def get_vendor_hints(self, options):
+                return [options["service_url"]]
+
+        custom_register = Registry()
+        custom_register("serialized")(SerializedPlugin)
+        FormRegistrationBackendFactory.create(
+            backend="serialized", options={"service_url": "not a url"}
+        )
+
+        with capture_logs() as logs:
+            reports = list(custom_register.report_plugin_usage())
+
+        self.assertEqual(len(reports), 1)
+        _plugin, count, tags = reports[0]
+        self.assertEqual(count, 1)
+        self.assertEqual(tags, {})
+        self.assertTrue(
+            any(log.get("event") == "failed_retrieving_vendor_hint" for log in logs)
         )

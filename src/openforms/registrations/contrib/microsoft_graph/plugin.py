@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from pathlib import PurePosixPath
 
 from django.urls import reverse
@@ -33,11 +33,6 @@ PLUGIN_IDENTIFIER = "microsoft-graph"
 class MSGraphRegistration(BasePlugin[MicrosoftGraphOptions]):
     verbose_name = _("Microsoft Graph (OneDrive/SharePoint)")
     configuration_options = MicrosoftGraphOptionsSerializer
-
-    def get_vendor_hint(self, options: MicrosoftGraphOptions) -> str | None:
-        # This plugin has no configurable service, so we just return the plugin
-        # identifier
-        return PLUGIN_IDENTIFIER
 
     @staticmethod
     def _get_folder_name(
@@ -141,3 +136,8 @@ class MSGraphRegistration(BasePlugin[MicrosoftGraphOptions]):
                 ),
             ),
         ]
+
+    def get_vendor_hints(self, options: MicrosoftGraphOptions) -> Collection[str]:
+        # This plugin has no configurable service, so we just return the plugin
+        # identifier
+        return [PLUGIN_IDENTIFIER]

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import MutableMapping
+from collections.abc import Collection, MutableMapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from functools import partial
@@ -201,10 +201,6 @@ def _get_extra_variables_mapping(
 class StufZDSRegistration(BasePlugin[RegistrationOptions]):
     verbose_name = _("StUF-ZDS")
     configuration_options = ZaakOptionsSerializer
-
-    def get_vendor_hint(self, options: RegistrationOptions) -> str | None:
-        config = StufZDSConfig.get_solo()
-        return config.service.soap_service.url if config.service else None
 
     zaak_mapping = {
         # Initiator
@@ -770,6 +766,10 @@ class StufZDSRegistration(BasePlugin[RegistrationOptions]):
             )
 
         return submission.registration_result
+
+    def get_vendor_hints(self, options: RegistrationOptions) -> Collection[str]:
+        config = StufZDSConfig.get_solo()
+        return [config.service.soap_service.url] if config.service else []
 
 
 class LangInjection:

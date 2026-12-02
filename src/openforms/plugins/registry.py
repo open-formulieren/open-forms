@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping, MutableMapping
 from typing import TYPE_CHECKING
 
@@ -125,6 +126,17 @@ class BaseRegistry[PluginT: AbstractBasePlugin]:
            attention to DB query optimization to minimize system load.
         """
         return ()
+
+    def _build_usage_report(
+        self, usage_counts: Mapping[str, Counter[str | None]]
+    ) -> Iterator[PluginUsageReport]:
+        for plugin in self:
+            if not (counts := usage_counts.get(plugin.identifier)):
+                yield plugin, 0, {}
+                continue
+            for vendor_hint, count in counts.items():
+                labels = {VENDOR_HINT_METRIC_LABEL: vendor_hint} if vendor_hint else {}
+                yield plugin, count, labels
 
 
 module_registers: MutableMapping[str, BaseRegistry] = {}
