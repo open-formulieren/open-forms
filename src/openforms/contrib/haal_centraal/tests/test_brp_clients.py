@@ -278,7 +278,7 @@ class HaalCentraalFindPersonV2Test(OFVCRMixin, TestCase):
     def test_default_client_context(self):
         client = get_brp_client()
 
-        self.assertIsNone(client.pre_request_context)
+        self.assertEqual(client.pre_request_context, {"submission": None})
 
     @tag("gh-4713")
     def test_pre_request_hooks_called(self):

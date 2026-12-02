@@ -7,9 +7,13 @@ from django.core.cache.backends.base import DEFAULT_TIMEOUT
 import structlog
 from json_logic import UNDEFINED_VALUE, jsonLogic
 from zgw_consumers.client import build_client
+from zgw_consumers.nlx import NLXClient
 
+from openforms.contrib.client import LoggingMixin
 from openforms.formio.service import FormioData
 from openforms.forms.models import FormVariable
+from openforms.pre_requests.clients import PreRequestClientContext, PreRequestMixin
+from openforms.submissions.models import Submission
 from openforms.typing import JSONObject, JSONValue
 from openforms.utils.jq_wrappers import run_jq
 from openforms.variables.models import DataMappingTypes, ServiceFetchConfiguration
@@ -27,8 +31,14 @@ class FetchResult:
     # response_headers: JSONObject
 
 
+class ServiceFetchClient(PreRequestMixin, LoggingMixin, NLXClient):
+    pass
+
+
 def perform_service_fetch(
-    var: FormVariable, context: FormioData, submission_uuid: str = ""
+    var: FormVariable,
+    context: FormioData,
+    submission: Submission | None = None,
 ) -> FetchResult | None:
     """Fetch a value from a http-service, perform a transformation on it and
     return the result.
@@ -43,7 +53,8 @@ def perform_service_fetch(
     The value returned by the request is cached using the submission UUID and the
     arguments to the request (hashed to make a cache key).
     """
-    log = logger.bind(variable=var.key, submission_uuid=str(submission_uuid))
+    submission_uuid = str(submission.uuid) if submission else ""
+    log = logger.bind(variable=var.key, submission_uuid=submission_uuid)
     log.info("perform_service_fetch_started")
 
     if not var.service_fetch_configuration:
@@ -51,14 +62,17 @@ def perform_service_fetch(
             f"Can't perform service fetch on {var}. "
             "It needs a service_fetch_configuration."
         )
-    fetch_config: ServiceFetchConfiguration = var.service_fetch_configuration
 
-    client = build_client(fetch_config.service)
+    fetch_config: ServiceFetchConfiguration = var.service_fetch_configuration
     request_args = fetch_config.request_arguments(context)
 
     def _do_fetch():
-        log.info("perform_service_fetch_http_call_started")
-        with client:
+        with build_client(
+            fetch_config.service,
+            client_factory=ServiceFetchClient,
+            context=PreRequestClientContext(submission=submission),
+        ) as client:
+            log.info("perform_service_fetch_http_call_started")
             response = client.request(**request_args)
             response.raise_for_status()
         data = response.json()
