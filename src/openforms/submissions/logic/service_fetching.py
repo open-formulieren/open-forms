@@ -7,9 +7,9 @@ from django.core.cache.backends.base import DEFAULT_TIMEOUT
 import structlog
 from json_logic import UNDEFINED_VALUE, jsonLogic
 from zgw_consumers.client import build_client
-from zgw_consumers.constants import AuthTypes
+from zgw_consumers.nlx import NLXClient
 
-from openforms.contrib.client import LoggingClient
+from openforms.contrib.client import LoggingMixin
 from openforms.formio.service import FormioData
 from openforms.forms.models import FormVariable
 from openforms.pre_requests.clients import PreRequestClientContext, PreRequestMixin
@@ -31,15 +31,8 @@ class FetchResult:
     # response_headers: JSONObject
 
 
-class ServiceFetchClient(PreRequestMixin, LoggingClient):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # overwrite binding contextvars, as the "client=self" in the loggingMixin
-        # causes errors in this case with submissions
-        structlog.contextvars.bind_contextvars(
-            base_url=self.base_url,
-            client=type(self).__qualname__,
-        )
+class ServiceFetchClient(PreRequestMixin, LoggingMixin, NLXClient):
+    pass
 
 
 def perform_service_fetch(
@@ -60,7 +53,7 @@ def perform_service_fetch(
     The value returned by the request is cached using the submission UUID and the
     arguments to the request (hashed to make a cache key).
     """
-    submission_uuid = str(submission.uuid) if submission else None
+    submission_uuid = str(submission.uuid) if submission else ""
     log = logger.bind(variable=var.key, submission_uuid=submission_uuid)
     log.info("perform_service_fetch_started")
 
@@ -73,23 +66,13 @@ def perform_service_fetch(
     fetch_config: ServiceFetchConfiguration = var.service_fetch_configuration
     request_args = fetch_config.request_arguments(context)
 
-    context = (
-        PreRequestClientContext(submission=submission)
-        if submission is not None
-        else None
-    )
-
-    if fetch_config.service.auth_type == AuthTypes.no_auth:
-        client = build_client(
-            fetch_config.service, client_factory=ServiceFetchClient, context=context
-        )
-    else:
-        # default client factory, so we do not overwrite the configured auth
-        client = build_client(fetch_config.service)
-
     def _do_fetch():
-        log.info("perform_service_fetch_http_call_started")
-        with client:
+        with build_client(
+            fetch_config.service,
+            client_factory=ServiceFetchClient,
+            context=PreRequestClientContext(submission=submission),
+        ) as client:
+            log.info("perform_service_fetch_http_call_started")
             response = client.request(**request_args)
             response.raise_for_status()
         data = response.json()

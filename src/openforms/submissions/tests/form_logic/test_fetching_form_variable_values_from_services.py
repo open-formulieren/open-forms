@@ -1,10 +1,10 @@
 import os
 from typing import Any
-from unittest.mock import MagicMock, patch
+from unittest.mock import ANY, Mock, patch
 from urllib.parse import unquote
 
 from django.core.exceptions import SuspiciousOperation
-from django.test import SimpleTestCase, TestCase, override_settings, tag
+from django.test import SimpleTestCase, override_settings, tag
 
 import requests_mock
 from furl import furl
@@ -12,11 +12,8 @@ from hypothesis import assume, example, given, strategies as st
 from zgw_consumers.constants import APITypes, AuthTypes
 from zgw_consumers.test.factories import ServiceFactory
 
-from openforms.authentication.constants import AuthAttribute
 from openforms.formio.service import FormioData
 from openforms.forms.tests.factories import FormVariableFactory
-from openforms.pre_requests.base import PreRequestHookBase
-from openforms.pre_requests.registry import Registry
 from openforms.utils.jq_wrappers import JQExecutionError
 from openforms.utils.tests.nlx import DisableNLXRewritingMixin
 from openforms.variables.constants import DataMappingTypes
@@ -438,7 +435,9 @@ class ServiceFetchConfigVariableBindingTests(DisableNLXRewritingMixin, SimpleTes
 
     @tag("dangerous", "ghsa-8qm5-429v-ppc3", "security-21", "security-46")
     @patch.dict(os.environ, {"CTF_VAR": "captured"})
-    def test_it_cannot_read_the_environment(self):
+    @requests_mock.Mocker()
+    def test_it_cannot_read_the_environment(self, m):
+        m.get("https://httpbin.org/get", json={})
         var = FormVariableFactory.build(
             service_fetch_configuration=ServiceFetchConfigurationFactory.build(
                 service=self.service,
@@ -454,131 +453,49 @@ class ServiceFetchConfigVariableBindingTests(DisableNLXRewritingMixin, SimpleTes
         self.assertIsNone(result.value)
 
 
-class ServiceFetchConfigPreRequestTests(DisableNLXRewritingMixin, TestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.service = ServiceFactory.build(
-            api_type=APITypes.orc,
-            api_root="https://httpbin.org/",
-            auth_type=AuthTypes.no_auth,
-        )
-
-        cls.pre_req_register = Registry()
-        cls.mock = MagicMock()
-
-        @cls.pre_req_register("test")
-        class PreRequestHook(PreRequestHookBase):
-            def __call__(self, *args, **kwargs):
-                cls.mock(*args, **kwargs)
-
+class ServiceFetchConfigPreRequestTests(DisableNLXRewritingMixin, SimpleTestCase):
     @requests_mock.Mocker()
-    def test_pre_request_hooks_called(self, m):
-        m.get("https://httpbin.org/get", json={"url": "https://httpbin.org/get"})
-        self.mock.reset_mock()
-        submission = SubmissionFactory.from_components(
-            auth_info__value="999970124",
-            auth_info__attribute=AuthAttribute.bsn,
-            components_list=[
-                {
-                    "key": "dummy_field",
-                    "type": "textfield",
-                    "label": "Dummy field",
-                },
-            ],
-        )
-
+    def test_api_key_service_calls_hook_before_nlx_rewrite(self, m):
+        m.get("https://outway.example.com/get", json={})
+        submission = SubmissionFactory.build()
         var = FormVariableFactory.build(
             service_fetch_configuration=ServiceFetchConfigurationFactory.build(
-                service=self.service,
+                service__api_root="https://service.example.com/",
+                service__nlx="https://outway.example.com/",
+                service__auth_type=AuthTypes.api_key,
+                service__header_key="X-Api-Key",
+                service__header_value="test-key",
                 path="get",
             )
         )
+        hook = Mock()
 
-        with patch(
-            "openforms.pre_requests.clients.registry", new=self.pre_req_register
-        ):
+        with patch("openforms.pre_requests.clients.registry", [hook]):
             perform_service_fetch(var, FormioData(), submission)
 
-        self.assertEqual(self.mock.call_count, 1)
-
-        # assert that the pre request hooks are called with the
-        # expected context to make sure that token exchange works properly
-        context = self.mock.call_args.kwargs["context"]
-        self.assertEqual(context, {"submission": submission})
+        hook.assert_called_once_with(
+            "GET",
+            "https://service.example.com/get",
+            ANY,
+            context={"submission": submission},
+        )
+        self.assertEqual(m.last_request.headers["X-Api-Key"], "test-key")
 
     @requests_mock.Mocker()
-    def test_pre_request_hooks_not_called(self, m):
-        m.get("https://httpbin.org/get", json={"url": "https://httpbin.org/get"})
-
-        self.mock.reset_mock()
-
+    def test_hook_receives_context_without_submission(self, m):
+        m.get("https://service.example.com/get", json={})
         var = FormVariableFactory.build(
             service_fetch_configuration=ServiceFetchConfigurationFactory.build(
-                service=self.service,
+                service__api_root="https://service.example.com/",
+                service__auth_type=AuthTypes.no_auth,
                 path="get",
             )
         )
+        hook = Mock()
 
-        with patch(
-            "openforms.pre_requests.clients.registry", new=self.pre_req_register
-        ):
+        with patch("openforms.pre_requests.clients.registry", [hook]):
             perform_service_fetch(var, FormioData())
 
-        self.assertEqual(self.mock.call_count, 1)
-
-        # assert that the pre request hooks are called without the
-        # context to make sure that token exchange does not interfere with none-submission-loaded calls
-        context = self.mock.call_args.kwargs["context"]
-        self.assertEqual(context, None)
-
-    @requests_mock.Mocker()
-    def test_pre_request_client_factory_used(self, m):
-        m.get("https://httpbin.org/get", json={"url": "https://httpbin.org/get"})
-
-        self.mock.reset_mock()
-
-        var = FormVariableFactory.build(
-            service_fetch_configuration=ServiceFetchConfigurationFactory.build(
-                service=ServiceFactory.build(
-                    api_type=APITypes.orc,
-                    api_root="https://httpbin.org/",
-                    auth_type=AuthTypes.no_auth,
-                ),
-                path="get",
-            )
+        hook.assert_called_once_with(
+            "GET", "https://service.example.com/get", ANY, context={"submission": None}
         )
-
-        with patch(
-            "openforms.pre_requests.clients.registry", new=self.pre_req_register
-        ):
-            perform_service_fetch(var, FormioData())
-
-        self.assertEqual(self.mock.call_count, 1)
-
-    @requests_mock.Mocker()
-    def test_default_client_factory_used(self, m):
-        m.get("https://httpbin.org/get", json={"url": "https://httpbin.org/get"})
-        self.mock.reset_mock()
-
-        var = FormVariableFactory.build(
-            service_fetch_configuration=ServiceFetchConfigurationFactory.build(
-                service=ServiceFactory.build(
-                    api_type=APITypes.orc,
-                    api_root="https://httpbin.org/",
-                    auth_type=AuthTypes.api_key,
-                ),
-                path="get",
-            )
-        )
-
-        with patch(
-            "openforms.pre_requests.clients.registry", new=self.pre_req_register
-        ):
-            perform_service_fetch(var, FormioData())
-
-        result = perform_service_fetch(var, FormioData())
-        value = result.value
-
-        self.assertEqual(value["url"], "https://httpbin.org/get")
-        self.assertEqual(self.mock.call_count, 0)

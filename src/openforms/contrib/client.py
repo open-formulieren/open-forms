@@ -12,7 +12,10 @@ else:
 class LoggingMixin(Base):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        structlog.contextvars.bind_contextvars(base_url=self.base_url, client=self)
+        cls = type(self)
+        structlog.contextvars.bind_contextvars(
+            base_url=self.base_url, client=f"{cls.__module__}.{cls.__qualname__}"
+        )
 
     def request(self, method: str | bytes, url: str | bytes, *args, **kwargs):
         structlog.contextvars.bind_contextvars(method=method, endpoint=url)
