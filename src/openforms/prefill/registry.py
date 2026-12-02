@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable
 
 import structlog
 
 from openforms.forms.models import Form, FormVariable
 from openforms.plugins.registry import (
-    VENDOR_HINT_METRIC_LABEL,
     BaseRegistry,
     PluginUsageReport,
 )
@@ -25,7 +24,7 @@ class Registry(BaseRegistry[BasePlugin]):
     module = "prefill"
 
     def report_plugin_usage(self) -> Iterable[PluginUsageReport]:
-        usage_counts: dict[tuple[BasePlugin, str | None], int] = defaultdict(int)
+        usage_counts: dict[str, Counter[str | None]] = defaultdict(Counter)
 
         active_form_variables = (
             FormVariable.objects.exclude(prefill_plugin="")
@@ -49,8 +48,8 @@ class Registry(BaseRegistry[BasePlugin]):
             # Don't raise exceptions here to avoid (possibly) spamming our error
             # monitoring if the configuration is invalid.
             if serializer.is_valid():
-                vendor_hint = plugin.get_vendor_hint(serializer.validated_data)
-            else:
+                vendor_hints = plugin.get_vendor_hints(serializer.validated_data)
+            else:  # pragma: no cover
                 logger.warning(
                     "failed_retrieving_vendor_hint",
                     reason="invalid_options",
@@ -58,21 +57,11 @@ class Registry(BaseRegistry[BasePlugin]):
                     form_uuid=str(form_variable.form.uuid),
                     form_variable=form_variable.key,
                 )
-                vendor_hint = None
+                vendor_hints = [None]
 
-            usage_counts[(plugin, vendor_hint)] += 1
+            usage_counts[plugin.identifier].update(vendor_hints or [None])
 
-        for plugin in self:
-            plugin_usages = {k: v for k, v in usage_counts.items() if k[0] == plugin}
-
-            if not plugin_usages:
-                yield plugin, 0, {}
-            else:
-                for (p, vendor_hint), count in plugin_usages.items():
-                    tags = (
-                        {VENDOR_HINT_METRIC_LABEL: vendor_hint} if vendor_hint else {}
-                    )
-                    yield p, count, tags
+        yield from self._build_usage_report(usage_counts)
 
 
 # Sentinel to provide the default registry. You an easily instantiate another

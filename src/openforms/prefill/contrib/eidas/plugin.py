@@ -33,6 +33,9 @@ logger = structlog.stdlib.get_logger(__name__)
 MISSING = object()
 
 
+# TODO: do these plugins need a vendor hint?
+
+
 @register("eidas-citizen")
 class EIDASCitizenPrefill(BasePlugin):
     verbose_name = _("eIDAS (citizen)")

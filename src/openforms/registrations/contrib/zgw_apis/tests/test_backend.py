@@ -3860,7 +3860,9 @@ class CaseObjectsTests(BaseRegistrationTestCase):
 class ZGWVendorHintTests(SimpleTestCase):
     def test_get_vendor_hint_uses_zaken_service_api_root(self):
         group = ZGWApiGroupConfigFactory.build(
-            zrc_service__api_root="https://zaken.example/api/"
+            zrc_service__api_root="https://zrc.example/api/",
+            drc_service__api_root="https://drc.example/api/",
+            ztc_service__api_root="https://ztc.example/api/",
         )
         plugin = ZGWRegistration("zgw")
         options: RegistrationOptions = {
@@ -3881,4 +3883,11 @@ class ZGWVendorHintTests(SimpleTestCase):
             "summary_documents": [],
         }
 
-        self.assertEqual(plugin.get_vendor_hint(options), "https://zaken.example/api/")
+        self.assertEqual(
+            set(plugin.get_vendor_hints(options)),
+            {
+                "https://zrc.example/api/",
+                "https://drc.example/api/",
+                "https://ztc.example/api/",
+            },
+        )

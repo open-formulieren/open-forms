@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Collection
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, TypedDict
 
@@ -128,9 +129,9 @@ class BasePlugin[OptionsT: Options](ABC, AbstractBasePlugin):
         """Indicate whether the plugin allows generating a JSON schema."""
         return False
 
-    def get_vendor_hint(self, options: OptionsT) -> str | None:
+    def get_vendor_hints(self, options: OptionsT) -> Collection[str]:
         """
-        Extract the vendor hint (e.g., api root, service URL or SOAP endpoint)
+        Extract the vendor hints (e.g., api root, service URL or SOAP endpoint)
         from the plugin options.
         """
-        return None
+        return ()

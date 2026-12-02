@@ -1846,7 +1846,10 @@ class IdempotencyTests(OFVCRMixin, TestCase):
 class ObjectsAPIVendorHintTests(SimpleTestCase):
     def test_get_vendor_hint_uses_objects_service_api_root(self):
         group = ObjectsAPIGroupConfigFactory.build(
-            objects_service__api_root="https://objects.example/api/"
+            objects_service__api_root="https://objects.example/api/",
+            objecttypes_service__api_root="https://objecttypes.example/api/",
+            drc_service__api_root="https://drc.example/api/",
+            catalogi_service__api_root="https://catalogi.example/api/",
         )
         plugin = ObjectsAPIRegistration("objects-api")
 
@@ -1868,6 +1871,11 @@ class ObjectsAPIVendorHintTests(SimpleTestCase):
         }
 
         self.assertEqual(
-            plugin.get_vendor_hint(options),
-            "https://objects.example/api/",
+            set(plugin.get_vendor_hints(options)),
+            {
+                "https://objects.example/api/",
+                "https://objecttypes.example/api/",
+                "https://drc.example/api/",
+                "https://catalogi.example/api/",
+            },
         )

@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -41,11 +41,6 @@ class CommunicationPreferences(BasePlugin[CommunicationPreferencesOptions]):
     )
     options = CommunicationPreferencesSerializer
     rerun_on_submission_resume = True
-
-    def get_vendor_hint(self, options: CommunicationPreferencesOptions) -> str | None:
-        return options[
-            "customer_interactions_api_group"
-        ].customer_interactions_service.api_root
 
     @classmethod
     def get_prefill_values_from_options(
@@ -125,3 +120,12 @@ class CommunicationPreferences(BasePlugin[CommunicationPreferencesOptions]):
                 for group in CustomerInteractionsAPIGroupConfig.objects.iterator()
             ]
         }
+
+    def get_vendor_hints(
+        self, options: CommunicationPreferencesOptions
+    ) -> Collection[str]:
+        return [
+            options[
+                "customer_interactions_api_group"
+            ].customer_interactions_service.api_root
+        ]

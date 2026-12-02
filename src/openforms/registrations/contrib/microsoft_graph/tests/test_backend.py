@@ -422,4 +422,4 @@ class MSGraphVendorHintTests(SimpleTestCase):
             "drive_id": "",
         }
 
-        self.assertEqual(plugin.get_vendor_hint(options), "microsoft-graph")
+        self.assertEqual(list(plugin.get_vendor_hints(options)), ["microsoft-graph"])

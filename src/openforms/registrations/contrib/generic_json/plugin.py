@@ -1,6 +1,6 @@
 import base64
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from functools import partial
 from typing import cast  # noqa: TID251
 
@@ -35,9 +35,6 @@ from .typing import GenericJSONOptions
 class GenericJSONRegistration(BasePlugin):
     verbose_name = _("Generic JSON registration")
     configuration_options = GenericJSONOptionsSerializer
-
-    def get_vendor_hint(self, options: GenericJSONOptions) -> str | None:
-        return options["service"].api_root
 
     # TODO: add GenericJSONResult typed dict to properly indicate return value
     def register_submission(
@@ -202,6 +199,9 @@ class GenericJSONRegistration(BasePlugin):
 
             case _:
                 pass
+
+    def get_vendor_hints(self, options: GenericJSONOptions) -> Collection[str]:
+        return [options["service"].api_root]
 
 
 def build_post_process_component_hook(

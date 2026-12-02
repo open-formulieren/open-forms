@@ -3216,6 +3216,6 @@ class GenericJSONVendorHintTests(SimpleTestCase):
         }
 
         self.assertEqual(
-            plugin.get_vendor_hint(options),
-            "https://json.example/api/",
+            list(plugin.get_vendor_hints(options)),
+            ["https://json.example/api/"],
         )

@@ -1,5 +1,5 @@
 from collections import defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from datetime import datetime
 from functools import partial, wraps
 from io import BytesIO
@@ -235,9 +235,6 @@ def render_case_object_identification(
 class ZGWRegistration(BasePlugin[RegistrationOptions]):
     verbose_name = _("ZGW API's")
     configuration_options = ZaakOptionsSerializer
-
-    def get_vendor_hint(self, options: RegistrationOptions) -> str | None:
-        return options["zgw_api_group"].zrc_service.api_root
 
     rol_mapping = {
         # Initiator
@@ -1087,6 +1084,13 @@ class ZGWRegistration(BasePlugin[RegistrationOptions]):
                     )
             case _:
                 pass
+
+    def get_vendor_hints(self, options: RegistrationOptions) -> Collection[str]:
+        return {
+            options["zgw_api_group"].zrc_service.api_root,
+            options["zgw_api_group"].drc_service.api_root,
+            options["zgw_api_group"].ztc_service.api_root,
+        }
 
 
 def process_component(

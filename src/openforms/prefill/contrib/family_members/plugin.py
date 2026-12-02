@@ -1,4 +1,4 @@
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from copy import deepcopy
 from typing import Protocol, assert_never
 
@@ -68,21 +68,6 @@ class FamilyMembersPrefill(BasePlugin[FamilyMemberOptions]):
     requires_auth = (AuthAttribute.bsn,)
     options = FamilyMembersOptionsSerializer
 
-    def get_vendor_hint(self, options: FamilyMemberOptions) -> str | None:
-        config = GlobalConfiguration.get_solo()
-        match config.family_members_data_api:
-            case FamilyMembersDataAPIChoices.haal_centraal:
-                hc_config = HaalCentraalConfig.get_solo()
-                if hc_config.brp_personen_service:
-                    return hc_config.brp_personen_service.api_root
-            case FamilyMembersDataAPIChoices.stuf_bg:
-                stuf_config = StufBGConfig.get_solo()
-                if stuf_config.service:
-                    return stuf_config.service.soap_service.url
-            case _:  # pragma: no cover
-                assert_never(config.family_members_data_api)
-        return None
-
     @classmethod
     def get_prefill_values_from_options(
         cls,
@@ -129,3 +114,18 @@ class FamilyMembersPrefill(BasePlugin[FamilyMemberOptions]):
                 reverse("admin:config_globalconfiguration_change"),
             ),
         ]
+
+    def get_vendor_hints(self, options: FamilyMemberOptions) -> Collection[str]:
+        config = GlobalConfiguration.get_solo()
+        match config.family_members_data_api:
+            case FamilyMembersDataAPIChoices.haal_centraal:
+                hc_config = HaalCentraalConfig.get_solo()
+                if hc_config.brp_personen_service:
+                    return [hc_config.brp_personen_service.api_root]
+            case FamilyMembersDataAPIChoices.stuf_bg:
+                stuf_config = StufBGConfig.get_solo()
+                if stuf_config.service:
+                    return [stuf_config.service.soap_service.url]
+            case _:  # pragma: no cover
+                assert_never(config.family_members_data_api)
+        return []

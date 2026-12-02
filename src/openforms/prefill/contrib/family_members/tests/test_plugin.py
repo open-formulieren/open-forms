@@ -986,12 +986,12 @@ class FamilyMembersVendorHintTests(SimpleTestCase):
                 )
             )
             self.assertEqual(
-                plugin.get_vendor_hint(options), "https://brp.example/api/"
+                list(plugin.get_vendor_hints(options)), ["https://brp.example/api/"]
             )
 
         with self.subTest("without service configured"):
             get_hc_solo.return_value = HaalCentraalConfig(brp_personen_service=None)
-            self.assertIsNone(plugin.get_vendor_hint(options))
+            self.assertEqual(list(plugin.get_vendor_hints(options)), [])
 
     @patch("openforms.config.models.GlobalConfiguration.get_solo")
     @patch("stuf.stuf_bg.models.StufBGConfig.get_solo")
@@ -1008,8 +1008,10 @@ class FamilyMembersVendorHintTests(SimpleTestCase):
                     soap_service__url="https://soap.example/bg"
                 )
             )
-            self.assertEqual(plugin.get_vendor_hint(options), "https://soap.example/bg")
+            self.assertEqual(
+                list(plugin.get_vendor_hints(options)), ["https://soap.example/bg"]
+            )
 
         with self.subTest("without service configured"):
             get_stuf_solo.return_value = StufBGConfig(service=None)
-            self.assertIsNone(plugin.get_vendor_hint(options))
+            self.assertEqual(list(plugin.get_vendor_hints(options)), [])
