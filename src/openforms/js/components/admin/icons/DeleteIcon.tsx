@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import React from 'react';
 import {useIntl} from 'react-intl';
 
@@ -6,7 +5,13 @@ import useConfirm from 'components/admin/form_design/useConfirm';
 
 import FAIcon from './FAIcon';
 
-const DeleteIcon = ({onConfirm, message, icon = 'trash-can'}) => {
+interface DeleteIconProps {
+  icon?: string;
+  message?: string;
+  onConfirm: () => void;
+}
+
+const DeleteIcon: React.FC<DeleteIconProps> = ({onConfirm, message, icon = 'trash-can'}) => {
   const intl = useIntl();
   const defaultMessage = intl.formatMessage({
     description: 'Default delete confirmation message',
@@ -37,12 +42,6 @@ const DeleteIcon = ({onConfirm, message, icon = 'trash-can'}) => {
       <ConfirmationModal {...confirmationModalProps} message={confirmMessage} />
     </>
   );
-};
-
-DeleteIcon.propTypes = {
-  onConfirm: PropTypes.func.isRequired,
-  message: PropTypes.string,
-  icon: PropTypes.string,
 };
 
 export default DeleteIcon;

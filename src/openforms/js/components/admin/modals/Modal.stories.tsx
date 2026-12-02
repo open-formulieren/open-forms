@@ -1,8 +1,16 @@
+import type {Meta, StoryObj} from '@storybook/react-vite';
 import {fn} from 'storybook/test';
 
 import Modal, {CONTENT_MODIFIERS} from './Modal';
 
-const UnsafeHTML = ({content}) => <div dangerouslySetInnerHTML={{__html: content}} />;
+interface UnsafeHTMLProps {
+  content: string;
+}
+const UnsafeHTML: React.FC<UnsafeHTMLProps> = ({content}) => (
+  <div dangerouslySetInnerHTML={{__html: content}} />
+);
+
+type Story = StoryObj<typeof Modal>;
 
 export default {
   title: 'Admin/Custom/Modals/Base',
@@ -43,9 +51,9 @@ export default {
       },
     },
   },
-};
+} satisfies Meta<typeof Modal>;
 
-export const Open = {
+export const Open: Story = {
   name: 'Open',
 
   args: {
@@ -55,7 +63,7 @@ export const Open = {
   },
 };
 
-export const WithoutTitle = {
+export const WithoutTitle: Story = {
   name: 'Without title',
 
   args: {
