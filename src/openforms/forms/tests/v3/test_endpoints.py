@@ -5825,7 +5825,7 @@ class FormEndpointConcurrentTests(APITransactionTestCase):
         Test that updating the same form definition, by creating two forms
         concurrently, is not possible.
         """
-        form_definition = FormDefinitionFactory(is_reusable=True)
+        form_definition = FormDefinitionFactory.create(is_reusable=True)
 
         user_1 = UserFactory.create(
             is_staff=True, user_permissions=("forms.change_form",)
@@ -5961,7 +5961,7 @@ class FormEndpointConcurrentTests(APITransactionTestCase):
         Test that updating the same form definition, by updating two forms
         concurrently, is not possible.
         """
-        form_definition = FormDefinitionFactory(
+        form_definition = FormDefinitionFactory.create(
             configuration={
                 "components": [
                     {
