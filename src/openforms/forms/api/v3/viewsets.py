@@ -1,7 +1,7 @@
 from typing import TypedDict, Unpack
 from uuid import UUID
 
-from django.db import OperationalError
+from django.db import OperationalError, transaction
 from django.http import Http404
 from django.utils.translation import gettext_lazy as _
 
@@ -40,6 +40,7 @@ class FormViewSet(viewsets.GenericViewSet):
     serializer_class = FormSerializer
     permission_classes = (FormAPIPermissions,)
 
+    @transaction.atomic()
     def update(self, request: Request, **kwargs: Unpack[KwargsType]) -> Response:
         try:
             self.object = self.get_object()
