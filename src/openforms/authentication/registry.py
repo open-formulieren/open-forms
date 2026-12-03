@@ -1,14 +1,16 @@
 from __future__ import annotations
 
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
 from typing import TYPE_CHECKING
-
-from django.db.models import Count, F
 
 import structlog
 from rest_framework.request import Request
 
-from openforms.plugins.registry import BaseRegistry
+from openforms.plugins.registry import (
+    BaseRegistry,
+    PluginUsageReport,
+)
 
 if TYPE_CHECKING:
     from openforms.forms.models import Form
@@ -42,9 +44,8 @@ class Registry(BaseRegistry["BasePlugin"]):
         options: list[LoginInfo] = []
 
         # return empty list for forms without cosign
-        if is_for_cosign:
-            if not form or not form.has_cosign_enabled:
-                return []
+        if is_for_cosign and (not form or not form.has_cosign_enabled):
+            return []
 
         for plugin_id in _iter_plugin_ids(form, self):
             if plugin_id not in self._registry:
@@ -59,18 +60,46 @@ class Registry(BaseRegistry["BasePlugin"]):
             options.append(info)
         return options
 
-    def report_plugin_usage(self) -> Iterable[tuple[BasePlugin, int]]:
-        from openforms.forms.models import Form
+    def report_plugin_usage(self) -> Iterable[PluginUsageReport]:
+        from openforms.forms.models import Form, FormAuthenticationBackend
 
-        qs = (
-            Form.objects.live()
-            .values(plugin=F("auth_backends__backend"))
-            .values("plugin")
-            .annotate(count=Count("*"))
-        )
-        usage_counts: dict[str, int] = {item["plugin"]: item["count"] for item in qs}
-        for plugin in self:
-            yield plugin, usage_counts.get(plugin.identifier, 0)
+        usage_counts: dict[str, Counter[str | None]] = defaultdict(Counter)
+
+        active_auth_backends = FormAuthenticationBackend.objects.filter(
+            form__in=Form.objects.live()
+        ).iterator()
+
+        for auth_backend in active_auth_backends:
+            if auth_backend.backend not in self:
+                logger.warning(
+                    "ignore_unknown_plugin",
+                    plugin_id=auth_backend.backend,
+                    form_uuid=str(auth_backend.form.uuid),
+                )
+                continue
+            plugin = self[auth_backend.backend]
+            options = {}
+            if plugin.configuration_options:
+                serializer = plugin.configuration_options(
+                    data=auth_backend.options or {}
+                )
+                # Don't raise exceptions here to avoid (possibly) spamming our error
+                # monitoring if the configuration is invalid.
+                if serializer.is_valid():
+                    vendor_hint = plugin.get_vendor_hint(serializer.validated_data)
+                else:  # pragma: no cover
+                    vendor_hint = None
+                    logger.warning(
+                        "failed_retrieving_vendor_hint",
+                        reason="invalid_options",
+                        plugin_id=auth_backend.backend,
+                        form_uuid=str(auth_backend.form.uuid),
+                    )
+            else:
+                vendor_hint = plugin.get_vendor_hint(options)
+            usage_counts[plugin.identifier][vendor_hint] += 1
+
+        yield from self._build_usage_report(usage_counts)
 
 
 # Sentinel to provide the default registry. You can easily instantiate another

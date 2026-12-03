@@ -1,12 +1,18 @@
 from __future__ import annotations
 
+from collections import Counter, defaultdict
 from collections.abc import Iterable
 
-from django.db.models import Count, F
+import structlog
 
-from openforms.plugins.registry import BaseRegistry
+from openforms.plugins.registry import (
+    BaseRegistry,
+    PluginUsageReport,
+)
 
 from .base import BasePlugin
+
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class Registry(BaseRegistry[BasePlugin]):
@@ -22,18 +28,45 @@ class Registry(BaseRegistry[BasePlugin]):
                 "Please specify 'configuration_options' attribute for plugin class."
             )
 
-    def report_plugin_usage(self) -> Iterable[tuple[BasePlugin, int]]:
-        from openforms.forms.models import Form
+    def report_plugin_usage(self) -> Iterable[PluginUsageReport]:
+        from openforms.forms.models import Form, FormRegistrationBackend
 
-        qs = (
-            Form.objects.live()
-            .values(plugin=F("registration_backends__backend"))
-            .values("plugin")
-            .annotate(count=Count("*"))
-        )
-        usage_counts: dict[str, int] = {item["plugin"]: item["count"] for item in qs}
-        for plugin in self:
-            yield plugin, usage_counts.get(plugin.identifier, 0)
+        usage_counts: dict[str, Counter[str | None]] = defaultdict(Counter)
+
+        active_registration_backends = FormRegistrationBackend.objects.filter(
+            form__in=Form.objects.live()
+        ).iterator()
+
+        for backend in active_registration_backends:
+            if backend.backend not in self:
+                logger.warning(
+                    "ignore_unknown_plugin",
+                    plugin_id=backend.backend,
+                    form_uuid=str(backend.form.uuid),
+                )
+                continue
+
+            plugin = self[backend.backend]
+            serializer = plugin.configuration_options(
+                data=backend.options,
+                context={"validate_business_logic": False},
+            )
+            # Don't raise exceptions here to avoid (possibly) spamming our error
+            # monitoring if the configuration is invalid.
+            if serializer.is_valid():
+                vendor_hints = plugin.get_vendor_hints(serializer.validated_data)
+            else:
+                logger.warning(
+                    "failed_retrieving_vendor_hint",
+                    reason="invalid_options",
+                    plugin_id=backend.backend,
+                    form_uuid=str(backend.form.uuid),
+                )
+                vendor_hints = [None]
+
+            usage_counts[plugin.identifier].update(vendor_hints or [None])
+
+        yield from self._build_usage_report(usage_counts)
 
 
 # Sentinel to provide the default registry. You an easily instantiate another

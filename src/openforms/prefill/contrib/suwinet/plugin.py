@@ -1,3 +1,5 @@
+from collections.abc import Collection
+
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
@@ -11,7 +13,7 @@ from suwinet.client import NoServiceConfigured, SuwinetClient, get_client
 from suwinet.constants import SERVICES
 from suwinet.models import SuwinetConfig
 
-from ...base import BasePlugin
+from ...base import BasePlugin, Options
 from ...constants import IdentifierRoles
 from ...exceptions import PrefillSkipped
 from ...registry import register
@@ -102,3 +104,7 @@ class SuwinetPrefill(BasePlugin):
                 ),
             )
         ]
+
+    def get_vendor_hints(self, options: Options) -> Collection[str]:
+        config = SuwinetConfig.get_solo()
+        return [config.service.url] if config.service else []

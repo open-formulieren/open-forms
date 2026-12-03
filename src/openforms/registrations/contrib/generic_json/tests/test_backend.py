@@ -4,7 +4,7 @@ from base64 import b64decode
 from uuid import uuid4
 
 from django.core.exceptions import SuspiciousOperation
-from django.test import TestCase, tag
+from django.test import SimpleTestCase, TestCase, tag
 
 import requests_mock
 import time_machine
@@ -3200,3 +3200,22 @@ class GenericJSONRequestTests(TestCase):
         assert result is not None
 
         self.assertEqual(m.last_request.body, json.dumps(expected_data_sent))
+
+
+class GenericJSONVendorHintTests(SimpleTestCase):
+    def test_get_vendor_hint_uses_service_api_root(self):
+        plugin = GenericJSONRegistration("generic-json")
+        options: GenericJSONOptions = {
+            "service": ServiceFactory.build(api_root="https://json.example/api/"),
+            "path": "",
+            "variables": ["now"],
+            "fixed_metadata_variables": [],
+            "additional_metadata_variables": [],
+            "transform_to_list": [],
+            "use_empty_string_for_empty_datelike_variables": False,
+        }
+
+        self.assertEqual(
+            list(plugin.get_vendor_hints(options)),
+            ["https://json.example/api/"],
+        )

@@ -1,13 +1,19 @@
 from __future__ import annotations
 
+from collections import Counter, defaultdict
 from collections.abc import Iterable
 
-from django.db.models import Count
+import structlog
 
 from openforms.forms.models import Form, FormVariable
-from openforms.plugins.registry import BaseRegistry
+from openforms.plugins.registry import (
+    BaseRegistry,
+    PluginUsageReport,
+)
 
 from .base import BasePlugin
+
+logger = structlog.stdlib.get_logger(__name__)
 
 
 class Registry(BaseRegistry[BasePlugin]):
@@ -17,18 +23,45 @@ class Registry(BaseRegistry[BasePlugin]):
 
     module = "prefill"
 
-    def report_plugin_usage(self) -> Iterable[tuple[BasePlugin, int]]:
-        qs = (
+    def report_plugin_usage(self) -> Iterable[PluginUsageReport]:
+        usage_counts: dict[str, Counter[str | None]] = defaultdict(Counter)
+
+        active_form_variables = (
             FormVariable.objects.exclude(prefill_plugin="")
             .filter(form__in=Form.objects.live())
-            .values("prefill_plugin")
-            .annotate(count=Count("*"))
+            .iterator()
         )
-        usage_counts: dict[str, int] = {
-            item["prefill_plugin"]: item["count"] for item in qs
-        }
-        for plugin in self:
-            yield plugin, usage_counts.get(plugin.identifier, 0)
+
+        for form_variable in active_form_variables:
+            if form_variable.prefill_plugin not in self:
+                logger.warning(
+                    "ignore_unknown_plugin",
+                    plugin_id=form_variable.prefill_plugin,
+                    form_uuid=str(form_variable.form.uuid),
+                    form_variable=form_variable.key,
+                )
+                continue
+
+            plugin = self[form_variable.prefill_plugin]
+            serializer = plugin.options(data=form_variable.prefill_options)
+
+            # Don't raise exceptions here to avoid (possibly) spamming our error
+            # monitoring if the configuration is invalid.
+            if serializer.is_valid():
+                vendor_hints = plugin.get_vendor_hints(serializer.validated_data)
+            else:  # pragma: no cover
+                logger.warning(
+                    "failed_retrieving_vendor_hint",
+                    reason="invalid_options",
+                    plugin_id=form_variable.prefill_plugin,
+                    form_uuid=str(form_variable.form.uuid),
+                    form_variable=form_variable.key,
+                )
+                vendor_hints = [None]
+
+            usage_counts[plugin.identifier].update(vendor_hints or [None])
+
+        yield from self._build_usage_report(usage_counts)
 
 
 # Sentinel to provide the default registry. You an easily instantiate another
