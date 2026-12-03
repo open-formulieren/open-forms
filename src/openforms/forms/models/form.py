@@ -112,8 +112,29 @@ class Form(models.Model):
         ),
         max_length=50,
     )
+
+    # products
     product = models.ForeignKey(
         "products.Product", null=True, blank=True, on_delete=models.CASCADE
+    )
+    show_product_details = models.BooleanField(
+        verbose_name=_("Show product details on the form"),
+        default=True,
+        help_text=_(
+            "When enabled the product details (name and information/content) will be "
+            "shown on the start page of the form."
+        ),
+    )
+    # XXX a Foreign Key to FormVariable would be nicer, but we can't do this yet since
+    # the frontend saves the variables *after* the form record itself is saved.
+    # TODO: viable now in the 4.1 release cycle
+    price_variable_key = models.TextField(
+        _("price variable key"),
+        blank=True,
+        help_text=_(
+            "Key of the variable that contains the calculated submission price."
+        ),
+        validators=[variable_key_validator],
     )
 
     category = models.ForeignKey(
@@ -136,17 +157,6 @@ class Form(models.Model):
     payment_backend = PaymentBackendChoiceField(_("payment backend"), blank=True)
     payment_backend_options = models.JSONField(
         _("payment backend options"), default=dict, blank=True, null=True
-    )
-    # XXX a Foreign Key to FormVariable would be nicer, but we can't do this yet since
-    # the frontend saves the variables *after* the form record itself is saved.
-    # TODO: viable now in the 4.1 release cycle
-    price_variable_key = models.TextField(
-        _("price variable key"),
-        blank=True,
-        help_text=_(
-            "Key of the variable that contains the calculated submission price."
-        ),
-        validators=[variable_key_validator],
     )
 
     # authentication
