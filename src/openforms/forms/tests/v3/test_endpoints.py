@@ -1,6 +1,8 @@
 import base64
+import time
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from datetime import timedelta
+from unittest.mock import patch
 from uuid import UUID, uuid4
 
 from django.db import connections
@@ -43,6 +45,7 @@ from openforms.variables.constants import (
 )
 from openforms.variables.tests.factories import ServiceFetchConfigurationFactory
 
+from ...api.v3.serializers import FormSerializer
 from ...constants import (
     FormTypeChoices,
     StatementCheckboxChoices,
@@ -5819,6 +5822,22 @@ def close_db_connections(future: Future) -> None:
     connections.close_all()
 
 
+_original_form_serializer_save = FormSerializer.save
+
+
+def _slow_form_serializer_save(self, **kwargs):
+    # Execute the real save (which acquires the row locks), then hold the
+    # (still open) transaction for a while so that the concurrent request is
+    # guaranteed to run into the locked rows.
+    result = _original_form_serializer_save(self, **kwargs)
+    time.sleep(0.5)
+    return result
+
+
+@patch(
+    "openforms.forms.api.v3.viewsets.FormSerializer.save",
+    new=_slow_form_serializer_save,
+)
 class FormEndpointConcurrentTests(APITransactionTestCase):
     def test_create_form_with_definitions_with_update(self):
         """
