@@ -4,8 +4,8 @@ from django.utils import timezone
 from of_datetime_utils import get_today
 from openforms.submissions.models import Submission
 
-from ...datastructures import FormioConfigurationWrapper, FormioData
 from ...dynamic_config import rewrite_formio_components
+from ...service import FormioConfigurationWrapper, FormioData
 from ...typing import DateComponent
 from .helpers import extract_error, validate_formio_data
 

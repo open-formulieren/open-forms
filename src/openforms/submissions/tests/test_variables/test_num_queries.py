@@ -1,6 +1,6 @@
 from rest_framework.test import APITestCase
 
-from openforms.formio.datastructures import FormioData
+from openforms.formio.service import FormioData
 from openforms.forms.tests.factories import (
     FormFactory,
     FormLogicFactory,

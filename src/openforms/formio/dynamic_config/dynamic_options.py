@@ -6,13 +6,13 @@ from django.utils.translation import gettext as _
 from glom import assign, glom
 from json_logic import jsonLogic
 
+from formio.datastructures import FormioData
 from openforms.api.exceptions import ServiceUnavailable
 from openforms.formio.constants import DataSrcOptions
 from openforms.logging import audit_logger
 from openforms.submissions.models import Submission
 from openforms.typing import JSONValue
 
-from ..datastructures import FormioData
 from ..typing import Component
 from .reference_lists import fetch_options_from_reference_lists
 

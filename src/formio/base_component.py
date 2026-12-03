@@ -201,7 +201,7 @@ class Component(msgspec.Struct, tag_field="type", metaclass=ComponentMeta):
             f"Component type '{type(self)}' must implement '_test_templates'"
         )
 
-    def test_templates_with_trace(self, do_parse: Callable[[str]]) -> None:
+    def test_templates_with_trace(self, do_parse: Callable[[str], object]) -> None:
         """
         Parse all attributes that support templating.
 

@@ -2,21 +2,24 @@
 Implementation details for the v2 registration handler.
 """
 
-from collections.abc import Sequence
+from collections.abc import MutableMapping, MutableSequence, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import assert_never, cast  # noqa: TID251
 
 from glom import Assign, Path, glom
 
+from formio.typing import ComponentValue, MutableComponentValue
 from openforms.api.utils import underscore_to_camel
 from openforms.formio.service import FormioData, as_json_data
 from openforms.formio.typing import Component, EditGridComponent
 from openforms.formio.typing.vanilla import FileComponent
 from openforms.submissions.models import SubmissionValueVariable
-from openforms.typing import JSONObject, JSONValue, VariableValue
+from openforms.typing import JSONObject, JSONValue
 
 from ..typing import ObjecttypeVariableMapping
+
+type EditgridValue = MutableSequence[MutableMapping[str, MutableComponentValue]]
 
 
 @dataclass
@@ -56,7 +59,7 @@ class OutputSpec:
 
 def process_mapped_variable(
     mapping: ObjecttypeVariableMapping,
-    value: VariableValue,  # can't narrow it down yet, as the type depends on the component type
+    value: ComponentValue,  # can't narrow it down yet, as the type depends on the component type
     transform_to_list: list[str] | None = None,
     variable: SubmissionValueVariable | None = None,
     component: Component | None = None,
@@ -153,7 +156,7 @@ def process_mapped_variable(
             assert isinstance(value, list)
             value = _transform_editgrid_value(
                 cast(EditGridComponent, component),
-                cast(list[JSONObject], value),
+                cast(EditgridValue, value),
                 attachment_urls=attachment_urls,
                 key_prefix=variable_key,
             )
@@ -177,7 +180,7 @@ def _transform_file_value(
     component: FileComponent,
     attachment_urls: dict[str, list[str]],
     key_prefix: str = "",
-) -> str | list[str]:
+) -> str | MutableSequence[MutableComponentValue]:
     """
     Transform a single file component value according to the component configuration.
     """
@@ -201,7 +204,7 @@ def _transform_file_value(
         # otherwise just return the list of upload URLs
         case list():
             assert multiple
-            return upload_urls
+            return list(upload_urls)
 
         case _:
             assert_never(upload_urls)
@@ -209,13 +212,13 @@ def _transform_file_value(
 
 def _transform_editgrid_value(
     component: EditGridComponent,
-    value: list[JSONObject],
+    value: EditgridValue,
     attachment_urls: dict[str, list[str]],
     key_prefix: str,
-) -> list[JSONObject]:
+) -> MutableSequence[MutableComponentValue]:
     nested_components = component["components"]
 
-    items: list[JSONObject] = []
+    items: MutableSequence[MutableComponentValue] = []
 
     # process file uploads inside (nested) repeating groups
     for index, item in enumerate(value):
@@ -236,13 +239,11 @@ def _transform_editgrid_value(
                     assert isinstance(nested_items, list)
                     item_values[key] = _transform_editgrid_value(
                         cast(EditGridComponent, nested_component),
-                        value=cast(list[JSONObject], nested_items),
+                        value=cast(EditgridValue, nested_items),
                         attachment_urls=attachment_urls,
                         key_prefix=f"{key_prefix}.{index}.{key}",
                     )
 
-        # Argument ``value`` is already a list of JSON objects, so we can cast here to
-        # a JSON object
-        items.append(cast(JSONObject, item_values.data))
+        items.append(item_values.data)
 
     return items

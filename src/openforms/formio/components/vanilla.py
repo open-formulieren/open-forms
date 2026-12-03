@@ -39,7 +39,6 @@ from openforms.validations.service import PluginValidator
 from openforms.variables.constants import FormVariableDataTypes
 
 from ..api.validators import MimeTypeValidator
-from ..datastructures import FormioConfigurationWrapper, FormioData
 from ..dynamic_config.dynamic_options import add_options_to_config
 from ..formatters.formio import (
     CheckboxFormatter,
@@ -59,7 +58,7 @@ from ..formatters.formio import (
 )
 from ..registry import BasePlugin, register
 from ..serializers import build_serializer
-from ..service import as_json_schema
+from ..service import FormioConfigurationWrapper, FormioData, as_json_schema
 from ..typing import (
     Column,
     ColumnsComponent,

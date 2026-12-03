@@ -1,11 +1,12 @@
 from datetime import date, datetime
 
+from formio.typing import ComponentValue
 from openforms.contrib.zgw.clients.catalogi import EigenschapSpecificatie
-from openforms.typing import JSONValue, VariableValue
+from openforms.typing import JSONValue
 
 
 def process_according_to_eigenschap_format(
-    specificatie: EigenschapSpecificatie, value: VariableValue
+    specificatie: EigenschapSpecificatie, value: ComponentValue
 ) -> JSONValue:
     """
     Process date/datetime values into the correct format for eigenschap.
