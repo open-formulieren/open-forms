@@ -21,11 +21,11 @@ export default {
 export const LocalProduct: Story = {
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('combobox', {name: 'Mode'});
+    const input = canvas.getByRole('combobox', {name: 'Modus'});
 
     await userEvent.click(input);
-    expect(await canvas.findByText('Use linked product price')).toBeVisible();
-    expect(await canvas.findByText('Use a variable for the price')).toBeVisible();
+    expect(await canvas.findByText('Gebruik gekoppelde productprijs')).toBeVisible();
+    expect(await canvas.findByText('Gebruik een variabele voor de prijs')).toBeVisible();
   },
 };
 
@@ -35,17 +35,17 @@ export const ExternalProduct: Story = {
   },
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('combobox', {name: 'Mode'});
+    const input = canvas.getByRole('combobox', {name: 'Modus'});
 
     await userEvent.click(input);
-    expect(await canvas.findByText('Use linked product price')).toBeVisible();
-    expect(canvas.queryByText('Use a variable for the price')).toBeNull();
+    expect(await canvas.findByText('Gebruik gekoppelde productprijs')).toBeVisible();
+    expect(canvas.queryByText('Gebruik een variabele voor de prijs')).toBeNull();
 
     // Note that the warning text is only shown when the icon is hovered over hence the
     // the .not.toBeVisible usage.
     expect(
       await canvas.findByText(
-        'Only "Use linked product price" mode is allowed when an external product is selected.'
+        'Alleen de "Gebruik gekoppelde productprijs"-modus is toegestaan wanneer een extern product is geselecteerd.'
       )
     ).not.toBeVisible();
   },
