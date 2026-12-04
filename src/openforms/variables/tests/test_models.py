@@ -1,5 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase
+from django.utils.encoding import force_str
+from django.utils.translation import gettext_lazy as _
 
 from ..constants import DataMappingTypes, ServiceFetchMethods
 from ..models import ServiceFetchConfiguration
@@ -74,7 +76,7 @@ class ServiceFetchConfigurationTests(SimpleTestCase):
 
         valid_expression.clean()
         with self.assertRaisesMessage(
-            ValidationError, "This is not a valid jq expression."
+            ValidationError, force_str(_("This is not a valid jq expression."))
         ):
             invalid_expression.clean()
 
