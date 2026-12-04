@@ -840,7 +840,7 @@ Je kunt de volgende kenmerken in sjablonen instellen:
 - ``toelichting``
 
 Zaakobjecten
-============
+------------
 
 Op het tabblad “Zaakobjecten” kun je de kenmerken configureren van de zaakobjecten die tijdens
 het registratieproces zijn aangemaakt.
@@ -862,15 +862,17 @@ Je kunt de volgende kenmerken in sjablonen instellen:
 
 - ``overigeData``
 
+Variabelen
+----------
+
 .. note ::
 
   Net als bij de Objecten API registratie moeten de variabelen worden gebruikt met het voorvoegsel ``variables.``.
   Gebruik bijvoorbeeld in plaats van ``{{ voornaam }}`` de notatie ``{{ variables.voornaam }}``.
   Dit zal in de toekomst voor alle sjablonen gelden.
 
-Dit zijn aanvullende variabelen en instructies die beschikbaar zijn voor het
-sjabloon. Als een variabele niet beschikbaar maar wel aanwezig is in het
-sjabloon, dan wordt deze niet getoond.
+Dit zijn aanvullende variabelen en instructies die beschikbaar zijn voor de sjablonen.
+Als een variabele niet beschikbaar maar wel aanwezig is in het sjabloon, dan wordt deze niet getoond.
 
 ======================================= ===========================================================================
 Variabele                               Beschrijving
@@ -881,6 +883,7 @@ Variabele                               Beschrijving
 ``{{ submission.kenmerk }}``            Het interne ID van de inzending (UUID).
 ``{{ submission.language_code }}``      De taal waarin de gebruiker het formulier invulde, bijvoorbeeld 'nl' of 'en'.
 ======================================= ===========================================================================
+
 
 Beperkingen en bekende problemen
 ================================
