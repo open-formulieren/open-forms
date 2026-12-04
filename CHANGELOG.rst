@@ -14,6 +14,115 @@ Changelog
         `latest <https://open-forms.readthedocs.io/en/latest/changelog.html>`_ docs
         version.
 
+4.1.0 (2027-01-??)
+==================
+
+Upgrade procedure
+-----------------
+
+To upgrade to 4.1, please:
+
+* ⚠️ Ensure you are currently on Open Forms 4.0.1 or newer.
+* ⚠️ Review the :ref:`detailed release notes <installation_upgrade_410>` in the
+  documentation under **Installation** > **Upgrade details to Open Forms 4.1.0** and
+  prepare accordingly.
+
+.. todo:: Rest of the release notes in due time.
+
+4.1.0-alpha.3 (2026-12-04)
+==========================
+
+This is an alpha release, meaning it is not finished yet or suitable for production use.
+
+Upgrade procedure
+-----------------
+
+You have to be on at least 4.0 before you can upgrade to 4.1.
+
+New features
+------------
+
+* [:backend:`3627`] Improved clarity regarding the ``File`` component configuration by
+  replacing the ``file.maxNumberOfFiles`` with ``validate.maxLength``. Now, users have
+  to define the file limit only in one place.
+* [:backend:`6388`] Added support for passing the user's language to Worldline.
+* [:backend:`6912`] Added support for showing generic form validation errors in the
+  admin.
+* [:backend:`6728`] Updated Product/Price configuration in a form according to the
+  selected local/external product.
+* [:backend:`6725`] Updated Product model to prepare for Open Product APIs integration.
+* [:backend:`6565`] Added ``msgspec structs`` for all of our formio component types in
+  the backend, which comes with a lot of benefits:
+  
+  - strict validation of incoming data
+  - type definitions and discriminated unions (similar to Typescript)
+  - static type checkers (like Pyright) compatibility
+  - clear Python API without using fragile dicts
+
+Security fixes
+--------------
+
+This version fixes 1 medium and 4 low security findings, discovered by Ray Sabee (
+`Whitehat Security <https://www.whitehatsecurity.nl/>`_) after inviting them to take
+a look at Open Forms.
+
+Details are available in the linked security advisories on Github.
+
+* [:ghsa:`GHSA-7562-xx74-pf65`, medium] Fixed service fetch configurations being
+  readable to unauthenticated users.
+* [:ghsa:`GHSA-9wxh-2452-43g8`, low] Fixed SSRF through the Signature component.
+* [:ghsa:`GHSA-8qm5-429v-ppc3`, low] Fixed possible DoS and env-leaking via
+  employee-supplied jq expressions in service fetch.
+* [:ghsa:`GHSA-8xq9-fg5h-jcgr`, low] Fixed unsafe default cache serializer which could
+  lead to cache poisoning with malicious payloads.
+* [:ghsa:`GHSA-xfh4-2jjc-hg36`, low] Fixed form designers being able to disable HTML
+  escaping in user-supplied templates.
+
+Bugfixes
+--------
+
+* [:backend:`6919`] Fixed being able to complete a submission multiple times.
+* [:backend:`6962`] Fixed admin translations not being loaded correctly.
+* Fixed cache data not being JSON-serializer compatible:
+
+  - BAG
+  - ZGW APIs
+  - Open Product Client
+  - reference lists
+* [:backend:`6924`] Fixed template expressions for component default values not being
+  evaluated.
+* [:backend:`#6888`] Fixed cosigners not being able to download submission attachments
+  on the overview page.
+* [:backend:`6911`] Fixed the Objects API registration not using the file name as
+  default for the ``title`` of a registered submission attachment.
+* [:backend:`6920`] Fixed handler in django-log-outgoing-requests not being able to
+  determine if the logs should be stored or not.
+
+Project maintenance
+-------------------
+
+* [:backend:`6975`] SAML metadata is now updated on a daily basis.
+* Converted more Admin related components to Typescript.  
+* Updated documentation regarding contributions to the codebase of Open Forms.
+* [:backend:`6564`] Removed formio component validator machinery. This will be updated
+  with the ``msgspec structs`` definitions.
+* Set up CI/local dev to deal with JSON caches.
+* Ensure SVGs and fonts can be resolved during build and dev time.
+* Updated dependencies to their latest security/feature releases:
+
+  - django-solo
+  - django-cookie-consent 
+  - Django
+  - storybook
+  - mail-parser
+  - dnspython
+  - oauthlib
+  - tornado
+  - pyasn1
+  - soupsieve
+  - otel-api
+  - github-actions
+
 3.5.19 (2026-11-26)
 ===================
 
@@ -179,21 +288,6 @@ unsafe configuration. In an app container, execute:
 * [:backend:`6903`] Fixed CI builds due to Github actions rolling out Ubuntu 26.04.
 * [:backend:`6900`] Deleted the Camunda test setup to make CI pass because Camunda
   removed their container images from Docker Hub.
-
-4.1.0 (2027-01-??)
-==================
-
-Upgrade procedure
------------------
-
-To upgrade to 4.1, please:
-
-* ⚠️ Ensure you are currently on Open Forms 4.0.1 or newer.
-* ⚠️ Review the :ref:`detailed release notes <installation_upgrade_410>` in the
-  documentation under **Installation** > **Upgrade details to Open Forms 4.1.0** and
-  prepare accordingly.
-
-.. todo:: Rest of the release notes in due time.
 
 4.1.0-alpha.2 (2026-11-09)
 ==========================
