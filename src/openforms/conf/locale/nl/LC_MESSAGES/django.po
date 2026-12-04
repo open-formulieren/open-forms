@@ -6440,7 +6440,7 @@ msgstr "Het e-mailadres {value} is nog niet bevestigd."
 
 #: openforms/formio/components/validators.py:42
 msgid "Value must be a Base64 encoded PNG data URL."
-msgstr ""
+msgstr "De waarde moet een Base64-gecodeerde PNG-data-URL zijn."
 
 #: openforms/formio/components/vanilla.py:229
 msgid "Value is before minimum time"
@@ -6702,7 +6702,7 @@ msgstr "{} {} is met succes gekopieerd"
 #: openforms/forms/admin/form.py:318
 #| msgid "Something went wrong while exporting form {}: {}"
 msgid "Something went wrong while exporting form {}"
-msgstr ""
+msgstr "Er is iets foutgegaan bij het exporteren van formulier {}"
 
 #: openforms/forms/admin/form.py:337
 msgid "{} {} was successfully exported"
@@ -6978,7 +6978,7 @@ msgstr "product"
 
 #: openforms/forms/api/serializers/form.py:301
 msgid "Product related information inside an object."
-msgstr ""
+msgstr "Productgerelateerde informatie binnen een object."
 
 #: openforms/forms/api/serializers/form.py:311
 #: openforms/forms/models/form.py:138
@@ -7107,7 +7107,7 @@ msgstr ""
 
 #: openforms/forms/api/serializers/form_admin_message.py:29
 msgid "redirect URL"
-msgstr "omleiden URL"
+msgstr "omleidings-URL"
 
 #: openforms/forms/api/serializers/form_admin_message.py:31
 msgid ""
@@ -7604,6 +7604,7 @@ msgstr "De servicebevragingconfiguratie ontbreekt."
 #| msgid "A variable cannot be mapped multiple times."
 msgid "Price variable cannot be specified using external products."
 msgstr ""
+"De prijsvariabele mag niet worden gespecifieerd voor externe producten."
 
 #: openforms/forms/api/v3/validation.py:264
 msgid "The price variable must have a numeric data type."
@@ -9075,6 +9076,9 @@ msgid ""
 "provided in the global configuration allowlist, will be removed during "
 "import. </p>"
 msgstr ""
+"<p> Alle hyperlinks in de e-mailsjablonen waarvan de (sub)domeinen niet in "
+"de lijst van toegestane domeinen van de globale configuratie zijn opgenomen,"
+" worden tijdens het importeren verwijderd. </p>"
 
 #: openforms/forms/templates/admin/forms/form/import_form.html:68
 msgid "Import"
@@ -9186,6 +9190,7 @@ msgstr "Authenticatie-attribuut"
 #: openforms/initial_data/models.py:45
 msgid "Attribute that will be provided for the submission authentication."
 msgstr ""
+"Attribuut dat zal worden verstrekt voor de authenticatie van de inzending."
 
 #: openforms/initial_data/api/serializers.py:43
 #: openforms/initial_data/models.py:53
@@ -9198,10 +9203,13 @@ msgid ""
 "Optional branch number of the company identified by KVK. Note that this may "
 "only be provided if the auth attribute is 'kvk'."
 msgstr ""
+"Optioneel vestigingsnummer van de door de KVK geïdentificeerde onderneming. "
+"Let op: dit mag alleen worden verstrekt als het 'auth'-kenmerk de waarde "
+"'kvk' heeft."
 
 #: openforms/initial_data/api/serializers.py:89
 msgid "You may only provide a branch number for KvK attributes."
-msgstr ""
+msgstr "Voor KVK-kenmerken mag je alleen een vestigingsnummer opgeven."
 
 #: openforms/initial_data/api/serializers.py:103
 msgid "Form to start"
@@ -9213,17 +9221,19 @@ msgstr "UUID van het formulier dat gestart zal worden."
 
 #: openforms/initial_data/api/serializers.py:111
 msgid "representee"
-msgstr ""
+msgstr "vertegenwoordigde"
 
 #: openforms/initial_data/api/serializers.py:113
 msgid ""
 "Identification details for the representee on whose behalf the form is about"
 " to be filled out."
 msgstr ""
+"Identificatiegegevens van de vertegenwoordigde persoon voor wie het "
+"formulier wordt ingevuld."
 
 #: openforms/initial_data/api/serializers.py:118
 msgid "TTL (in hours)"
-msgstr ""
+msgstr "TTL (levensduur, in uren)"
 
 #: openforms/initial_data/api/serializers.py:121
 msgid ""
@@ -9231,6 +9241,10 @@ msgid ""
 "timestamp plus the TTL. After this moment, the submission data will be "
 "deleted. A submission should be started within this TTL."
 msgstr ""
+"Time-to-Live (levensduur) in uren. De vervaldatum wordt berekend op basis "
+"van het tijdstip van aanmaak en de levensduur. Na dit moment worden de "
+"ingezonden gegevens verwijderd. Een inzending dient binnen deze termijn te "
+"worden gestart."
 
 #: openforms/initial_data/api/serializers.py:130
 msgid "Redirect URL"
@@ -9242,6 +9256,10 @@ msgid ""
 " the specified initial data/context. If `formUrl` was provided, the "
 "resulting URL is based on it, otherwise the internal pages are used."
 msgstr ""
+"URL waarnaar de inzender van het formulier wordt doorverwezen; hiermee wordt"
+" het inzending van het formulier gestart met de opgegeven vooringevulde "
+"gegevens/context. Als `formUrl` is verstrekt, is de resulterende URL daarop "
+"gebaseerd; in het andere geval worden de interne pagina's gebruikt."
 
 #: openforms/initial_data/api/serializers.py:139
 msgid "Expires at"
@@ -9252,6 +9270,9 @@ msgid ""
 "Timestamp when this initial data will no longer be usable. It's calculated "
 "from the creation timestamp + the provided TTL."
 msgstr ""
+"Tijdstip waarop deze vooringevulde gegevens niet langer bruikbaar zullen "
+"zijn. Dit wordt berekend op basis van het tijdstip van aanmaak en de "
+"opgegeven TTL (levensduur)."
 
 #: openforms/initial_data/api/viewsets.py:17
 msgid "Create initial submission data"
@@ -9263,6 +9284,9 @@ msgid ""
 "\n"
 "We recommend keeping the TTL as low as possible to limit the duration that plain text person/company identifiers are stored in the database."
 msgstr ""
+"Bereid de vooringevulde gegevens voor door de authenticatiegegevens voor een specifiek formulier te versturen. Het antwoord bevat de omleidings-URL voor de gebruiker die het formulier gaat invullen.\n"
+"\n"
+"We raden aan om de TTL (levensduur) zo laag mogelijk te houden, om de tijdsduur te beperken waarin identificatiegegevens van personen of bedrijven in platte tekst in de database worden opgeslagen."
 
 #: openforms/initial_data/api/viewsets.py:27
 msgid "Retrieve initial submission data"
@@ -9274,6 +9298,10 @@ msgid ""
 "not returned, only the redirect URL and metadata. Only the original creator "
 "can access the initial data."
 msgstr ""
+"Zoek bestaande vooringevulde gegevens op met behulp van een UUID. De "
+"(identificatie)gegevens worden niet verstrekt; enkel de omleidings-URL en "
+"metadata. Alleen de oorspronkelijke maker heeft toegang tot de vooringevulde"
+" gegevens."
 
 #: openforms/initial_data/apps.py:7
 msgid "Initial data"
@@ -9281,7 +9309,7 @@ msgstr "Initiële inzendingsgegevens"
 
 #: openforms/initial_data/models.py:32
 msgid "custom form url"
-msgstr ""
+msgstr "aangepaste formulier-URL"
 
 #: openforms/initial_data/models.py:36
 msgid ""
@@ -9289,6 +9317,10 @@ msgid ""
 "itself. If left blank, then the redirect URL will use Open Forms' own form "
 "detail page."
 msgstr ""
+"URL waar het formulier is ingesloten, voor het geval dit een andere locatie "
+"is dan Open Formulieren zelf. Indien leeg gelaten, zal de omleidings-URL "
+"verwijzen naar de eigen detailpagina van het formulier binnen Open "
+"Formulieren."
 
 #: openforms/initial_data/models.py:43
 msgid "representee auth attribute"
@@ -9296,7 +9328,7 @@ msgstr "authenticatie-attribuut vertegenwoordigde"
 
 #: openforms/initial_data/models.py:52
 msgid "representee auth value"
-msgstr ""
+msgstr "auth-waarde van de vertegenwoordigde"
 
 #: openforms/initial_data/models.py:57
 msgid "representee KvK branch number"
@@ -9312,14 +9344,19 @@ msgid ""
 " the TTL. After this moment, the submission data will be deleted. A "
 "submission should be started within this TTL."
 msgstr ""
+"Time-to-live (levensduur). De vervaldatum wordt berekend op basis van het "
+"tijdstip van aanmaak en de TTL. Na dit moment worden de ingezonden gegevens "
+"verwijderd. Een inzending dient binnen deze TTL-periode te worden gestart."
 
 #: openforms/initial_data/models.py:85
 msgid "owner"
-msgstr ""
+msgstr "eigenaar"
 
 #: openforms/initial_data/models.py:86
 msgid "(API) user who owns the object. Used in permission checks."
 msgstr ""
+"(API-)gebruiker die de eigenaar is van het object. Wordt gebruikt bij "
+"toestemmingcontroles."
 
 #: openforms/initial_data/models.py:88
 #: openforms/submissions/models/post_completion_metadata.py:30
@@ -9348,6 +9385,9 @@ msgid ""
 "The submission started from this initial data. Once initial data is used in "
 "a submission, it may not be used again."
 msgstr ""
+"De inzending is gebaseerd op deze vooringevulde gegevens. Zodra "
+"vooringevulde gegevens in een indiening zijn gebruikt, mogen ze niet opnieuw"
+" worden gebruikt."
 
 #: openforms/initial_data/models.py:107 openforms/initial_data/models.py:108
 msgid "initial submission data"
@@ -9664,6 +9704,8 @@ msgid ""
 "%(lead)s: Initial representee data (%(ref)s) populated (requested by "
 "%(user)s)."
 msgstr ""
+"%(lead)s: Vooringevulde gegevens van de vertegenwoordigde partij (%(ref)s) "
+"ingevoerd (op verzoek van %(user)s)."
 
 #: openforms/logging/templates/logging/events/initial_data_prepopulation_failed.txt:2
 #, python-format
@@ -9671,6 +9713,9 @@ msgid ""
 "%(lead)s: Failed to populate initial representee data (%(ref)s) requested by"
 " %(user)s. Expired: %(is_expired)s."
 msgstr ""
+"%(lead)s: Het ophalen van de vooringevulde gegevens van de vertegenwoordigde"
+" partij (%(ref)s) is mislukt (aangevraagd door %(user)s). Verlopen: "
+"%(is_expired)s."
 
 #: openforms/logging/templates/logging/events/logic_evaluation_failed.txt:2
 #, python-format
@@ -9948,6 +9993,8 @@ msgstr ""
 #, python-format
 msgid "%(lead)s: Initial representee data (%(ref)s) requested by %(user)s."
 msgstr ""
+"%(lead)s: Vooringevulde gegevens van de vertegenwoordigde partij (%(ref)s) "
+"opgevraagd door %(user)s."
 
 #: openforms/logging/templates/logging/events/skipped_registration_cosign_required.txt:2
 #, python-format
@@ -11988,27 +12035,27 @@ msgstr "Extern product"
 
 #: openforms/products/admin/product.py:24
 msgid "True"
-msgstr ""
+msgstr "Ja"
 
 #: openforms/products/admin/product.py:25
 msgid "False"
-msgstr ""
+msgstr "Nee"
 
 #: openforms/products/admin/product.py:59
 msgid "Product type ID cannot be defined for local products."
-msgstr ""
+msgstr "Producttype-ID kan niet worden gedefinieerd voor lokale producten."
 
 #: openforms/products/admin/product.py:63
 msgid "Product type ID is required for external products."
-msgstr ""
+msgstr "Producttype-ID is verplicht voor externe producten."
 
 #: openforms/products/admin/product.py:67
 msgid "Name cannot be filled in for external products."
-msgstr ""
+msgstr "Naam kan niet worden ingevuld voor externe producten."
 
 #: openforms/products/admin/product.py:70
 msgid "Name is required for local products."
-msgstr ""
+msgstr "Naam is verplicht voor lokale producten."
 
 #: openforms/products/admin/product.py:84
 msgid "Invalid product type ID."
@@ -12019,6 +12066,8 @@ msgid ""
 "There was an unknown problem retrieving the producttype from Open Product. "
 "Please check the service configuration."
 msgstr ""
+"Er is een onbekend probleem opgetreden bij het ophalen van het producttype "
+"uit Open Product. Controleer de configuratie van de service."
 
 #: openforms/products/admin/product.py:134
 msgid "external product"
@@ -12027,7 +12076,7 @@ msgstr "extern product"
 #: openforms/products/admin/product_configuration.py:52
 #, python-brace-format
 msgid "Unknown labels were provided: {labels}."
-msgstr ""
+msgstr "Er zijn onbekende labels opgegeven: {labels}."
 
 #: openforms/products/api/viewsets.py:15
 msgid "Retrieve details of a single product"
@@ -12054,6 +12103,8 @@ msgid ""
 "The available types of the product. It can be a local product created in the"
 " admin interface or an external one."
 msgstr ""
+"De beschikbare typen van het product. Het kan gaan om een lokaal product "
+"dat in de beheerinterface is aangemaakt, of om een extern product."
 
 #: openforms/products/models/product.py:40
 #: openforms/submissions/models/submission.py:164
@@ -12078,17 +12129,19 @@ msgstr "Producttype-ID"
 
 #: openforms/products/models/product.py:65
 msgid "Open Product producttype UUID."
-msgstr ""
+msgstr "Open Product producttype-UUID."
 
 #: openforms/products/models/product.py:90
 msgid ""
 "Price cannot be blank and can only be set for local products and without a "
 "producttype ID."
 msgstr ""
+"De prijs mag niet leeg zijn en kan alleen worden ingesteld voor lokale "
+"producten waarvoor geen producttype-ID is opgegeven."
 
 #: openforms/products/models/product.py:108
 msgid "Price is required for local products."
-msgstr ""
+msgstr "Prijs is verplicht voor lokale producten."
 
 #: openforms/products/models/product_configuration.py:17
 msgid "Open Product API"
@@ -12096,17 +12149,19 @@ msgstr "Open Product-API"
 
 #: openforms/products/models/product_configuration.py:22
 msgid "Select a Product or Product type Service."
-msgstr ""
+msgstr "Selecteer een product of producttype-service."
 
 #: openforms/products/models/product_configuration.py:26
 msgid "Labels to filter product type's content"
-msgstr ""
+msgstr "Labels om de inhoud per producttype te filteren."
 
 #: openforms/products/models/product_configuration.py:30
 msgid ""
 "Provide a list of existing labels to use/filter when retrieving product "
 "type's content."
 msgstr ""
+"Geef een lijst op met bestaande labels die kunnen worden gebruikt bij het "
+"ophalen van de inhoud van een producttype."
 
 #: openforms/products/models/product_configuration.py:38
 #: openforms/products/models/product_configuration.py:39
@@ -14170,7 +14225,7 @@ msgstr ""
 #: openforms/submissions/api/viewsets.py:166
 #| msgid "The submission file attachment."
 msgid "This submission is already being completed."
-msgstr ""
+msgstr "Deze inzending wordt al verwerkt."
 
 #: openforms/submissions/api/viewsets.py:237
 msgid "Retrieve co-sign state"
@@ -15179,7 +15234,7 @@ msgstr "Bestandstoegang geblokkeerd."
 #, python-brace-format
 #| msgid "Missing required template-tag {tag}"
 msgid "Forbidden template-tag found: {tag}"
-msgstr ""
+msgstr "Verboden template-tag gevonden: {tag}"
 
 #: openforms/template/validators.py:81
 #, python-brace-format
@@ -16150,6 +16205,8 @@ msgid ""
 "The following authentication credentials were detected in the headers: "
 "{headers}. Authentication credentials must be configured on the service."
 msgstr ""
+"De volgende authenticatiegegevens werden gedetecteerd in de headers: "
+"{headers}. Authenticatiegegevens moeten op de service worden geconfigureerd."
 
 #: openforms/variables/validators.py:151
 msgid ""
@@ -16201,7 +16258,7 @@ msgstr "Een JQ-expressie moet een string zijn."
 
 #: openforms/variables/validators.py:248
 msgid "This is not a valid jq expression."
-msgstr ""
+msgstr "Dit is geen geldige jq-expressie."
 
 #: openforms/variables/validators.py:262
 #, python-brace-format
