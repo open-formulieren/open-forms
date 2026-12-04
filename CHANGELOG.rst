@@ -45,13 +45,19 @@ New features
 * [:backend:`3627`] Improved clarity regarding the ``File`` component configuration by
   replacing the ``file.maxNumberOfFiles`` with ``validate.maxLength``. Now, users have
   to define the file limit only in one place.
-* [:backend:`6388`] Made it possible to pass user's language (``locale``) to Worldline.
-  Users will see the redirected page in their preferred language.
-* [:backend:`6912`] Generic errors (``nonFieldErrors``) are now supported/shown in a
-  form.
+* [:backend:`6388`] Added support for passing the user's language to Worldline.
+* [:backend:`6912`] Added support for showing generic form validation errors in the
+  admin.
 * [:backend:`6728`] Updated Product/Price configuration in a form according to the
   selected local/external product.
 * [:backend:`6725`] Updated Product model to prepare for Open Product APIs integration.
+* [:backend:`6565`] Added ``msgspec structs`` for all of our formio component types in
+  the backend, which comes with a lot of benefits:
+  
+  - strict validation of incoming data
+  - type definitions and discriminated unions (similar to Typescript)
+  - static type checkers (like Pyright) compatibility
+  - clear Python API without using fragile dicts
 
 Security fixes
 --------------
@@ -75,8 +81,8 @@ Details are available in the linked security advisories on Github.
 Bugfixes
 --------
 
-* [:backend:`6919`] Fixed background tasks from being scheduled multiple times.
-* [:backend:`6962`] Fixed frontend translations not being loaded correctly.
+* [:backend:`6919`] Fixed being able to complete a submission multiple times.
+* [:backend:`6962`] Fixed admin translations not being loaded correctly.
 * Fixed cache data not being JSON-serializer compatible:
 
   - BAG
@@ -95,20 +101,13 @@ Bugfixes
 Project maintenance
 -------------------
 
+* [:backend:`6975`] SAML metadata is now updated on a daily basis.
 * Converted more Admin related components to Typescript.  
 * Updated documentation regarding contributions to the codebase of Open Forms.
 * [:backend:`6564`] Removed formio component validator machinery. This will be updated
   with the ``msgspec structs`` definitions.
-* [:backend:`6565`] Added ``msgspec structs`` for all of our formio component types in
-  the backend, which comes with a lot of benefits:
-  
-  - strict validation of incoming data
-  - type definitions and discriminated unions (similar to Typescript)
-  - static type checkers (like Pyright) compatibility
-  - clear Python API without using fragile dicts
 * Set up CI/local dev to deal with JSON caches.
 * Ensure SVGs and fonts can be resolved during build and dev time.
-* Updated CI jobs regarding forks.
 * Updated dependencies to their latest security/feature releases:
 
   - django-solo
@@ -2038,7 +2037,7 @@ Open Forms 3.5.0 is a feature release.
 .. epigraph::
 
    Kjeld Nuis is a Dutch speed skater who broke the 100kph barrier on natural ice in
-   1.    It took us `just a bit longer` to break speed records with Open Forms,
+   2022. It took us `just a bit longer` to break speed records with Open Forms,
    but finally we completed our logic engine rework in the planned timeline and met
    our goals.
 
