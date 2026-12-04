@@ -3,6 +3,7 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from openforms.formio.api.fields import FormioVariableKeyField
+from openforms.template.validators import DjangoTemplateValidator
 from openforms.utils.mixins import JsonSchemaSerializerMixin
 from stuf.stuf_zds.constants import VertrouwelijkheidsAanduidingen
 
@@ -69,6 +70,18 @@ class FileComponentOptionsSerializer(serializers.Serializer):
 
 
 class ZaakOptionsSerializer(JsonSchemaSerializerMixin, serializers.Serializer):
+    zds_zaakomschrijving = serializers.CharField(
+        label=_("Zaakomschrijving"),
+        required=False,
+        allow_blank=True,
+        help_text=_(
+            "Description of the case. You can use the expressions like '{{ form_name }}' "
+            "or other variables here. If empty, the form name is used."
+        ),
+        validators=[
+            DjangoTemplateValidator(backend="openforms.template.openforms_backend")
+        ],
+    )
     zds_zaaktype_code = serializers.CharField(
         required=True,
         help_text=_("Zaaktype code for newly created Zaken in StUF-ZDS"),

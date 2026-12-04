@@ -12,6 +12,7 @@ import {
 } from 'components/admin/forms/ValidationErrors';
 import {getChoicesFromSchema} from 'utils/json-schema';
 
+import CaseDescription from './fields/CaseDescription';
 import CaseTypeCode from './fields/CaseTypeCode';
 import CaseTypeDescription from './fields/CaseTypeDescription';
 import DocumentConfidentialityLevel from './fields/DocumentConfidentialityLevel';
@@ -61,6 +62,7 @@ const StufZDSOptionsFormFields = ({name, schema}) => {
 
         <TabPanel>
           <Fieldset>
+            <CaseDescription />
             <CaseTypeCode />
             <CaseTypeDescription />
             <StatusTypeCode />

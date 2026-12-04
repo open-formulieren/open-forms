@@ -188,6 +188,8 @@ def _get_template_context(submission: Submission) -> ZaakTemplateContext:
         "_submission": submission,
         "form_name": submission.form.name,
         "productaanvraag_type": "ProductAanvraag",
+        # TODO-5236: is this custom override still necessary now that the default is to
+        #  use `None` for datelike components?
         "variables": _get_variables_for_context(submission),
         "submission": {
             "public_reference": submission.public_registration_reference,

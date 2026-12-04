@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from functools import partial
 from io import BytesIO
-from typing import Any, Literal, override
+from typing import Any, Literal, TypedDict, override
 
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -35,9 +35,12 @@ from openforms.submissions.models import (
     Submission,
     SubmissionReport,
 )
+from openforms.template import render_from_string
+from openforms.typing import VariableValue
 from openforms.utils.pdf import convert_html_to_pdf
 from openforms.variables.constants import FormVariableSources
 from openforms.variables.service import get_static_variables
+from openforms.variables.utils import get_variables_for_context
 from stuf.stuf_zds.client import (
     NoServiceConfigured,
     PaymentStatus,
@@ -196,6 +199,37 @@ def _get_extra_variables_mapping(
     }
 
 
+class SubmissionContext(TypedDict):
+    public_reference: str
+    kenmerk: str
+    language_code: str
+
+
+class ZaakTemplateContext(TypedDict):
+    _submission: Submission
+    form_name: str
+    productaanvraag_type: str
+    variables: dict[str, VariableValue]
+    submission: SubmissionContext
+
+
+def _get_template_context(submission: Submission) -> ZaakTemplateContext:
+    """
+    get context for templated configuration options
+    """
+    return {
+        "_submission": submission,
+        "form_name": submission.form.name,
+        "productaanvraag_type": "ProductAanvraag",
+        "variables": get_variables_for_context(submission),
+        "submission": {
+            "public_reference": submission.public_registration_reference,
+            "kenmerk": str(submission.uuid),
+            "language_code": submission.language_code,
+        },
+    }
+
+
 @register(PLUGIN_IDENTIFIER)
 class StufZDSRegistration(BasePlugin[RegistrationOptions]):
     verbose_name = _("StUF-ZDS")
@@ -249,9 +283,12 @@ class StufZDSRegistration(BasePlugin[RegistrationOptions]):
     def pre_register_submission(
         self, submission: Submission, options: RegistrationOptions
     ) -> PreRegistrationResult:
+        # Note that "omschrijving" is not actually used when creating zaak
+        # identification, but only exists for typing purposes.
+        # TODO-5236: is it really necessary to evaluate the template here as well?
         zaak_options: ZaakOptions = {
             **options,
-            "omschrijving": submission.form.admin_name,
+            "omschrijving": "",
         }
         with get_client(options=zaak_options) as client:
             # obtain a zaaknummer & save it - first, check if we have an intermediate result
@@ -464,9 +501,12 @@ class StufZDSRegistration(BasePlugin[RegistrationOptions]):
         prevents Open Forms from reserving case numbers over and over again (for
         example). See #1183 for a reported issue about this.
         """
+        omschrijving = render_from_string(
+            options.get("omschrijving", ""), context=_get_template_context(submission)
+        )
         zaak_options: ZaakOptions = {
             **options,
-            "omschrijving": submission.form.admin_name,
+            "omschrijving": omschrijving,
             "cosigner": (
                 cosign.signing_details["value"]
                 if (cosign := submission.cosign_state).is_signed

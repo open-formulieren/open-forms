@@ -17,6 +17,7 @@ class FileComponentOptions(TypedDict):
 
 
 class RegistrationOptions(TypedDict):
+    zds_zaakomschrijving: NotRequired[str]
     zds_zaaktype_code: str
     zds_zaaktype_omschrijving: NotRequired[str]
     zds_zaaktype_status_code: NotRequired[str]
