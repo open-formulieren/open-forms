@@ -42,6 +42,7 @@ from openforms.submissions.public_references import generate_unique_submission_r
 from openforms.template import openforms_backend, render_from_string
 from openforms.typing import JSONObject, VariableValue
 from openforms.utils.pdf import convert_html_to_pdf
+from openforms.variables.service import get_variables_for_context
 
 from ...base import BasePlugin, PreRegistrationResult
 from ...constants import REGISTRATION_ATTRIBUTE, RegistrationAttribute
@@ -180,7 +181,9 @@ class ZaakTemplateContext(TypedDict):
     submission: SubmissionContext
 
 
-def _get_template_context(submission: Submission) -> ZaakTemplateContext:
+def _get_template_context(
+    submission: Submission, *, use_json_for_component_variables: bool = False
+) -> ZaakTemplateContext:
     """
     get context for templated configuration options
     """
@@ -188,7 +191,11 @@ def _get_template_context(submission: Submission) -> ZaakTemplateContext:
         "_submission": submission,
         "form_name": submission.form.name,
         "productaanvraag_type": "ProductAanvraag",
-        "variables": _get_variables_for_context(submission),
+        "variables": (
+            get_variables_for_context(submission)
+            if not use_json_for_component_variables
+            else _get_variables_for_context(submission)
+        ),
         "submission": {
             "public_reference": submission.public_registration_reference,
             "kenmerk": str(submission.uuid),
@@ -864,7 +871,9 @@ class ZGWRegistration(BasePlugin[RegistrationOptions]):
 
         # register configured case objects
         if case_objects := options.get("case_objects"):
-            context = _get_template_context(submission)
+            context = _get_template_context(
+                submission, use_json_for_component_variables=True
+            )
             for i, case_object in enumerate(case_objects):
                 created_zaakobject = execute_unless_result_exists(
                     partial(
@@ -926,7 +935,9 @@ class ZGWRegistration(BasePlugin[RegistrationOptions]):
             "geometry": FieldConf(RegistrationAttribute.locatie_coordinaat),
         }
 
-        context = _get_template_context(submission)
+        context = _get_template_context(
+            submission, use_json_for_component_variables=True
+        )
 
         data = render_to_json(options["content_json"], context)
         assert isinstance(data, dict)

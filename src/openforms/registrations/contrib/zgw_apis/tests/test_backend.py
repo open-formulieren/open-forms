@@ -302,14 +302,12 @@ class PreRegistrationTests(BaseRegistrationTestCase):
         submission = SubmissionFactory.from_components(
             [
                 {
-                    "type": "textfield",
-                    "key": "someText",
-                    "label": "Some text",
+                    "type": "date",
+                    "key": "date",
+                    "label": "Date",
                 }
             ],
-            submitted_data={
-                "someText": "Foo",
-            },
+            submitted_data={"date": "2026-12-07"},
             form__name="BBQ permission",
             completed=True,
             # Pin to a known case type version
@@ -335,8 +333,8 @@ class PreRegistrationTests(BaseRegistrationTestCase):
             "children_description": "",
             # empty-ish value should fall back to default
             "auteur": "",
-            "zaak_omschrijving": "Description: {{ form_name }}",
-            "zaak_toelichting": "Extra explanation about {{ form_name }}",
+            "zaak_omschrijving": "Description: {{ form_name }} on {{ variables.date|date:'d-m-Y' }}",
+            "zaak_toelichting": "Extra explanation about {{ form_name }} on {{ variables.date|date:'d-m-Y' }}",
             "summary_documents": [SummaryDocumentChoices.pdf],
         }
         plugin = ZGWRegistration("zgw")
@@ -348,9 +346,12 @@ class PreRegistrationTests(BaseRegistrationTestCase):
         with get_zaken_client(self.zgw_group) as client:
             zaak_data = client.get(zaak_url, headers=CRS_HEADERS).json()
 
-        self.assertEqual(zaak_data["omschrijving"], "Description: BBQ permission")
         self.assertEqual(
-            zaak_data["toelichting"], "Extra explanation about BBQ permission"
+            zaak_data["omschrijving"], "Description: BBQ permission on 07-12-2026"
+        )
+        self.assertEqual(
+            zaak_data["toelichting"],
+            "Extra explanation about BBQ permission on 07-12-2026",
         )
 
     def test_create_zaak_with_empty_description_and_explanation(self):
