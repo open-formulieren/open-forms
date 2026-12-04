@@ -31,7 +31,7 @@ export const normalizeErrors = (
 interface FieldProps {
   name: string;
   label?: React.ReactNode;
-  helpText?: string;
+  helpText?: React.ReactNode;
   required?: boolean;
   disabled?: boolean;
   errors?: ValidationError[];

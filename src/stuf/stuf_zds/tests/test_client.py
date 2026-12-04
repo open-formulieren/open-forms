@@ -42,7 +42,7 @@ class StufZdsClientTest(TestCase):
         )
 
         cls.client_options: ZaakOptions = {
-            "omschrijving": "my-form",
+            "zds_zaakomschrijving": "my-form",
             "zds_zaaktype_code": "zt-code",
             "zds_zaaktype_omschrijving": "zt-omschrijving",
             "zds_zaaktype_status_code": "zt-st-code",

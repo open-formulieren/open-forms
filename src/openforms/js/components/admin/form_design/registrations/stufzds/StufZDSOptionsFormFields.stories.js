@@ -22,6 +22,7 @@ const FormikDecorator = Story => {
         zdsZaaktypeStatusOmschrijving: '',
         zdsDocumenttypeOmschrijvingInzending: '',
         zdsZaakdocVertrouwelijkheid: '',
+        zdsZaakomschrijving: '',
         variablesMapping: [],
       }}
       onSubmit={fn()}
@@ -225,6 +226,8 @@ export default {
     ],
   },
 };
+
+export const BaseSettings = {};
 
 export const VariablesMappingWithCSVSerialize = {
   play: async ({canvasElement}) => {

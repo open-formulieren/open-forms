@@ -32,6 +32,7 @@ const StufZDSOptionsForm = ({name, label, schema, formData, onChange}) => {
     zdsZaaktypeStatusOmschrijving: '',
     zdsDocumenttypeOmschrijvingInzending: '',
     zdsZaakdocVertrouwelijkheid: '',
+    zdsZaakomschrijving: '',
     variablesMapping: [],
     variablesMappingInitiator: [],
     // existing configuration
@@ -74,6 +75,7 @@ StufZDSOptionsForm.propTypes = {
     required: PropTypes.arrayOf(PropTypes.string),
   }).isRequired,
   formData: PropTypes.shape({
+    zdsZaakomschrijving: PropTypes.string,
     variablesMapping: PropTypes.arrayOf(
       PropTypes.shape({
         formVariable: PropTypes.string,

@@ -883,6 +883,30 @@ Variabele                               Beschrijving
 ``{{ submission.language_code }}``      De taal waarin de gebruiker het formulier invulde, bijvoorbeeld 'nl' of 'en'.
 ======================================= ===========================================================================
 
+StUF-ZDS-registratie
+====================
+
+Voor de StUF-ZDS-registratiebackend kun je voor de volgende kenmerken sjablonen instellen:
+
+- ``zaakomschrijving``
+
+De component-, gebruikers- en vaste variabelen zijn beschikbaar met een ``variables.``
+voorvoegsel. Gebruik bijvoorbeeld in plaats van ``{{ voornaam }}`` de notatie
+``{{ variables.voornaam }}``.
+
+Hieronder staat een overzicht met aanvullende variabelen die beschikbaar zijn voor de
+sjablonen. Als een variabele niet beschikbaar maar wel aanwezig is in het sjabloon,
+dan wordt deze niet getoond.
+
+======================================= ===========================================================================
+Variabele                               Beschrijving
+======================================= ===========================================================================
+``{{ form_name }}``                     De naam van het formulier.
+``{{ productaanvraag_type }}``          Het productaanvraag type.
+``{{ submission.public_reference }}``   De publieke referentie van de inzending.
+``{{ submission.kenmerk }}``            Het interne ID van de inzending (UUID).
+``{{ submission.language_code }}``      De taal waarin de gebruiker het formulier invulde, bijvoorbeeld 'nl' of 'en'.
+======================================= ===========================================================================
 
 Beperkingen en bekende problemen
 ================================

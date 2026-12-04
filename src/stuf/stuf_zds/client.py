@@ -101,8 +101,8 @@ class ZaakOptions(TypedDict):
         "BEPERKT OPENBAAR",
         "OPENBAAR",
     ]
+    zds_zaakomschrijving: str
     # extra's
-    omschrijving: str
     cosigner: NotRequired[str]  # identifier of the cosigner (BSN)
 
 
@@ -239,7 +239,7 @@ class Client(BaseClient):
             "zds_zaaktype_status_omschrijving": self.zds_options.get(
                 "zds_zaaktype_status_omschrijving"
             ),
-            "zaak_omschrijving": self.zds_options["omschrijving"],
+            "zaak_omschrijving": self.zds_options["zds_zaakomschrijving"],
             "co_signer": self.zds_options.get("cosigner"),
             "zaak_identificatie": zaak_identificatie,
             "extra": extra_data,
@@ -314,7 +314,7 @@ class Client(BaseClient):
         context = {
             "tijdstip_registratie": fmt_soap_datetime(now),
             "datum_vandaag": fmt_soap_date(now),
-            "zaak_omschrijving": self.zds_options["omschrijving"],
+            "zaak_omschrijving": self.zds_options["zds_zaakomschrijving"],
             "zds_documenttype_omschrijving_inzending": self.zds_options[
                 "zds_documenttype_omschrijving_inzending"
             ],
