@@ -335,8 +335,8 @@ class PreRegistrationTests(BaseRegistrationTestCase):
             "children_description": "",
             # empty-ish value should fall back to default
             "auteur": "",
-            "zaak_omschrijving": "Description: {{ form_name }}",
-            "zaak_toelichting": "Extra explanation about {{ form_name }}",
+            "zaak_omschrijving": "Description: {{ form_name }} with {{ variables.someText }}",
+            "zaak_toelichting": "Extra explanation about {{ form_name }} with {{ variables.someText }}",
             "summary_documents": [SummaryDocumentChoices.pdf],
         }
         plugin = ZGWRegistration("zgw")
@@ -348,9 +348,11 @@ class PreRegistrationTests(BaseRegistrationTestCase):
         with get_zaken_client(self.zgw_group) as client:
             zaak_data = client.get(zaak_url, headers=CRS_HEADERS).json()
 
-        self.assertEqual(zaak_data["omschrijving"], "Description: BBQ permission")
         self.assertEqual(
-            zaak_data["toelichting"], "Extra explanation about BBQ permission"
+            zaak_data["omschrijving"], "Description: BBQ permission with Foo"
+        )
+        self.assertEqual(
+            zaak_data["toelichting"], "Extra explanation about BBQ permission with Foo"
         )
 
     def test_create_zaak_with_empty_description_and_explanation(self):
