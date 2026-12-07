@@ -794,7 +794,7 @@
     "originalDefault": "Select the allowed authentication plugins to log in at the start of the form."
   },
   "Ckzpff": {
-    "defaultMessage": "Use a variable for the price",
+    "defaultMessage": "Gebruik een variabele voor de prijs",
     "description": "variable pricing mode label",
     "originalDefault": "Use a variable for the price"
   },
@@ -1017,7 +1017,7 @@
     "originalDefault": "Zaaktype code for newly created Zaken in StUF-ZDS"
   },
   "FQswyM": {
-    "defaultMessage": "Mode",
+    "defaultMessage": "Modus",
     "description": "Pricing mode label",
     "originalDefault": "Mode"
   },
@@ -1032,7 +1032,7 @@
     "originalDefault": "is not equal to"
   },
   "FurkIg": {
-    "defaultMessage": "Only \"Use linked product price\" mode is allowed when an external product is selected.",
+    "defaultMessage": "Alleen de \"Gebruik gekoppelde productprijs\"-modus is toegestaan wanneer een extern product is geselecteerd.",
     "description": "Warning message that informs the user can only select certain price logic modes when an external product is selected.",
     "originalDefault": "Only \"Use linked product price\" mode is allowed when an external product is selected."
   },
@@ -1122,7 +1122,7 @@
     "originalDefault": "Whether to map the specific subfield of addressNl component"
   },
   "Gi+cvN": {
-    "defaultMessage": "Use linked product price",
+    "defaultMessage": "Gebruik gekoppelde productprijs",
     "description": "static pricing mode label",
     "originalDefault": "Use linked product price"
   },
@@ -2025,6 +2025,7 @@
   "WQCs+M": {
     "defaultMessage": "Product",
     "description": "Product fieldset title",
+    "isTranslated": true,
     "originalDefault": "Product"
   },
   "WUTOwp": {
@@ -2418,6 +2419,7 @@
   "cV72I+": {
     "defaultMessage": "Product",
     "description": "Form product label",
+    "isTranslated": true,
     "originalDefault": "Product"
   },
   "cZbqaM": {
@@ -2576,7 +2578,7 @@
     "originalDefault": "Name"
   },
   "fLHOey": {
-    "defaultMessage": "Pricing logic",
+    "defaultMessage": "Prijslogica",
     "description": "Dynamic pricing fieldset title",
     "originalDefault": "Pricing logic"
   },
@@ -3670,7 +3672,7 @@
     "originalDefault": "Cancel"
   },
   "x6oxfg": {
-    "defaultMessage": "Variable",
+    "defaultMessage": "Variabele",
     "description": "Price variable label",
     "originalDefault": "Variable"
   },
