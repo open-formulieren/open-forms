@@ -9,7 +9,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8003/catalogi/api/v1/catalogussen?domein=TEST&rsin=000000000
   response:
@@ -25,11 +25,11 @@ interactions:
       Content-Length:
       - '1345'
       Content-Security-Policy:
-      - 'style-src ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com
-        cdn.jsdelivr.net; form-action ''self''; img-src ''self'' data: cdn.redoc.ly
-        cdnjs.cloudflare.com tile.openstreetmap.org; default-src ''self''; base-uri
-        ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        worker-src ''self'' blob:; frame-src ''self''; object-src ''none''; font-src
+      - 'img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com tile.openstreetmap.org;
+        default-src ''self''; base-uri ''self''; object-src ''none''; style-src ''self''
+        ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com
+        cdn.jsdelivr.net; worker-src ''self'' blob:; form-action ''self''; font-src
         ''self'' fonts.gstatic.com; frame-ancestors ''none'''
       Content-Type:
       - application/json
@@ -56,7 +56,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8003/catalogi/api/v1/informatieobjecttypen?catalogus=http%3A%2F%2Flocalhost%3A8003%2Fcatalogi%2Fapi%2Fv1%2Fcatalogussen%2Fbd58635c-793e-446d-a7e0-460d7b04829d&omschrijving=PDF+Informatieobjecttype&datumGeldigheid=2024-07-01
   response:
@@ -72,11 +72,11 @@ interactions:
       Content-Length:
       - '850'
       Content-Security-Policy:
-      - 'style-src ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com
-        cdn.jsdelivr.net; form-action ''self''; img-src ''self'' data: cdn.redoc.ly
-        cdnjs.cloudflare.com tile.openstreetmap.org; default-src ''self''; base-uri
-        ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        worker-src ''self'' blob:; frame-src ''self''; object-src ''none''; font-src
+      - 'img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com tile.openstreetmap.org;
+        default-src ''self''; base-uri ''self''; object-src ''none''; style-src ''self''
+        ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com
+        cdn.jsdelivr.net; worker-src ''self'' blob:; form-action ''self''; font-src
         ''self'' fonts.gstatic.com; frame-ancestors ''none'''
       Content-Type:
       - application/json
@@ -95,8 +95,8 @@ interactions:
       message: OK
 - request:
     body: '{"informatieobjecttype": "http://localhost:8003/catalogi/api/v1/informatieobjecttypen/7a474713-0833-402a-8441-e467c08ac55b",
-      "bronorganisatie": "000000000", "creatiedatum": "2026-09-16", "titel": "Form
-      007", "auteur": "Aanvrager", "taal": "nld", "formaat": "application/octet-stream",
+      "bronorganisatie": "000000000", "creatiedatum": "2026-12-08", "titel": "attachment",
+      "auteur": "Aanvrager", "taal": "nld", "formaat": "application/octet-stream",
       "inhoud": "Y29udGVudA==", "status": "definitief", "bestandsnaam": "attachment",
       "ontvangstdatum": "2024-07-01", "beschrijving": "Bijgevoegd document", "indicatieGebruiksrecht":
       false, "bestandsomvang": 7}'
@@ -108,17 +108,16 @@ interactions:
       Connection:
       - keep-alive
       Content-Length:
-      - '489'
+      - '491'
       Content-Type:
       - application/json
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: POST
     uri: http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten
   response:
     body:
-      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/8fcd28a5-3305-4cca-bea1-498fb6d546f0","identificatie":"DOCUMENT-2026-0000000203","bronorganisatie":"000000000","creatiedatum":"2026-09-16","titel":"Form
-        007","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/octet-stream","taal":"nld","versie":1,"beginRegistratie":"2026-09-16T18:51:31.270730Z","bestandsnaam":"attachment","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/8fcd28a5-3305-4cca-bea1-498fb6d546f0/download?versie=1","bestandsomvang":7,"link":"","beschrijving":"Bijgevoegd
+      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/7f7daba8-2406-476c-a24a-82ccc67e466c","identificatie":"DOCUMENT-2026-0000000103","bronorganisatie":"000000000","creatiedatum":"2026-12-08","titel":"attachment","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/octet-stream","taal":"nld","versie":1,"beginRegistratie":"2026-12-08T14:51:47.294488Z","bestandsnaam":"attachment","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/7f7daba8-2406-476c-a24a-82ccc67e466c/download?versie=1","bestandsomvang":7,"link":"","beschrijving":"Bijgevoegd
         document","ontvangstdatum":"2024-07-01","verzenddatum":null,"indicatieGebruiksrecht":false,"verschijningsvorm":"","ondertekening":null,"integriteit":null,"informatieobjecttype":"http://localhost:8003/catalogi/api/v1/informatieobjecttypen/7a474713-0833-402a-8441-e467c08ac55b","locked":false,"bestandsdelen":[],"trefwoorden":[],"lock":""}'
     headers:
       API-version:
@@ -126,20 +125,20 @@ interactions:
       Allow:
       - GET, POST, HEAD, OPTIONS
       Content-Length:
-      - '987'
+      - '989'
       Content-Security-Policy:
-      - 'style-src ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com
-        cdn.jsdelivr.net; form-action ''self''; img-src ''self'' data: cdn.redoc.ly
-        cdnjs.cloudflare.com tile.openstreetmap.org; default-src ''self''; base-uri
-        ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        worker-src ''self'' blob:; frame-src ''self''; object-src ''none''; font-src
+      - 'img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com tile.openstreetmap.org;
+        default-src ''self''; base-uri ''self''; object-src ''none''; style-src ''self''
+        ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com
+        cdn.jsdelivr.net; worker-src ''self'' blob:; form-action ''self''; font-src
         ''self'' fonts.gstatic.com; frame-ancestors ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/8fcd28a5-3305-4cca-bea1-498fb6d546f0
+      - http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/7f7daba8-2406-476c-a24a-82ccc67e466c
       Referrer-Policy:
       - same-origin
       Vary:
@@ -161,7 +160,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8001/api/v2/objecttypes/527b8408-7421-4808-a744-43ccb7bdaaa2
   response:
@@ -176,10 +175,11 @@ interactions:
       Content-Length:
       - '603'
       Content-Security-Policy:
-      - 'object-src ''none''; base-uri ''self''; form-action ''self''; font-src ''self''
-        fonts.gstatic.com; script-src ''self'' ''unsafe-inline''; default-src ''self'';
-        frame-ancestors ''none''; frame-src ''self''; worker-src ''self'' blob:; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; img-src ''self'' data: cdn.redoc.ly'
+      - 'form-action ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        worker-src ''self'' blob:; font-src ''self'' fonts.gstatic.com; img-src ''self''
+        data: cdn.redoc.ly; script-src ''self'' ''unsafe-inline''; base-uri ''self'';
+        frame-ancestors ''none''; default-src ''self''; object-src ''none''; frame-src
+        ''self'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -197,8 +197,8 @@ interactions:
       message: OK
 - request:
     body: '{"type": "http://localhost:8001/api/v2/objecttypes/527b8408-7421-4808-a744-43ccb7bdaaa2",
-      "record": {"typeVersion": 1, "data": {"single_file": "http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/8fcd28a5-3305-4cca-bea1-498fb6d546f0"},
-      "startAt": "2026-09-16"}}'
+      "record": {"typeVersion": 1, "data": {"single_file": "http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/7f7daba8-2406-476c-a24a-82ccc67e466c"},
+      "startAt": "2026-12-08"}}'
     headers:
       Accept:
       - '*/*'
@@ -213,12 +213,12 @@ interactions:
       Content-Type:
       - application/json
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: POST
     uri: http://localhost:8001/api/v2/objects
   response:
     body:
-      string: '{"url":"http://localhost:8001/api/v2/objects/79d70336-de08-4be6-b3df-76c1561b8a05","uuid":"79d70336-de08-4be6-b3df-76c1561b8a05","type":"http://localhost:8001/api/v2/objecttypes/527b8408-7421-4808-a744-43ccb7bdaaa2","record":{"index":1,"typeVersion":1,"data":{"single_file":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/8fcd28a5-3305-4cca-bea1-498fb6d546f0"},"geometry":null,"references":[],"startAt":"2026-09-16","endAt":null,"registrationAt":"2026-09-16","correctionFor":null,"correctedBy":null}}'
+      string: '{"url":"http://localhost:8001/api/v2/objects/9a266293-f71c-47b4-affd-653d56f7a8b0","uuid":"9a266293-f71c-47b4-affd-653d56f7a8b0","type":"http://localhost:8001/api/v2/objecttypes/527b8408-7421-4808-a744-43ccb7bdaaa2","record":{"index":1,"typeVersion":1,"data":{"single_file":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/7f7daba8-2406-476c-a24a-82ccc67e466c"},"geometry":null,"references":[],"startAt":"2026-12-08","endAt":null,"registrationAt":"2026-12-08","correctionFor":null,"correctedBy":null}}'
     headers:
       API-version:
       - 2.7.0
@@ -229,16 +229,17 @@ interactions:
       Content-Length:
       - '523'
       Content-Security-Policy:
-      - 'object-src ''none''; base-uri ''self''; form-action ''self''; font-src ''self''
-        fonts.gstatic.com; script-src ''self'' ''unsafe-inline''; default-src ''self'';
-        frame-ancestors ''none''; frame-src ''self''; worker-src ''self'' blob:; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; img-src ''self'' data: cdn.redoc.ly'
+      - 'form-action ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        worker-src ''self'' blob:; font-src ''self'' fonts.gstatic.com; img-src ''self''
+        data: cdn.redoc.ly; script-src ''self'' ''unsafe-inline''; base-uri ''self'';
+        frame-ancestors ''none''; default-src ''self''; object-src ''none''; frame-src
+        ''self'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8001/api/v2/objects/79d70336-de08-4be6-b3df-76c1561b8a05
+      - http://localhost:8001/api/v2/objects/9a266293-f71c-47b4-affd-653d56f7a8b0
       Referrer-Policy:
       - same-origin
       Vary:
@@ -260,13 +261,12 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
-    uri: http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/8fcd28a5-3305-4cca-bea1-498fb6d546f0
+    uri: http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/7f7daba8-2406-476c-a24a-82ccc67e466c
   response:
     body:
-      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/8fcd28a5-3305-4cca-bea1-498fb6d546f0","identificatie":"DOCUMENT-2026-0000000203","bronorganisatie":"000000000","creatiedatum":"2026-09-16","titel":"Form
-        007","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/octet-stream","taal":"nld","versie":1,"beginRegistratie":"2026-09-16T18:51:31.270730Z","bestandsnaam":"attachment","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/8fcd28a5-3305-4cca-bea1-498fb6d546f0/download?versie=1","bestandsomvang":7,"link":"","beschrijving":"Bijgevoegd
+      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/7f7daba8-2406-476c-a24a-82ccc67e466c","identificatie":"DOCUMENT-2026-0000000103","bronorganisatie":"000000000","creatiedatum":"2026-12-08","titel":"attachment","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/octet-stream","taal":"nld","versie":1,"beginRegistratie":"2026-12-08T14:51:47.294488Z","bestandsnaam":"attachment","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/7f7daba8-2406-476c-a24a-82ccc67e466c/download?versie=1","bestandsomvang":7,"link":"","beschrijving":"Bijgevoegd
         document","ontvangstdatum":"2024-07-01","verzenddatum":null,"indicatieGebruiksrecht":false,"verschijningsvorm":"","ondertekening":null,"integriteit":null,"informatieobjecttype":"http://localhost:8003/catalogi/api/v1/informatieobjecttypen/7a474713-0833-402a-8441-e467c08ac55b","locked":false,"bestandsdelen":[],"trefwoorden":[],"_expand":{}}'
     headers:
       API-version:
@@ -274,20 +274,20 @@ interactions:
       Allow:
       - GET, PUT, PATCH, DELETE, HEAD, OPTIONS
       Content-Length:
-      - '990'
+      - '992'
       Content-Security-Policy:
-      - 'style-src ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com
-        cdn.jsdelivr.net; form-action ''self''; img-src ''self'' data: cdn.redoc.ly
-        cdnjs.cloudflare.com tile.openstreetmap.org; default-src ''self''; base-uri
-        ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        worker-src ''self'' blob:; frame-src ''self''; object-src ''none''; font-src
+      - 'img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com tile.openstreetmap.org;
+        default-src ''self''; base-uri ''self''; object-src ''none''; style-src ''self''
+        ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com
+        cdn.jsdelivr.net; worker-src ''self'' blob:; form-action ''self''; font-src
         ''self'' fonts.gstatic.com; frame-ancestors ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       ETag:
-      - '"5a166c782a4fb01016f70d56c09801b7"'
+      - '"81fed45e853f7a3e16768a62d704f226"'
       Referrer-Policy:
       - same-origin
       Vary:
@@ -309,7 +309,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8003/catalogi/api/v1/catalogussen?domein=TEST&rsin=000000000
   response:
@@ -325,11 +325,11 @@ interactions:
       Content-Length:
       - '1345'
       Content-Security-Policy:
-      - 'style-src ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com
-        cdn.jsdelivr.net; form-action ''self''; img-src ''self'' data: cdn.redoc.ly
-        cdnjs.cloudflare.com tile.openstreetmap.org; default-src ''self''; base-uri
-        ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        worker-src ''self'' blob:; frame-src ''self''; object-src ''none''; font-src
+      - 'img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com tile.openstreetmap.org;
+        default-src ''self''; base-uri ''self''; object-src ''none''; style-src ''self''
+        ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com
+        cdn.jsdelivr.net; worker-src ''self'' blob:; form-action ''self''; font-src
         ''self'' fonts.gstatic.com; frame-ancestors ''none'''
       Content-Type:
       - application/json
@@ -356,7 +356,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8003/catalogi/api/v1/informatieobjecttypen?catalogus=http%3A%2F%2Flocalhost%3A8003%2Fcatalogi%2Fapi%2Fv1%2Fcatalogussen%2Fbd58635c-793e-446d-a7e0-460d7b04829d&omschrijving=PDF+Informatieobjecttype&datumGeldigheid=2024-07-01
   response:
@@ -372,11 +372,11 @@ interactions:
       Content-Length:
       - '850'
       Content-Security-Policy:
-      - 'style-src ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com
-        cdn.jsdelivr.net; form-action ''self''; img-src ''self'' data: cdn.redoc.ly
-        cdnjs.cloudflare.com tile.openstreetmap.org; default-src ''self''; base-uri
-        ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        worker-src ''self'' blob:; frame-src ''self''; object-src ''none''; font-src
+      - 'img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com tile.openstreetmap.org;
+        default-src ''self''; base-uri ''self''; object-src ''none''; style-src ''self''
+        ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com
+        cdn.jsdelivr.net; worker-src ''self'' blob:; form-action ''self''; font-src
         ''self'' fonts.gstatic.com; frame-ancestors ''none'''
       Content-Type:
       - application/json
@@ -395,7 +395,7 @@ interactions:
       message: OK
 - request:
     body: '{"informatieobjecttype": "http://localhost:8003/catalogi/api/v1/informatieobjecttypen/7a474713-0833-402a-8441-e467c08ac55b",
-      "bronorganisatie": "000000000", "creatiedatum": "2026-09-16", "titel": "Form
+      "bronorganisatie": "000000000", "creatiedatum": "2026-12-08", "titel": "Form
       007", "auteur": "Aanvrager", "taal": "nld", "formaat": "application/pdf", "inhoud":
       "", "status": "definitief", "bestandsnaam": "open-forms-Form 007.pdf", "ontvangstdatum":
       null, "beschrijving": "Ingezonden formulier", "indicatieGebruiksrecht": false,
@@ -412,14 +412,14 @@ interactions:
       Content-Type:
       - application/json
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: POST
     uri: http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten
   response:
     body:
-      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/a6ace554-64c2-426a-80ea-ad6dc5acbfa5","identificatie":"DOCUMENT-2026-0000000204","bronorganisatie":"000000000","creatiedatum":"2026-09-16","titel":"Form
-        007","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/pdf","taal":"nld","versie":1,"beginRegistratie":"2026-09-16T18:51:31.710787Z","bestandsnaam":"open-forms-Form
-        007.pdf","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/a6ace554-64c2-426a-80ea-ad6dc5acbfa5/download?versie=1","bestandsomvang":0,"link":"","beschrijving":"Ingezonden
+      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/2e029563-f164-4780-9e27-607d4bc90b69","identificatie":"DOCUMENT-2026-0000000104","bronorganisatie":"000000000","creatiedatum":"2026-12-08","titel":"Form
+        007","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/pdf","taal":"nld","versie":1,"beginRegistratie":"2026-12-08T14:51:47.728047Z","bestandsnaam":"open-forms-Form
+        007.pdf","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/2e029563-f164-4780-9e27-607d4bc90b69/download?versie=1","bestandsomvang":0,"link":"","beschrijving":"Ingezonden
         formulier","ontvangstdatum":null,"verzenddatum":null,"indicatieGebruiksrecht":false,"verschijningsvorm":"","ondertekening":null,"integriteit":null,"informatieobjecttype":"http://localhost:8003/catalogi/api/v1/informatieobjecttypen/7a474713-0833-402a-8441-e467c08ac55b","locked":false,"bestandsdelen":[],"trefwoorden":[],"lock":""}'
     headers:
       API-version:
@@ -429,18 +429,18 @@ interactions:
       Content-Length:
       - '984'
       Content-Security-Policy:
-      - 'style-src ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com
-        cdn.jsdelivr.net; form-action ''self''; img-src ''self'' data: cdn.redoc.ly
-        cdnjs.cloudflare.com tile.openstreetmap.org; default-src ''self''; base-uri
-        ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        worker-src ''self'' blob:; frame-src ''self''; object-src ''none''; font-src
+      - 'img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com tile.openstreetmap.org;
+        default-src ''self''; base-uri ''self''; object-src ''none''; style-src ''self''
+        ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com
+        cdn.jsdelivr.net; worker-src ''self'' blob:; form-action ''self''; font-src
         ''self'' fonts.gstatic.com; frame-ancestors ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/a6ace554-64c2-426a-80ea-ad6dc5acbfa5
+      - http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/2e029563-f164-4780-9e27-607d4bc90b69
       Referrer-Policy:
       - same-origin
       Vary:
@@ -462,7 +462,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8001/api/v2/objecttypes/527b8408-7421-4808-a744-43ccb7bdaaa2
   response:
@@ -477,10 +477,11 @@ interactions:
       Content-Length:
       - '603'
       Content-Security-Policy:
-      - 'object-src ''none''; base-uri ''self''; form-action ''self''; font-src ''self''
-        fonts.gstatic.com; script-src ''self'' ''unsafe-inline''; default-src ''self'';
-        frame-ancestors ''none''; frame-src ''self''; worker-src ''self'' blob:; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; img-src ''self'' data: cdn.redoc.ly'
+      - 'form-action ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        worker-src ''self'' blob:; font-src ''self'' fonts.gstatic.com; img-src ''self''
+        data: cdn.redoc.ly; script-src ''self'' ''unsafe-inline''; base-uri ''self'';
+        frame-ancestors ''none''; default-src ''self''; object-src ''none''; frame-src
+        ''self'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -506,13 +507,12 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
-    uri: http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/8fcd28a5-3305-4cca-bea1-498fb6d546f0
+    uri: http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/7f7daba8-2406-476c-a24a-82ccc67e466c
   response:
     body:
-      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/8fcd28a5-3305-4cca-bea1-498fb6d546f0","identificatie":"DOCUMENT-2026-0000000203","bronorganisatie":"000000000","creatiedatum":"2026-09-16","titel":"Form
-        007","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/octet-stream","taal":"nld","versie":1,"beginRegistratie":"2026-09-16T18:51:31.270730Z","bestandsnaam":"attachment","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/8fcd28a5-3305-4cca-bea1-498fb6d546f0/download?versie=1","bestandsomvang":7,"link":"","beschrijving":"Bijgevoegd
+      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/7f7daba8-2406-476c-a24a-82ccc67e466c","identificatie":"DOCUMENT-2026-0000000103","bronorganisatie":"000000000","creatiedatum":"2026-12-08","titel":"attachment","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/octet-stream","taal":"nld","versie":1,"beginRegistratie":"2026-12-08T14:51:47.294488Z","bestandsnaam":"attachment","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/7f7daba8-2406-476c-a24a-82ccc67e466c/download?versie=1","bestandsomvang":7,"link":"","beschrijving":"Bijgevoegd
         document","ontvangstdatum":"2024-07-01","verzenddatum":null,"indicatieGebruiksrecht":false,"verschijningsvorm":"","ondertekening":null,"integriteit":null,"informatieobjecttype":"http://localhost:8003/catalogi/api/v1/informatieobjecttypen/7a474713-0833-402a-8441-e467c08ac55b","locked":false,"bestandsdelen":[],"trefwoorden":[],"_expand":{}}'
     headers:
       API-version:
@@ -520,20 +520,20 @@ interactions:
       Allow:
       - GET, PUT, PATCH, DELETE, HEAD, OPTIONS
       Content-Length:
-      - '990'
+      - '992'
       Content-Security-Policy:
-      - 'style-src ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com
-        cdn.jsdelivr.net; form-action ''self''; img-src ''self'' data: cdn.redoc.ly
-        cdnjs.cloudflare.com tile.openstreetmap.org; default-src ''self''; base-uri
-        ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        worker-src ''self'' blob:; frame-src ''self''; object-src ''none''; font-src
+      - 'img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com tile.openstreetmap.org;
+        default-src ''self''; base-uri ''self''; object-src ''none''; style-src ''self''
+        ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com
+        cdn.jsdelivr.net; worker-src ''self'' blob:; form-action ''self''; font-src
         ''self'' fonts.gstatic.com; frame-ancestors ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       ETag:
-      - '"5a166c782a4fb01016f70d56c09801b7"'
+      - '"81fed45e853f7a3e16768a62d704f226"'
       Referrer-Policy:
       - same-origin
       Vary:
@@ -555,7 +555,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8003/catalogi/api/v1/catalogussen?domein=TEST&rsin=000000000
   response:
@@ -571,11 +571,11 @@ interactions:
       Content-Length:
       - '1345'
       Content-Security-Policy:
-      - 'style-src ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com
-        cdn.jsdelivr.net; form-action ''self''; img-src ''self'' data: cdn.redoc.ly
-        cdnjs.cloudflare.com tile.openstreetmap.org; default-src ''self''; base-uri
-        ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        worker-src ''self'' blob:; frame-src ''self''; object-src ''none''; font-src
+      - 'img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com tile.openstreetmap.org;
+        default-src ''self''; base-uri ''self''; object-src ''none''; style-src ''self''
+        ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com
+        cdn.jsdelivr.net; worker-src ''self'' blob:; form-action ''self''; font-src
         ''self'' fonts.gstatic.com; frame-ancestors ''none'''
       Content-Type:
       - application/json
@@ -602,7 +602,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8003/catalogi/api/v1/informatieobjecttypen?catalogus=http%3A%2F%2Flocalhost%3A8003%2Fcatalogi%2Fapi%2Fv1%2Fcatalogussen%2Fbd58635c-793e-446d-a7e0-460d7b04829d&omschrijving=PDF+Informatieobjecttype&datumGeldigheid=2024-07-01
   response:
@@ -618,11 +618,11 @@ interactions:
       Content-Length:
       - '850'
       Content-Security-Policy:
-      - 'style-src ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com
-        cdn.jsdelivr.net; form-action ''self''; img-src ''self'' data: cdn.redoc.ly
-        cdnjs.cloudflare.com tile.openstreetmap.org; default-src ''self''; base-uri
-        ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        worker-src ''self'' blob:; frame-src ''self''; object-src ''none''; font-src
+      - 'img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com tile.openstreetmap.org;
+        default-src ''self''; base-uri ''self''; object-src ''none''; style-src ''self''
+        ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com
+        cdn.jsdelivr.net; worker-src ''self'' blob:; form-action ''self''; font-src
         ''self'' fonts.gstatic.com; frame-ancestors ''none'''
       Content-Type:
       - application/json
@@ -641,12 +641,12 @@ interactions:
       message: OK
 - request:
     body: '{"informatieobjecttype": "http://localhost:8003/catalogi/api/v1/informatieobjecttypen/7a474713-0833-402a-8441-e467c08ac55b",
-      "bronorganisatie": "000000000", "creatiedatum": "2026-09-16", "titel": "Form
+      "bronorganisatie": "000000000", "creatiedatum": "2026-12-08", "titel": "Form
       007 (csv)", "auteur": "Aanvrager", "taal": "nld", "formaat": "text/csv", "inhoud":
-      "Rm9ybXVsaWVybmFhbSxJbnplbmRpbmdkYXR1bSxhdHRhY2htZW50DQpGb3JtIDAwNywyMDI0LTA3LTAxIDE0OjAwOjAwLCJbeyd1cmwnOiAnaHR0cDovL2xvY2FsaG9zdC9hcGkvdjIvc3VibWlzc2lvbnMvZmlsZXMvY2FhMTM0NmYtNmFhMC00MGRkLTkzNmYtMDA2MmZkZjBjNmFhJywgJ2RhdGEnOiB7J3VybCc6ICdodHRwOi8vbG9jYWxob3N0L2FwaS92Mi9zdWJtaXNzaW9ucy9maWxlcy9jYWExMzQ2Zi02YWEwLTQwZGQtOTM2Zi0wMDYyZmRmMGM2YWEnLCAnZm9ybSc6ICcnLCAnbmFtZSc6ICdmb28tNC5iaW4nLCAnc2l6ZSc6IDgyNzEsICdiYXNlVXJsJzogJ2h0dHA6Ly9sb2NhbGhvc3QnLCAncHJvamVjdCc6ICcnfSwgJ25hbWUnOiAnZm9vLTQuYmluJywgJ3NpemUnOiA4MjcxLCAndHlwZSc6ICdhcHBsaWNhdGlvbi9mb28nLCAnc3RvcmFnZSc6ICd1cmwnLCAnb3JpZ2luYWxOYW1lJzogJ2Zvby00LmJpbid9XSINCg==",
+      "Rm9ybXVsaWVybmFhbSxJbnplbmRpbmdkYXR1bSxhdHRhY2htZW50DQpGb3JtIDAwNywyMDI0LTA3LTAxIDE0OjAwOjAwLCJbeyd1cmwnOiAnaHR0cDovL2xvY2FsaG9zdDo4MDAwL3N1Ym1pc3Npb25zL2F0dGFjaG1lbnQvODAwZGI1ZDktNDA0OS00NGQxLWFmZWUtMmMxMjdlOGJjN2Y2L2Rvd25sb2FkLz9oYXNoPWVkNzAwMmI0MzllOWFjODQ1ZjIyMzU3ZDgyMmJhYzE0NDQ3MzBmYmRiNjAxNmQzZWM5NDMyMjk3YjllYzlmNzMnLCAnc2l6ZSc6IDcsICdkaXNwbGF5X25hbWUnOiAnc3VibWlzc2lvbl9jc3YnLCAnb3JpZ2luYWxfbmFtZSc6ICdhY2NlcHQudGlmZid9XSINCg==",
       "status": "definitief", "bestandsnaam": "open-forms-Form 007 (csv).csv", "ontvangstdatum":
       null, "beschrijving": "Ingezonden formulierdata", "indicatieGebruiksrecht":
-      false, "bestandsomvang": 466}'
+      false, "bestandsomvang": 325}'
     headers:
       Accept:
       - '*/*'
@@ -655,18 +655,18 @@ interactions:
       Connection:
       - keep-alive
       Content-Length:
-      - '1109'
+      - '921'
       Content-Type:
       - application/json
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: POST
     uri: http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten
   response:
     body:
-      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/3002e4d0-6872-4e33-b8fe-6665d5f7f618","identificatie":"DOCUMENT-2026-0000000205","bronorganisatie":"000000000","creatiedatum":"2026-09-16","titel":"Form
-        007 (csv)","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"text/csv","taal":"nld","versie":1,"beginRegistratie":"2026-09-16T18:51:32.117872Z","bestandsnaam":"open-forms-Form
-        007 (csv).csv","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/3002e4d0-6872-4e33-b8fe-6665d5f7f618/download?versie=1","bestandsomvang":466,"link":"","beschrijving":"Ingezonden
+      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/d6d5f7be-274a-41a6-a755-8cd1a05bd5da","identificatie":"DOCUMENT-2026-0000000105","bronorganisatie":"000000000","creatiedatum":"2026-12-08","titel":"Form
+        007 (csv)","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"text/csv","taal":"nld","versie":1,"beginRegistratie":"2026-12-08T14:51:48.022244Z","bestandsnaam":"open-forms-Form
+        007 (csv).csv","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/d6d5f7be-274a-41a6-a755-8cd1a05bd5da/download?versie=1","bestandsomvang":325,"link":"","beschrijving":"Ingezonden
         formulierdata","ontvangstdatum":null,"verzenddatum":null,"indicatieGebruiksrecht":false,"verschijningsvorm":"","ondertekening":null,"integriteit":null,"informatieobjecttype":"http://localhost:8003/catalogi/api/v1/informatieobjecttypen/7a474713-0833-402a-8441-e467c08ac55b","locked":false,"bestandsdelen":[],"trefwoorden":[],"lock":""}'
     headers:
       API-version:
@@ -676,18 +676,18 @@ interactions:
       Content-Length:
       - '995'
       Content-Security-Policy:
-      - 'style-src ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com
-        cdn.jsdelivr.net; form-action ''self''; img-src ''self'' data: cdn.redoc.ly
-        cdnjs.cloudflare.com tile.openstreetmap.org; default-src ''self''; base-uri
-        ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        worker-src ''self'' blob:; frame-src ''self''; object-src ''none''; font-src
+      - 'img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com tile.openstreetmap.org;
+        default-src ''self''; base-uri ''self''; object-src ''none''; style-src ''self''
+        ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com
+        cdn.jsdelivr.net; worker-src ''self'' blob:; form-action ''self''; font-src
         ''self'' fonts.gstatic.com; frame-ancestors ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/3002e4d0-6872-4e33-b8fe-6665d5f7f618
+      - http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/d6d5f7be-274a-41a6-a755-8cd1a05bd5da
       Referrer-Policy:
       - same-origin
       Vary:
@@ -709,7 +709,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8001/api/v2/objecttypes/527b8408-7421-4808-a744-43ccb7bdaaa2
   response:
@@ -724,10 +724,11 @@ interactions:
       Content-Length:
       - '603'
       Content-Security-Policy:
-      - 'object-src ''none''; base-uri ''self''; form-action ''self''; font-src ''self''
-        fonts.gstatic.com; script-src ''self'' ''unsafe-inline''; default-src ''self'';
-        frame-ancestors ''none''; frame-src ''self''; worker-src ''self'' blob:; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; img-src ''self'' data: cdn.redoc.ly'
+      - 'form-action ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        worker-src ''self'' blob:; font-src ''self'' fonts.gstatic.com; img-src ''self''
+        data: cdn.redoc.ly; script-src ''self'' ''unsafe-inline''; base-uri ''self'';
+        frame-ancestors ''none''; default-src ''self''; object-src ''none''; frame-src
+        ''self'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -753,13 +754,12 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
-    uri: http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/8fcd28a5-3305-4cca-bea1-498fb6d546f0
+    uri: http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/7f7daba8-2406-476c-a24a-82ccc67e466c
   response:
     body:
-      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/8fcd28a5-3305-4cca-bea1-498fb6d546f0","identificatie":"DOCUMENT-2026-0000000203","bronorganisatie":"000000000","creatiedatum":"2026-09-16","titel":"Form
-        007","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/octet-stream","taal":"nld","versie":1,"beginRegistratie":"2026-09-16T18:51:31.270730Z","bestandsnaam":"attachment","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/8fcd28a5-3305-4cca-bea1-498fb6d546f0/download?versie=1","bestandsomvang":7,"link":"","beschrijving":"Bijgevoegd
+      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/7f7daba8-2406-476c-a24a-82ccc67e466c","identificatie":"DOCUMENT-2026-0000000103","bronorganisatie":"000000000","creatiedatum":"2026-12-08","titel":"attachment","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/octet-stream","taal":"nld","versie":1,"beginRegistratie":"2026-12-08T14:51:47.294488Z","bestandsnaam":"attachment","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/7f7daba8-2406-476c-a24a-82ccc67e466c/download?versie=1","bestandsomvang":7,"link":"","beschrijving":"Bijgevoegd
         document","ontvangstdatum":"2024-07-01","verzenddatum":null,"indicatieGebruiksrecht":false,"verschijningsvorm":"","ondertekening":null,"integriteit":null,"informatieobjecttype":"http://localhost:8003/catalogi/api/v1/informatieobjecttypen/7a474713-0833-402a-8441-e467c08ac55b","locked":false,"bestandsdelen":[],"trefwoorden":[],"_expand":{}}'
     headers:
       API-version:
@@ -767,20 +767,20 @@ interactions:
       Allow:
       - GET, PUT, PATCH, DELETE, HEAD, OPTIONS
       Content-Length:
-      - '990'
+      - '992'
       Content-Security-Policy:
-      - 'style-src ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com
-        cdn.jsdelivr.net; form-action ''self''; img-src ''self'' data: cdn.redoc.ly
-        cdnjs.cloudflare.com tile.openstreetmap.org; default-src ''self''; base-uri
-        ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        worker-src ''self'' blob:; frame-src ''self''; object-src ''none''; font-src
+      - 'img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com tile.openstreetmap.org;
+        default-src ''self''; base-uri ''self''; object-src ''none''; style-src ''self''
+        ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com
+        cdn.jsdelivr.net; worker-src ''self'' blob:; form-action ''self''; font-src
         ''self'' fonts.gstatic.com; frame-ancestors ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       ETag:
-      - '"5a166c782a4fb01016f70d56c09801b7"'
+      - '"81fed45e853f7a3e16768a62d704f226"'
       Referrer-Policy:
       - same-origin
       Vary:

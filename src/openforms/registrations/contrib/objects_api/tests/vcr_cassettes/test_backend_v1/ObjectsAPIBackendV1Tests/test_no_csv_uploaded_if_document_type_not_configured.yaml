@@ -9,7 +9,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8001/api/v2/objecttypes/8faed0fa-7864-4409-aa6d-533a37616a9e
   response:
@@ -24,10 +24,11 @@ interactions:
       Content-Length:
       - '607'
       Content-Security-Policy:
-      - 'object-src ''none''; base-uri ''self''; form-action ''self''; font-src ''self''
-        fonts.gstatic.com; script-src ''self'' ''unsafe-inline''; default-src ''self'';
-        frame-ancestors ''none''; frame-src ''self''; worker-src ''self'' blob:; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; img-src ''self'' data: cdn.redoc.ly'
+      - 'form-action ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        worker-src ''self'' blob:; font-src ''self'' fonts.gstatic.com; img-src ''self''
+        data: cdn.redoc.ly; script-src ''self'' ''unsafe-inline''; base-uri ''self'';
+        frame-ancestors ''none''; default-src ''self''; object-src ''none''; frame-src
+        ''self'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -46,11 +47,11 @@ interactions:
 - request:
     body: '{"type": "http://localhost:8001/api/v2/objecttypes/8faed0fa-7864-4409-aa6d-533a37616a9e",
       "record": {"typeVersion": 1, "data": {"bron": {"naam": "Open Formulieren", "kenmerk":
-      "95f1f60f-968c-4262-bb44-9144d5d65005"}, "type": "terugbelnotitie", "aanvraaggegevens":
+      "7be13064-f44a-4411-b5ea-f49cf80fc220"}, "type": "terugbelnotitie", "aanvraaggegevens":
       {}, "taal": "nl", "betrokkenen": [{"inpBsn": "", "rolOmschrijvingGeneriek":
       "initiator"}], "pdf": "", "csv": "", "bijlagen": [], "payment": {"completed":
       false, "amount": 0, "public_order_ids": [], "payment_ids": []}}, "startAt":
-      "2026-09-16"}}'
+      "2026-12-08"}}'
     headers:
       Accept:
       - '*/*'
@@ -65,13 +66,13 @@ interactions:
       Content-Type:
       - application/json
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: POST
     uri: http://localhost:8001/api/v2/objects
   response:
     body:
-      string: '{"url":"http://localhost:8001/api/v2/objects/8eac2ccd-d7af-483c-8a3c-35e892b1c78b","uuid":"8eac2ccd-d7af-483c-8a3c-35e892b1c78b","type":"http://localhost:8001/api/v2/objecttypes/8faed0fa-7864-4409-aa6d-533a37616a9e","record":{"index":1,"typeVersion":1,"data":{"bron":{"naam":"Open
-        Formulieren","kenmerk":"95f1f60f-968c-4262-bb44-9144d5d65005"},"type":"terugbelnotitie","aanvraaggegevens":{},"taal":"nl","betrokkenen":[{"inpBsn":"","rolOmschrijvingGeneriek":"initiator"}],"pdf":"","csv":"","bijlagen":[],"payment":{"completed":false,"amount":0,"public_order_ids":[],"payment_ids":[]}},"geometry":null,"references":[],"startAt":"2026-09-16","endAt":null,"registrationAt":"2026-09-16","correctionFor":null,"correctedBy":null}}'
+      string: '{"url":"http://localhost:8001/api/v2/objects/2265bbf5-2ceb-43af-bbc6-0c8ab87bfeb0","uuid":"2265bbf5-2ceb-43af-bbc6-0c8ab87bfeb0","type":"http://localhost:8001/api/v2/objecttypes/8faed0fa-7864-4409-aa6d-533a37616a9e","record":{"index":1,"typeVersion":1,"data":{"bron":{"naam":"Open
+        Formulieren","kenmerk":"7be13064-f44a-4411-b5ea-f49cf80fc220"},"type":"terugbelnotitie","aanvraaggegevens":{},"taal":"nl","betrokkenen":[{"inpBsn":"","rolOmschrijvingGeneriek":"initiator"}],"pdf":"","csv":"","bijlagen":[],"payment":{"completed":false,"amount":0,"public_order_ids":[],"payment_ids":[]}},"geometry":null,"references":[],"startAt":"2026-12-08","endAt":null,"registrationAt":"2026-12-08","correctionFor":null,"correctedBy":null}}'
     headers:
       API-version:
       - 2.7.0
@@ -82,16 +83,17 @@ interactions:
       Content-Length:
       - '723'
       Content-Security-Policy:
-      - 'object-src ''none''; base-uri ''self''; form-action ''self''; font-src ''self''
-        fonts.gstatic.com; script-src ''self'' ''unsafe-inline''; default-src ''self'';
-        frame-ancestors ''none''; frame-src ''self''; worker-src ''self'' blob:; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; img-src ''self'' data: cdn.redoc.ly'
+      - 'form-action ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        worker-src ''self'' blob:; font-src ''self'' fonts.gstatic.com; img-src ''self''
+        data: cdn.redoc.ly; script-src ''self'' ''unsafe-inline''; base-uri ''self'';
+        frame-ancestors ''none''; default-src ''self''; object-src ''none''; frame-src
+        ''self'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8001/api/v2/objects/8eac2ccd-d7af-483c-8a3c-35e892b1c78b
+      - http://localhost:8001/api/v2/objects/2265bbf5-2ceb-43af-bbc6-0c8ab87bfeb0
       Referrer-Policy:
       - same-origin
       Vary:

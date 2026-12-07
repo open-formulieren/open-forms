@@ -9,7 +9,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8001/api/v2/objecttypes/8faed0fa-7864-4409-aa6d-533a37616a9e
   response:
@@ -24,10 +24,11 @@ interactions:
       Content-Length:
       - '607'
       Content-Security-Policy:
-      - 'object-src ''none''; base-uri ''self''; form-action ''self''; font-src ''self''
-        fonts.gstatic.com; script-src ''self'' ''unsafe-inline''; default-src ''self'';
-        frame-ancestors ''none''; frame-src ''self''; worker-src ''self'' blob:; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; img-src ''self'' data: cdn.redoc.ly'
+      - 'form-action ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        worker-src ''self'' blob:; font-src ''self'' fonts.gstatic.com; img-src ''self''
+        data: cdn.redoc.ly; script-src ''self'' ''unsafe-inline''; base-uri ''self'';
+        frame-ancestors ''none''; default-src ''self''; object-src ''none''; frame-src
+        ''self'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -47,7 +48,7 @@ interactions:
     body: '{"type": "http://localhost:8001/api/v2/objecttypes/8faed0fa-7864-4409-aa6d-533a37616a9e",
       "record": {"typeVersion": 1, "data": {"summary": {"test-slug": {"voornaam":
       "&lt;script&gt;alert();&lt;/script&gt;"}}, "manual_variable": "&lt;script&gt;alert();&lt;/script&gt;"},
-      "startAt": "2026-09-16"}}'
+      "startAt": "2026-12-08"}}'
     headers:
       Accept:
       - '*/*'
@@ -62,12 +63,12 @@ interactions:
       Content-Type:
       - application/json
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: POST
     uri: http://localhost:8001/api/v2/objects
   response:
     body:
-      string: '{"url":"http://localhost:8001/api/v2/objects/a6b7c604-e340-4078-bbf0-6fb0e8eea9b8","uuid":"a6b7c604-e340-4078-bbf0-6fb0e8eea9b8","type":"http://localhost:8001/api/v2/objecttypes/8faed0fa-7864-4409-aa6d-533a37616a9e","record":{"index":1,"typeVersion":1,"data":{"summary":{"test-slug":{"voornaam":"&lt;script&gt;alert();&lt;/script&gt;"}},"manual_variable":"&lt;script&gt;alert();&lt;/script&gt;"},"geometry":null,"references":[],"startAt":"2026-09-16","endAt":null,"registrationAt":"2026-09-16","correctionFor":null,"correctedBy":null}}'
+      string: '{"url":"http://localhost:8001/api/v2/objects/134dbb13-6edc-4233-b9d6-b7fcf8bae5c7","uuid":"134dbb13-6edc-4233-b9d6-b7fcf8bae5c7","type":"http://localhost:8001/api/v2/objecttypes/8faed0fa-7864-4409-aa6d-533a37616a9e","record":{"index":1,"typeVersion":1,"data":{"summary":{"test-slug":{"voornaam":"&lt;script&gt;alert();&lt;/script&gt;"}},"manual_variable":"&lt;script&gt;alert();&lt;/script&gt;"},"geometry":null,"references":[],"startAt":"2026-12-08","endAt":null,"registrationAt":"2026-12-08","correctionFor":null,"correctedBy":null}}'
     headers:
       API-version:
       - 2.7.0
@@ -78,16 +79,17 @@ interactions:
       Content-Length:
       - '535'
       Content-Security-Policy:
-      - 'object-src ''none''; base-uri ''self''; form-action ''self''; font-src ''self''
-        fonts.gstatic.com; script-src ''self'' ''unsafe-inline''; default-src ''self'';
-        frame-ancestors ''none''; frame-src ''self''; worker-src ''self'' blob:; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; img-src ''self'' data: cdn.redoc.ly'
+      - 'form-action ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        worker-src ''self'' blob:; font-src ''self'' fonts.gstatic.com; img-src ''self''
+        data: cdn.redoc.ly; script-src ''self'' ''unsafe-inline''; base-uri ''self'';
+        frame-ancestors ''none''; default-src ''self''; object-src ''none''; frame-src
+        ''self'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8001/api/v2/objects/a6b7c604-e340-4078-bbf0-6fb0e8eea9b8
+      - http://localhost:8001/api/v2/objects/134dbb13-6edc-4233-b9d6-b7fcf8bae5c7
       Referrer-Policy:
       - same-origin
       Vary:
