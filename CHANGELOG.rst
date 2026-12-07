@@ -29,7 +29,7 @@ To upgrade to 4.1, please:
 
 .. todo:: Rest of the release notes in due time.
 
-4.1.0-alpha.3 (2026-12-04)
+4.1.0-alpha.3 (2026-12-07)
 ==========================
 
 This is an alpha release, meaning it is not finished yet or suitable for production use.
@@ -42,22 +42,24 @@ You have to be on at least 4.0 before you can upgrade to 4.1.
 New features
 ------------
 
-* [:backend:`3627`] Improved clarity regarding the ``File`` component configuration by
-  replacing the ``file.maxNumberOfFiles`` with ``validate.maxLength``. Now, users have
-  to define the file limit only in one place.
+* [:backend:`6975`] SAML metadata is now updated on a daily basis.
+* [:backend:`3627`] Simplified the configuration for amount of files that are allowed to
+  be uploaded in a single file upload component. You can now configure this on the "File"
+  tab.
 * [:backend:`6388`] Added support for passing the user's language to Worldline.
 * [:backend:`6912`] Added support for showing generic form validation errors in the
   admin.
 * [:backend:`6728`] Updated Product/Price configuration in a form according to the
   selected local/external product.
 * [:backend:`6725`] Updated Product model to prepare for Open Product APIs integration.
-* [:backend:`6565`] Added ``msgspec structs`` for all of our formio component types in
-  the backend, which comes with a lot of benefits:
+* [:backend:`6565`] Added strict definitions for the supported Formio components in the
+  backend. This is currently only enabled in development-mode and not yet in production,
+  to prevent disruptions.
   
-  - strict validation of incoming data
-  - type definitions and discriminated unions (similar to Typescript)
-  - static type checkers (like Pyright) compatibility
-  - clear Python API without using fragile dicts
+  - This will increase the strict validation of form step configurations and help prevent
+    future bugs.
+  - Processing of formio configuration will become more performant.
+  - The definitions make it very explicit what is and isn't supported in Open Forms.
 
 Security fixes
 --------------
@@ -89,6 +91,7 @@ Bugfixes
   - ZGW APIs
   - Open Product Client
   - reference lists
+
 * [:backend:`6924`] Fixed template expressions for component default values not being
   evaluated.
 * [:backend:`#6888`] Fixed cosigners not being able to download submission attachments
@@ -101,9 +104,8 @@ Bugfixes
 Project maintenance
 -------------------
 
-* [:backend:`6975`] SAML metadata is now updated on a daily basis.
 * Converted more Admin related components to Typescript.  
-* Updated documentation regarding contributions to the codebase of Open Forms.
+* Updated the contributing guidelines.
 * [:backend:`6564`] Removed formio component validator machinery. This will be updated
   with the ``msgspec structs`` definitions.
 * Set up CI/local dev to deal with JSON caches.
