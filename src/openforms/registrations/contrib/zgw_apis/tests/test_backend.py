@@ -3432,6 +3432,8 @@ class ObjectsAPITests(BaseRegistrationTestCase):
 
 
 class SummaryDocumentTests(BaseRegistrationTestCase):
+    maxDiff = None
+
     def test_all_summary_documents(self):
         submission = SubmissionFactory.from_components(
             [
@@ -3466,6 +3468,7 @@ class SummaryDocumentTests(BaseRegistrationTestCase):
                             "type": "time",
                             "key": "time",
                             "label": "Time",
+                            "validate": {"required": True},
                         },
                         {
                             "key": "editgridFile",
@@ -3689,7 +3692,7 @@ class SummaryDocumentTests(BaseRegistrationTestCase):
                             "time": {
                                 "format": "time",
                                 "title": "Time",
-                                "type": "string",
+                                "type": ["string"],
                             },
                             "editgridFile": {
                                 "type": "string",

@@ -1475,7 +1475,14 @@ class GenericJSONBackendTests(OFVCRMixin, TestCase):
             "additionalProperties": False,
             "properties": {
                 "auth_type": {
-                    "enum": ["bsn", "kvk", "pseudo", "employee_id", ""],
+                    "enum": [
+                        "bsn",
+                        "kvk",
+                        "pseudo",
+                        "employee_id",
+                        "local_user_id",
+                        "",
+                    ],
                     "title": "Authentication type",
                     "type": "string",
                 },
