@@ -57,6 +57,7 @@ class GenericJSONBackendTests(OFVCRMixin, TestCase):
                 {
                     "key": "file",
                     "type": "file",
+                    "validate": {"maxLength": 1},
                     "file": {"type": []},
                     "url": "",
                 },
@@ -187,7 +188,7 @@ class GenericJSONBackendTests(OFVCRMixin, TestCase):
                 {
                     "key": "file",
                     "type": "file",
-                    "multiple": True,
+                    "validate": {"maxLength": None},
                     "file": {"type": []},
                     "url": "",
                 }
@@ -292,7 +293,7 @@ class GenericJSONBackendTests(OFVCRMixin, TestCase):
                 {
                     "key": "file",
                     "type": "file",
-                    "multiple": True,
+                    "validate": {"maxLength": None},
                     "file": {"type": []},
                     "url": "",
                 }
@@ -378,6 +379,7 @@ class GenericJSONBackendTests(OFVCRMixin, TestCase):
                 {
                     "key": "file",
                     "type": "file",
+                    "validate": {"maxLength": 1},
                     "file": {"type": []},
                     "url": "",
                 }
@@ -431,7 +433,7 @@ class GenericJSONBackendTests(OFVCRMixin, TestCase):
                 {
                     "key": "file",
                     "type": "file",
-                    "multiple": True,
+                    "validate": {"maxLength": None},
                     "file": {"type": []},
                     "url": "",
                 }
@@ -1258,8 +1260,9 @@ class GenericJSONBackendTests(OFVCRMixin, TestCase):
                 },
                 {
                     "key": "nested.file",
-                    "type": "file",
                     "label": "Nested file",
+                    "type": "file",
+                    "validate": {"maxLength": 1},
                     "file": {"type": []},
                     "url": "",
                 },
@@ -1273,7 +1276,7 @@ class GenericJSONBackendTests(OFVCRMixin, TestCase):
                             "key": "nested.file2",
                             "label": "File upload",
                             "type": "file",
-                            "multiple": False,
+                            "validate": {"maxLength": 1},
                             "file": {"type": []},
                             "url": "",
                         },
@@ -1516,7 +1519,7 @@ class GenericJSONBackendTests(OFVCRMixin, TestCase):
                             "key": "fileUploadInRepeating",
                             "label": "File upload",
                             "type": "file",
-                            "multiple": True,
+                            "validate": {"maxLength": None},
                             "file": {"type": []},
                             "url": "",
                         },

@@ -182,8 +182,10 @@ def _transform_file_value(
     Transform a single file component value according to the component configuration.
     """
     key = component["key"]
-    multiple = component.get("multiple", False)
-
+    # migration converter `move_renamed_formio_properties` explicitly sets the
+    # `maxLength` key, which provides the backwards compatibility
+    max_length: int | None = component.get("validate", {}).get("maxLength")
+    multiple = max_length is None or max_length > 1
     # it's possible keys are missing because there are no uploads at all for the
     # component.
     data_path = f"{key_prefix}.{key}" if key_prefix else key

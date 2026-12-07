@@ -1937,6 +1937,7 @@ class FileAttachmentTests(BaseRegistrationTestCase):
                     "key": "file",
                     "label": "file",
                     "file": {"type": []},
+                    "validate": {"maxLength": 1},
                 },
             ],
             submitted_data={
@@ -2019,6 +2020,7 @@ class FileAttachmentTests(BaseRegistrationTestCase):
                     "key": "file",
                     "label": "file",
                     "file": {"type": []},
+                    "validate": {"maxLength": 1},
                 },
             ],
             submitted_data={
@@ -2091,11 +2093,13 @@ class FileAttachmentTests(BaseRegistrationTestCase):
                     "type": "file",
                     "file": {"type": []},
                     "key": "field1",
+                    "validate": {"maxLength": 1},
                 },
                 {
                     "type": "file",
                     "file": {"type": []},
                     "key": "field2",
+                    "validate": {"maxLength": 1},
                 },
             ],
             bsn="111222333",
@@ -2283,6 +2287,7 @@ class FileAttachmentTests(BaseRegistrationTestCase):
                     "registration": {
                         "informatieobjecttype": "https://example.com/ignore-me",
                     },
+                    "validate": {"maxLength": 1},
                 }
             ],
             form__name="Public form name",
@@ -3441,7 +3446,7 @@ class SummaryDocumentTests(BaseRegistrationTestCase):
                     "label": "File",
                     "file": {"type": []},
                     "url": "",
-                    "multiple": False,
+                    "validate": {"maxLength": 1},
                 },
                 {
                     "type": "file",
@@ -3449,7 +3454,7 @@ class SummaryDocumentTests(BaseRegistrationTestCase):
                     "label": "Filemultiple",
                     "file": {"type": []},
                     "url": "",
-                    "multiple": True,
+                    "validate": {"maxLength": None},
                 },
                 {
                     "key": "editgrid",
@@ -3468,7 +3473,7 @@ class SummaryDocumentTests(BaseRegistrationTestCase):
                             "label": "File",
                             "file": {"type": []},
                             "url": "",
-                            "multiple": False,
+                            "validate": {"maxLength": 1},
                         },
                     ],
                 },

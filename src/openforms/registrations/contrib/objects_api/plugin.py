@@ -250,17 +250,18 @@ class ObjectsAPIRegistration(BasePlugin[RegistrationOptions]):
                 # the schema of a complete addressNL object.
                 pass
 
-            case {"type": "file", "multiple": True}:
-                # If multiple is true, the value will be an empty list if no attachments are
-                # uploaded, or a list of urls when one or more attachments are uploaded.
-                schema["items"] = {"type": "string", "format": "uri"}
-
-            case {"type": "file"}:  # multiple is False or missing
+            # file.multiple is inferred from file.validate.maxLength
+            case {"type": "file", "validate": {"maxLength": 1}}:
                 # If multiple is false, the value will be an empty string if no attachment
                 # is uploaded, or a single url if one attachment is uploaded.
                 schema["type"] = "string"
                 schema["oneOf"] = [{"format": "uri"}, {"pattern": "^$"}]
                 schema.pop("items")
+
+            case {"type": "file"}:
+                # If multiple is true, the value will be an empty list if no attachments are
+                # uploaded, or a list of urls when one or more attachments are uploaded.
+                schema["items"] = {"type": "string", "format": "uri"}
 
             case {"type": "selectboxes"} if component["key"] in transform_to_list:
                 assert isinstance(schema["properties"], dict)
