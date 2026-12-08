@@ -21,11 +21,7 @@ def get_client(submission: Submission | None = None) -> "BRKClient":
     config = BRKConfig.get_solo()
     if not (service := config.service):
         raise NoServiceConfigured("No BRK service configured!")
-    context = (
-        PreRequestClientContext(submission=submission)
-        if submission is not None
-        else None
-    )
+    context = PreRequestClientContext(submission=submission)
     return build_client(service, client_factory=BRKClient, context=context)
 
 
