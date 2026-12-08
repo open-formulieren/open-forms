@@ -1,4 +1,4 @@
-import {createGlobalstate} from 'state-pool';
+import {createState} from 'state-pool';
 
 import {onLoaded} from '@/utils/dom';
 
@@ -43,7 +43,7 @@ const watchForThemeChanges = () => {
 
   const observer = new MutationObserver(() => {
     const newTheme = detectTheme();
-    currentTheme.updateValue(() => newTheme);
+    currentTheme.setValue(newTheme);
   });
 
   observer.observe(htmlNode, {
@@ -54,4 +54,4 @@ const watchForThemeChanges = () => {
 
 onLoaded(watchForThemeChanges);
 
-export const currentTheme = createGlobalstate<OFTheme>(detectTheme());
+export const currentTheme = createState<OFTheme>(detectTheme());

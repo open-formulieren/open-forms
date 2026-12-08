@@ -1,7 +1,7 @@
 import {Editor} from '@tinymce/tinymce-react';
 import {useContext, useRef} from 'react';
 import {useIntl} from 'react-intl';
-import {useGlobalState} from 'state-pool';
+import {useState as useGlobalState} from 'state-pool';
 import type {Editor as RawEditor} from 'tinymce';
 
 import getTinyMCEAppearance from '@/tinymce_appearance';
@@ -34,20 +34,18 @@ const TinyMCEEditor: React.FC<TinyMCEEditorProps> = ({
   // does not have a built-in way to change the skin/content_css on the fly.
   const key = `${appearance.skin}/${appearance.content_css}`;
   return (
-    <>
-      <Editor
-        key={key}
-        tinymceScriptSrc={tinyMceUrl}
-        onInit={(_, editor) => (editorRef.current = editor)}
-        value={content}
-        init={{
-          ...tinyMceConfig,
-          language: intl.locale,
-          ...appearance,
-        }}
-        onEditorChange={onEditorChange}
-      />
-    </>
+    <Editor
+      key={key}
+      tinymceScriptSrc={tinyMceUrl}
+      onInit={(_, editor) => (editorRef.current = editor)}
+      value={content}
+      init={{
+        ...tinyMceConfig,
+        language: intl.locale,
+        ...appearance,
+      }}
+      onEditorChange={onEditorChange}
+    />
   );
 };
 

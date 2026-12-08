@@ -2,7 +2,7 @@ import {FormBuilder as BareFormBuilder} from '@open-formulieren/formio-builder';
 import type {MapOverlayTileLayer} from '@open-formulieren/formio-builder/context.js';
 import type {AnyComponentSchema, SupportedLocales} from '@open-formulieren/types';
 import {useContext, useState} from 'react';
-import {useGlobalState} from 'state-pool';
+import {useState as useGlobalState} from 'state-pool';
 
 import {FormContext} from '@/components/admin/form_design/Context';
 import {
