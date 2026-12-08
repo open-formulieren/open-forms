@@ -6,11 +6,11 @@ annotated-doc==0.0.4
     # via typer
 annotated-types==0.7.0
     # via pydantic
-ape-pie==0.2.0
+ape-pie==0.3.0
     # via
     #   -r requirements/base.in
+    #   maykin-api-clients
     #   open-klant-client
-    #   open-product-client
     #   zgw-consumers
 asgiref==3.11.1
     # via
@@ -349,6 +349,8 @@ maykin-2fa==3.0.0
     # via
     #   -r requirements/base.in
     #   maykin-common
+maykin-api-clients==0.1.1
+    # via -r requirements/base.in
 maykin-common==0.23.0
     # via -r requirements/base.in
 maykin-json-logic-py==0.16.1
@@ -368,7 +370,9 @@ mozilla-django-oidc-db==1.1.1
 msal==1.37.0
     # via o365
 msgspec==0.22.0
-    # via open-product-client
+    # via
+    #   -r requirements/base.in
+    #   maykin-api-clients
 networkx==3.6.1
     # via -r requirements/base.in
 nh3==0.3.3
@@ -384,8 +388,6 @@ oauthlib==4.0.1
 onlinepayments-sdk-python3==7.1.0
     # via -r requirements/base.in
 open-klant-client==0.8.0
-    # via -r requirements/base.in
-open-product-client==0.4.0
     # via -r requirements/base.in
 openpyxl==3.1.5
     # via tablib
@@ -523,6 +525,7 @@ pygments==2.20.0
     #   rich
 pyjwt==2.15.1
     # via
+    #   maykin-api-clients
     #   msal
     #   zgw-consumers
 pyopenssl==26.4.0
@@ -663,6 +666,7 @@ typing-extensions==4.15.0
     #   django-modeltranslation
     #   django-timeline-logger
     #   grpcio
+    #   maykin-api-clients
     #   mozilla-django-oidc-db
     #   opentelemetry-api
     #   opentelemetry-exporter-otlp-proto-grpc

@@ -2,30 +2,38 @@ interactions:
 - request:
     body: null
     headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate, br
       Accept-Language:
-      - nl
+      - en
+      Connection:
+      - keep-alive
+      User-Agent:
+      - OpenProductClient/0.1.1
     method: GET
     uri: http://localhost:8006/producttypen/api/v1/contentlabels?page=1
   response:
     body:
-      string: '{"type":"http://localhost:8006/ref/fouten/NotAuthenticated/","code":"not_authenticated","title":"Authenticatiegegevens
-        zijn niet opgegeven.","status":401,"detail":"Authenticatiegegevens zijn niet
-        opgegeven.","instance":"urn:uuid:16617cce-633a-43b4-ae5b-de060a9c88bc"}'
+      string: '{"type":"http://localhost:8006/ref/fouten/NotAuthenticated/","code":"not_authenticated","title":"Authentication
+        credentials were not provided.","status":401,"detail":"Authentication credentials
+        were not provided.","instance":"urn:uuid:a6248035-0cd9-431e-b01e-841555ea9288"}'
     headers:
       API-version:
-      - 1.7.0
+      - 1.8.0
       Allow:
       - GET, HEAD, OPTIONS
       Content-Language:
-      - nl
+      - en
       Content-Length:
-      - '267'
+      - '273'
       Content-Security-Policy:
-      - 'img-src ''self'' data: cdn.redoc.ly; style-src ''self'' ''unsafe-inline''
-        fonts.googleapis.com; script-src ''self'' ''unsafe-inline''; worker-src ''self''
-        blob:; font-src ''self'' fonts.gstatic.com; form-action ''self''; object-src
-        ''none''; base-uri ''self''; default-src ''self''; frame-ancestors ''none'';
-        frame-src ''self'''
+      - 'frame-src ''self''; font-src ''self'' fonts.gstatic.com; script-src ''self''
+        ''unsafe-inline''; img-src ''self'' data: cdn.redoc.ly; worker-src ''self''
+        blob:; base-uri ''self''; form-action ''self''; default-src ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-ancestors ''none'';
+        object-src ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:

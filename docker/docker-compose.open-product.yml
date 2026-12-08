@@ -20,7 +20,7 @@ services:
       - open-forms-dev
 
   openproduct-web.local:
-    image: maykinmedia/open-product:${TAG:-1.9.0}
+    image: maykinmedia/open-product:${TAG:-1.10.0}
     environment: &openproduct_web_env
       - DJANGO_SETTINGS_MODULE=openproduct.conf.docker
       - SECRET_KEY=not-so-secret
@@ -51,7 +51,7 @@ services:
 
   # there's no built-in support for fixture loading, so use a bootstrap step
   openproduct-web-fixtures:
-    image: maykinmedia/open-product:${TAG:-1.9.0}
+    image: maykinmedia/open-product:${TAG:-1.10.0}
     environment: *openproduct_web_env
     volumes: &openproduct_web_volumes
       - ./open-product/fixtures/:/app/fixtures

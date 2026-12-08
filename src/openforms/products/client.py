@@ -2,8 +2,7 @@ from __future__ import annotations
 
 from django.utils.translation import get_language
 
-from openproduct_client import OpenProductClient
-from openproduct_client.structs.base import PaginationParams
+from maykin_api_clients.contrib.open_product import OpenProductClient, PaginationParams
 from zgw_consumers.client import build_client
 from zgw_consumers.models import Service
 
@@ -38,7 +37,7 @@ def check_open_product_config() -> str:
     try:
         with get_open_product_client() as client:
             params = PaginationParams(page=1)
-            client.content_label.list(params=params)
+            client.ContentLabel.list(params=params)
     except NoServiceConfigured:
         return ""
     except Exception as exc:
