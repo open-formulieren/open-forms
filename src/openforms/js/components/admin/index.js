@@ -1,8 +1,9 @@
 import {createRoot} from 'react-dom/client';
 import ReactModal from 'react-modal';
 
+import SessionStatus from '@/components/admin/SessionStatus';
+
 import AppWrapper, {getWrapperProps} from './AppWrapper';
-import SessionStatus from './SessionStatus';
 import './design_token_values';
 import setE2EMarker from './e2e-marker';
 import './form-category';
