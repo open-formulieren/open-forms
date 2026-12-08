@@ -48,7 +48,7 @@
       "huisnummer": "151",
       "postcode": "1043 GR",
       "stad": "Amsterdam",
-      "code": ""
+      "code": "ABC-123"
     }
   },
   {
@@ -350,10 +350,10 @@
     "fields": {
       "uuid": "28989af6-bf76-404c-87d5-3490e96a6993",
       "naam": "verlengen",
+      "type": "formulier",
       "producttype": 23,
       "dmn_config": 1,
-      "dmn_tabel_id": "340961bc-212b-49ac-aeb2-9bc38d442ff3",
-      "mapping": null
+      "dmn_tabel_id": "340961bc-212b-49ac-aeb2-9bc38d442ff3"
     }
   },
   {

@@ -7,6 +7,10 @@ from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
 
 import requests
+from maykin_api_clients.core.exceptions import (
+    ClientError,
+    ClientResourceNotFoundError,
+)
 
 from openforms.typing import StrOrPromise
 
@@ -73,24 +77,26 @@ class ProductAdminForm(forms.ModelForm):
             if not errors and not is_local and product_type_uuid:
                 with get_open_product_client() as client:
                     try:
-                        retrieved_product_type = client.product_type.retrieve(
-                            product_type_uuid
+                        retrieved_product_type = client.ProductType.retrieve(
+                            uuid=product_type_uuid
                         )
                         # populate the name field with the retrieved product type's name
                         cleaned_data["name"] = retrieved_product_type.naam
-                    except requests.exceptions.HTTPError as exc:
-                        if exc.response is not None and exc.response.status_code == 404:
-                            errors["producttype_uuid"].append(
-                                _("Invalid product type ID.")
+
+                    # TODO
+                    # for now,we only have the basic exceptions - update according to
+                    # the proper exceptions raised by maykin-api-clients when these are
+                    # implemented
+                    except ClientResourceNotFoundError:
+                        errors["producttype_uuid"].append(_("Invalid product type ID."))
+                    except (requests.exceptions.HTTPError, ClientError):
+                        errors["producttype_uuid"].append(
+                            _(
+                                "There was an unknown problem retrieving the "
+                                "producttype from Open Product. Please check the "
+                                "service configuration."
                             )
-                        else:
-                            errors["producttype_uuid"].append(
-                                _(
-                                    "There was an unknown problem retrieving the "
-                                    "producttype from Open Product. Please check the "
-                                    "service configuration."
-                                )
-                            )
+                        )
 
         if errors:
             raise forms.ValidationError(errors)

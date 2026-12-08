@@ -4,8 +4,8 @@ from django.core.cache import cache
 from django.utils.translation import gettext as _
 
 import msgspec
-from openproduct_client.structs.base import PaginatedResponseBody
-from openproduct_client.structs.product_type import ContentLabel
+from maykin_api_clients.contrib.open_product import ContentLabel
+from maykin_api_clients.contrib.open_product.common import PaginatedResponseBody
 from solo.admin import SingletonModelAdmin
 
 from ..client import get_open_product_client
@@ -34,7 +34,7 @@ class ProductConfigurationForm(forms.ModelForm):
             # django types do not help us here (ANY | None)
             cached_result = cache.get_or_set(
                 key=f"content_labels|get_content_labels|{form_service.slug}",
-                default=lambda: msgspec.to_builtins(client.content_label.list()),
+                default=lambda: msgspec.to_builtins(client.ContentLabel.list()),
                 timeout=CONTENT_LABELS_LOOKUP_CACHE_TIMEOUT,
             )
             assert cached_result is not None

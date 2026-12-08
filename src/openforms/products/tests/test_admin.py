@@ -10,8 +10,8 @@ from django.utils.translation import gettext as _
 
 from django_webtest import WebTest
 from maykin_2fa.test import disable_admin_mfa
-from openproduct_client.structs.base import PaginatedResponseBody
-from openproduct_client.structs.product_type import ContentLabel
+from maykin_api_clients.contrib.open_product import ContentLabel
+from maykin_api_clients.contrib.open_product.common import PaginatedResponseBody
 from zgw_consumers.models import Service
 
 from openforms.accounts.tests.factories import SuperUserFactory, UserFactory
@@ -92,7 +92,7 @@ class ProductConfigurationAdminTests(OFVCRMixin, WebTest):
         )
 
     @patch(
-        "openproduct_client.resources.product_type.content_label.ContentLabelResource.list"
+        "maykin_api_clients.contrib.open_product.product_types.content_labels.ContentLabelResource.list"
     )
     def test_cache_is_used_instead_of_a_new_request(self, mocked_list_labels):
         mocked_list_labels.return_value = PaginatedResponseBody(
@@ -196,7 +196,7 @@ class ProductValidationAdminTests(OFVCRMixin, WebTest):
 
         self.assertEqual(self.cassette.requests, [])
 
-    def test_exception_other_than_404_is_raised_for_producttype(self):
+    def test_exception_is_raised_for_producttype(self):
         service = Service.objects.get()
         service.header_value = "wrong"
         service.save()

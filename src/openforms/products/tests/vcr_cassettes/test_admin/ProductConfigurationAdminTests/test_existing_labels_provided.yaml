@@ -2,8 +2,16 @@ interactions:
 - request:
     body: null
     headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate, br
       Accept-Language:
       - en
+      Connection:
+      - keep-alive
+      User-Agent:
+      - OpenProductClient/0.1.1
     method: GET
     uri: http://localhost:8006/producttypen/api/v1/contentlabels
   response:
@@ -11,7 +19,7 @@ interactions:
       string: '{"count":2,"next":null,"previous":null,"results":[{"naam":"Voorwaarden"},{"naam":"Eisen"}]}'
     headers:
       API-version:
-      - 1.7.0
+      - 1.8.0
       Allow:
       - GET, HEAD, OPTIONS
       Content-Language:
@@ -19,11 +27,11 @@ interactions:
       Content-Length:
       - '91'
       Content-Security-Policy:
-      - 'img-src ''self'' data: cdn.redoc.ly; style-src ''self'' ''unsafe-inline''
-        fonts.googleapis.com; script-src ''self'' ''unsafe-inline''; worker-src ''self''
-        blob:; font-src ''self'' fonts.gstatic.com; form-action ''self''; object-src
-        ''none''; base-uri ''self''; default-src ''self''; frame-ancestors ''none'';
-        frame-src ''self'''
+      - 'frame-src ''self''; font-src ''self'' fonts.gstatic.com; script-src ''self''
+        ''unsafe-inline''; img-src ''self'' data: cdn.redoc.ly; worker-src ''self''
+        blob:; base-uri ''self''; form-action ''self''; default-src ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-ancestors ''none'';
+        object-src ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
