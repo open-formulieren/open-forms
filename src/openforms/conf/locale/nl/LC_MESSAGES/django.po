@@ -5,8 +5,8 @@ msgstr ""
 "Project-Id-Version: Open Forms\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 10:59+0100\n"
-"PO-Revision-Date: 2026-12-04 11:58+0100\n"
-"Last-Translator:   <viktor@maykinmedia.nl>\n"
+"PO-Revision-Date: 2026-12-08 16:42+0100\n"
+"Last-Translator:   <admin@admin.com>\n"
 "Language-Team: Dutch <support@maykinmedia.nl>\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
@@ -2785,7 +2785,7 @@ msgstr "Sessies"
 
 #: openforms/config/admin.py:164
 msgid "Data removal"
-msgstr "Gegevens schonen"
+msgstr "Gegevens opschonen"
 
 #: openforms/config/admin.py:177
 msgid "Search engines"
@@ -3572,11 +3572,12 @@ msgstr ""
 "informatie heb verzwegen."
 
 #: openforms/config/models/config.py:493 openforms/forms/models/form.py:341
-msgid "successful submission removal limit"
-msgstr "bewaartermijn voor voltooide inzendingen."
+msgid "successful submissions removal limit"
+msgstr "bewaartermijn voor voltooide inzendingen"
 
 #: openforms/config/models/config.py:497
-msgid "Amount of days successful submissions will remain before being removed"
+msgid ""
+"Amount of days successful submissions will remain before being removed."
 msgstr "Aantal dagen dat een voltooide inzending bewaard blijft."
 
 #: openforms/config/models/config.py:501 openforms/forms/models/form.py:351
@@ -3584,53 +3585,53 @@ msgid "successful submissions removal method"
 msgstr "opschoonmethode voor voltooide inzendingen"
 
 #: openforms/config/models/config.py:505
-msgid "How successful submissions will be removed after the limit"
+msgid "How successful submissions will be removed after the limit."
 msgstr ""
 "Geeft aan hoe voltooide inzendingen worden opgeschoond na de bewaartermijn."
 
 #: openforms/config/models/config.py:508 openforms/forms/models/form.py:361
-msgid "incomplete submission removal limit"
+msgid "incomplete submissions removal limit"
 msgstr "bewaartermijn voor sessies"
 
 #: openforms/config/models/config.py:512
-msgid "Amount of days incomplete submissions will remain before being removed"
+msgid ""
+"Amount of days incomplete submissions will remain before being removed."
 msgstr "Aantal dagen dat een sessie bewaard blijft."
 
 #: openforms/config/models/config.py:516 openforms/forms/models/form.py:371
 msgid "incomplete submissions removal method"
-msgstr "opschoonmethode voor sessies."
+msgstr "opschoonmethode voor sessies"
 
 #: openforms/config/models/config.py:520
-msgid "How incomplete submissions will be removed after the limit"
+msgid "How incomplete submissions will be removed after the limit."
 msgstr "Geeft aan hoe sessies worden opgeschoond na de bewaartermijn."
 
 #: openforms/config/models/config.py:523 openforms/forms/models/form.py:381
-#: openforms/forms/models/form.py:391
-msgid "errored submission removal limit"
+msgid "errored submissions removal limit"
 msgstr "bewaartermijn voor niet voltooide inzendingen"
 
 #: openforms/config/models/config.py:527
-msgid "Amount of days errored submissions will remain before being removed"
+msgid "Amount of days errored submissions will remain before being removed."
 msgstr ""
-"Aantal dagen dat een niet voltooide inzendingen (door fouten in de "
+"Aantal dagen dat een niet voltooide inzending (door fouten in de "
 "afhandeling) bewaard blijft."
 
-#: openforms/config/models/config.py:531
+#: openforms/config/models/config.py:531 #: openforms/forms/models/form.py:391
 msgid "errored submissions removal method"
 msgstr "opschoonmethode voor niet voltooide inzendingen"
 
 #: openforms/config/models/config.py:535
-msgid "How errored submissions will be removed after the"
+msgid "How errored submissions will be removed after the limit."
 msgstr ""
 "Geeft aan hoe niet voltooide inzendingen (door fouten in de afhandeling) "
 "worden opgeschoond na de bewaartermijn."
 
 #: openforms/config/models/config.py:538 openforms/forms/models/form.py:401
 msgid "all submissions removal limit"
-msgstr "bewaartermijn van inzendingen"
+msgstr "bewaartermijn voor alle inzendingen"
 
 #: openforms/config/models/config.py:541
-msgid "Amount of days when all submissions will be permanently deleted"
+msgid "Amount of days when all submissions will be permanently deleted."
 msgstr ""
 "Aantal dagen dat een inzending bewaard blijft voordat deze definitief "
 "verwijderd wordt."
@@ -8476,7 +8477,7 @@ msgid ""
 "Amount of days errored submissions of this form will remain before being "
 "removed. Leave blank to use value in General Configuration."
 msgstr ""
-"Aantal dagen dat een niet voltooide inzendingen (door fouten in de "
+"Aantal dagen dat een niet voltooide inzending (door fouten in de "
 "afhandeling) bewaard blijft. Laat leeg om de waarde van de algemene "
 "configuratie te gebruiken."
 
@@ -12103,8 +12104,8 @@ msgid ""
 "The available types of the product. It can be a local product created in the"
 " admin interface or an external one."
 msgstr ""
-"De beschikbare typen van het product. Het kan gaan om een lokaal product "
-"dat in de beheerinterface is aangemaakt, of om een extern product."
+"De beschikbare typen van het product. Het kan gaan om een lokaal product dat"
+" in de beheerinterface is aangemaakt, of om een extern product."
 
 #: openforms/products/models/product.py:40
 #: openforms/submissions/models/submission.py:164

@@ -490,11 +490,11 @@ class GlobalConfiguration(SingletonModel):
 
     # Removing data configurations
     successful_submissions_removal_limit = models.PositiveIntegerField(
-        _("successful submission removal limit"),
+        _("successful submissions removal limit"),
         default=7,
         validators=[MinValueValidator(0)],
         help_text=_(
-            "Amount of days successful submissions will remain before being removed"
+            "Amount of days successful submissions will remain before being removed."
         ),
     )
     successful_submissions_removal_method = models.CharField(
@@ -502,14 +502,14 @@ class GlobalConfiguration(SingletonModel):
         max_length=50,
         choices=RemovalMethods.choices,
         default=RemovalMethods.delete_permanently,
-        help_text=_("How successful submissions will be removed after the limit"),
+        help_text=_("How successful submissions will be removed after the limit."),
     )
     incomplete_submissions_removal_limit = models.PositiveIntegerField(
-        _("incomplete submission removal limit"),
+        _("incomplete submissions removal limit"),
         default=7,
         validators=[MinValueValidator(0)],
         help_text=_(
-            "Amount of days incomplete submissions will remain before being removed"
+            "Amount of days incomplete submissions will remain before being removed."
         ),
     )
     incomplete_submissions_removal_method = models.CharField(
@@ -517,14 +517,14 @@ class GlobalConfiguration(SingletonModel):
         max_length=50,
         choices=RemovalMethods.choices,
         default=RemovalMethods.delete_permanently,
-        help_text=_("How incomplete submissions will be removed after the limit"),
+        help_text=_("How incomplete submissions will be removed after the limit."),
     )
     errored_submissions_removal_limit = models.PositiveIntegerField(
-        _("errored submission removal limit"),
+        _("errored submissions removal limit"),
         default=30,
         validators=[MinValueValidator(0)],
         help_text=_(
-            "Amount of days errored submissions will remain before being removed"
+            "Amount of days errored submissions will remain before being removed."
         ),
     )
     errored_submissions_removal_method = models.CharField(
@@ -532,13 +532,13 @@ class GlobalConfiguration(SingletonModel):
         max_length=50,
         choices=RemovalMethods.choices,
         default=RemovalMethods.delete_permanently,
-        help_text=_("How errored submissions will be removed after the"),
+        help_text=_("How errored submissions will be removed after the limit."),
     )
     all_submissions_removal_limit = models.PositiveIntegerField(
         _("all submissions removal limit"),
         default=90,
         validators=[MinValueValidator(0)],
-        help_text=_("Amount of days when all submissions will be permanently deleted"),
+        help_text=_("Amount of days when all submissions will be permanently deleted."),
     )
 
     registration_attempt_limit = models.PositiveIntegerField(
