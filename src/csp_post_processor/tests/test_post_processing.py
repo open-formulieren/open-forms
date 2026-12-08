@@ -1,7 +1,9 @@
 import itertools
 from unittest.mock import patch
 
-from django.test import RequestFactory, SimpleTestCase
+from django.test import RequestFactory, SimpleTestCase, tag
+
+from bs4 import BeautifulSoup
 
 from csp_post_processor import post_process_html
 
@@ -217,3 +219,18 @@ class PostProcessingTests(SimpleTestCase):
 
             converted = post_process_html(html, self.request)
             self.assertHTMLEqual(converted, expected)
+
+    @tag("gh-6917")
+    def test_processing_generates_unique_ids(self):
+        html = """
+        <p>Dit is gewone tekst</p>\n<p style="padding-left: 40px;">
+        <strong>Dit is dikgedrukte tekst met inspringing</strong></p>\n
+        <p style="text-align: center;">Dit is gewone tekst maar wel gecentreerd</p>\n
+        <p><em>Dit is cursieve tekst</em></p>\n
+        <p><strong><em><span style="background-color: #f1c40f;">Dit is dikgedrukte cursieve gele tekst</span></em></strong></p>\n
+        """
+        converted = post_process_html(html, self.request)
+
+        soup = BeautifulSoup(converted, "html.parser")
+        ids = [tag_["id"] for tag_ in soup.find_all(id=True)]
+        self.assertEqual(len(ids), len(set(ids)))
