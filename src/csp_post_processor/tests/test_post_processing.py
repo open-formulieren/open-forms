@@ -10,7 +10,7 @@ from csp_post_processor import post_process_html
 
 def get_counter_side_effect(start=1):
     c = itertools.count(start=start)
-    return lambda n: next(c)
+    return lambda: next(c)
 
 
 class PostProcessingTests(SimpleTestCase):
