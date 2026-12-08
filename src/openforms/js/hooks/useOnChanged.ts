@@ -1,4 +1,4 @@
-import isEqual from 'lodash/isEqual';
+import {isEqual} from 'lodash-es';
 import {useEffect} from 'react';
 import usePrevious from 'react-use/esm/usePrevious';
 
@@ -7,8 +7,8 @@ import usePrevious from 'react-use/esm/usePrevious';
 /**
  * Invoke a callback if the value has changed (deep equal comparison).
  */
-const useOnChanged = (value, callback) => {
-  const previousValue = usePrevious(value);
+const useOnChanged = <T>(value: T, callback: () => void): void => {
+  const previousValue = usePrevious<T>(value);
   useEffect(() => {
     // if it's the first render, do not fire an update
     if (!previousValue) return;
