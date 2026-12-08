@@ -84,7 +84,7 @@ class ProcessVariableSchemaObjectsApiTests(TestCase):
                         "url": "",
                         "openForms": {"useConfigFiletypes": False},
                         "file": {"type": [], "allowedTypesLabels": []},
-                        "multiple": False,
+                        "validate": {"maxLength": 1},
                     },
                 ]
             }
@@ -124,7 +124,7 @@ class ProcessVariableSchemaObjectsApiTests(TestCase):
                         "url": "",
                         "openForms": {"useConfigFiletypes": False},
                         "file": {"type": [], "allowedTypesLabels": []},
-                        "multiple": True,
+                        "validate": {"maxLength": None},
                     },
                 ]
             }
@@ -265,7 +265,7 @@ class ProcessVariableSchemaObjectsApiTests(TestCase):
                                 "url": "",
                                 "openForms": {"useConfigFiletypes": False},
                                 "file": {"type": [], "allowedTypesLabels": []},
-                                "multiple": False,
+                                "validate": {"maxLength": 1},
                             },
                             {
                                 "type": "file",
@@ -275,7 +275,7 @@ class ProcessVariableSchemaObjectsApiTests(TestCase):
                                 "url": "",
                                 "openForms": {"useConfigFiletypes": False},
                                 "file": {"type": [], "allowedTypesLabels": []},
-                                "multiple": True,
+                                "validate": {"maxLength": None},
                             },
                             {
                                 "key": "selectboxes",
@@ -300,7 +300,7 @@ class ProcessVariableSchemaObjectsApiTests(TestCase):
                                         "url": "",
                                         "openForms": {"useConfigFiletypes": False},
                                         "file": {"type": [], "allowedTypesLabels": []},
-                                        "multiple": False,
+                                        "validate": {"maxLength": 1},
                                     }
                                 ],
                             },
@@ -393,7 +393,7 @@ class ProcessVariableSchemaGenericJsonTests(TestCase):
                         "url": "",
                         "openForms": {"useConfigFiletypes": False},
                         "file": {"type": [], "allowedTypesLabels": []},
-                        "multiple": False,
+                        "validate": {"maxLength": 1},
                     },
                 ]
             }
@@ -434,7 +434,7 @@ class ProcessVariableSchemaGenericJsonTests(TestCase):
                         "url": "",
                         "openForms": {"useConfigFiletypes": False},
                         "file": {"type": [], "allowedTypesLabels": []},
-                        "multiple": True,
+                        "validate": {"maxLength": None},
                     },
                 ]
             }
@@ -570,7 +570,7 @@ class ProcessVariableSchemaGenericJsonTests(TestCase):
                                 "url": "",
                                 "openForms": {"useConfigFiletypes": False},
                                 "file": {"type": [], "allowedTypesLabels": []},
-                                "multiple": False,
+                                "validate": {"maxLength": 1},
                             },
                             {
                                 "type": "file",
@@ -580,7 +580,7 @@ class ProcessVariableSchemaGenericJsonTests(TestCase):
                                 "url": "",
                                 "openForms": {"useConfigFiletypes": False},
                                 "file": {"type": [], "allowedTypesLabels": []},
-                                "multiple": True,
+                                "validate": {"maxLength": None},
                             },
                             {
                                 "key": "selectboxes",
@@ -605,7 +605,7 @@ class ProcessVariableSchemaGenericJsonTests(TestCase):
                                         "url": "",
                                         "openForms": {"useConfigFiletypes": False},
                                         "file": {"type": [], "allowedTypesLabels": []},
-                                        "multiple": False,
+                                        "validate": {"maxLength": 1},
                                     }
                                 ],
                             },

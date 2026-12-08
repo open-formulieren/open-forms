@@ -141,22 +141,9 @@ class GenericJSONRegistration(BasePlugin):
         transform_to_list = options["transform_to_list"]
 
         match component:
-            case {"type": "file", "multiple": True}:
-                # If multiple is true, the value will be an empty list if no attachments are
-                # uploaded, or a list of objects with file name and content as properties
-                # when one or more attachments are uploaded
-                schema["items"] = {
-                    "type": "object",
-                    "properties": {
-                        "file_name": {"type": "string"},
-                        "content": {"type": "string", "format": "base64"},
-                    },
-                    "required": ["file_name", "content"],
-                    "additionalProperties": False,
-                }
-
-            case {"type": "file"}:
-                # If multiple is false, the value will be None if no attachment is uploaded,
+            case {"type": "file", "validate": {"maxLength": 1}}:
+                # To disable multiple a file is configured with a max length of 1.
+                # When multiple is false, the value will be None if no attachment is uploaded,
                 # or an object with file name and content as properties when one attachment
                 # is uploaded
                 del schema["items"]
@@ -170,6 +157,20 @@ class GenericJSONRegistration(BasePlugin):
                     "additionalProperties": False,
                 }
                 schema.update(new_schema)
+
+            case {"type": "file"}:
+                # If multiple is true, the value will be an empty list if no attachments are
+                # uploaded, or a list of objects with file name and content as properties
+                # when one or more attachments are uploaded
+                schema["items"] = {
+                    "type": "object",
+                    "properties": {
+                        "file_name": {"type": "string"},
+                        "content": {"type": "string", "format": "base64"},
+                    },
+                    "required": ["file_name", "content"],
+                    "additionalProperties": False,
+                }
 
             case {"type": "selectboxes"} if component["key"] in transform_to_list:
                 assert isinstance(schema["properties"], dict)
@@ -270,11 +271,7 @@ def process_component(
     schema_key = f"properties.{key.replace('.', '.properties.')}"
 
     match component:
-        case {"type": "file", "multiple": True}:
-            _component = cast(FileComponent, component)
-            return get_attachments(_component, attachments, current_data_path)
-
-        case {"type": "file"}:  # multiple is False or missing
+        case {"type": "file", "validate": {"maxLength": 1}}:
             _component = cast(FileComponent, component)
             attachment_list = get_attachments(
                 _component, attachments, current_data_path
@@ -293,6 +290,10 @@ def process_component(
             else:
                 variable_schema["type"] = "object"
                 return attachment_list[0]
+
+        case {"type": "file"}:
+            _component = cast(FileComponent, component)
+            return get_attachments(_component, attachments, current_data_path)
 
         case {"type": "selectboxes"} if key in transform_to_list:
             assert isinstance(value, Mapping)

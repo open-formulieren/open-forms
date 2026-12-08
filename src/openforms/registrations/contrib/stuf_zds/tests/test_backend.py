@@ -3326,6 +3326,7 @@ class StufZDSPluginTests(StUFZDSTestBase):
                     "type": "file",
                     "key": "field1",
                     "file": {"type": []},
+                    "validate": {"maxLength": 1},
                 },
             ],
             form__name="my-form",

@@ -31,7 +31,7 @@ def _iter_form_variables(
     yield from get_static_variables()
     yield from additional_variables
     # Handle form variables holding dynamic data (component and user defined)
-    yield from form.formvariable_set.all()
+    yield from form.formvariable_set.order_by("pk")
 
 
 def generate_json_schema(

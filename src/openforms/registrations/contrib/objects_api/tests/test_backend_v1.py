@@ -554,6 +554,7 @@ class ObjectsAPIBackendV1Tests(OFVCRMixin, TestCase):
                     "key": "fileUpload",
                     "type": "file",
                     "file": {"type": []},
+                    "validate": {"maxLength": 1},
                 },
             ],
             submitted_data={

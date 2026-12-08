@@ -188,7 +188,7 @@ class IdempotencyTests(OFVCRMixin, TestCase):
                     "file": {"type": []},
                     "filePattern": "",
                     "url": "",
-                    "multiple": False,
+                    "validate": {"maxLength": 1},
                 },
             ],
             submitted_data={

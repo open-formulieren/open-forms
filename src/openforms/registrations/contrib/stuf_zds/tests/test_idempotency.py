@@ -82,6 +82,7 @@ class IdempotencyTests(OFVCRMixin, StUFZDSTestBase):
                     "label": "Single file",
                     "file": {"type": []},
                     "filePattern": "",
+                    "validate": {"maxLength": 1},
                 },
                 {
                     "type": "file",
@@ -89,7 +90,7 @@ class IdempotencyTests(OFVCRMixin, StUFZDSTestBase):
                     "label": "Multiple files",
                     "file": {"type": []},
                     "filePattern": "",
-                    "multiple": True,
+                    "validate": {"maxLength": None},
                 },
             ],
             completed_not_preregistered=True,

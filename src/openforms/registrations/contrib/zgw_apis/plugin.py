@@ -1053,11 +1053,8 @@ class ZGWRegistration(BasePlugin[RegistrationOptions]):
         configuration_wrapper: FormioConfigurationWrapper,
     ) -> None:
         match component:
-            case {"type": "file", "multiple": True}:
-                assert isinstance(schema["items"], dict)
-                schema["items"] = {"type": "string", "format": "uri"}
-
-            case {"type": "file"}:
+            # file.multiple is inferred from file.validate.maxLength
+            case {"type": "file", "validate": {"maxLength": 1}}:
                 # If multiple is false, the value will be an empty string if no
                 # attachment is uploaded, or a URL to the Documents API if there is an
                 # upload.
@@ -1067,6 +1064,10 @@ class ZGWRegistration(BasePlugin[RegistrationOptions]):
                     "anyOf": [{"format": "uri"}, {"const": ""}],
                 }
                 schema.update(new_schema)
+
+            case {"type": "file"}:
+                assert isinstance(schema["items"], dict)
+                schema["items"] = {"type": "string", "format": "uri"}
 
             case {"type": "editgrid"}:
                 assert isinstance(schema["items"], dict)
@@ -1097,16 +1098,16 @@ def process_component(
     attachments_key = key if not current_data_path else f"{current_data_path}.{key}"
 
     match component:
-        case {"type": "file", "multiple": True}:
-            # for multiple, always emit a squence of URLs (possibly empty)
-            urls: Sequence[str] = attachments.get(attachments_key, [])
-            return urls
-
-        case {"type": "file"}:  # multiple is False or missing
+        case {"type": "file", "validate": {"maxLength": 1}}:
             # normalize to a single URL or empty string
             urls: Sequence[str] = attachments.get(attachments_key, [])
             assert len(urls) <= 1  # sanity check
             return urls[0] if urls else ""
+
+        case {"type": "file"}:
+            # for multiple, always emit a squence of URLs (possibly empty)
+            urls: Sequence[str] = attachments.get(attachments_key, [])
+            return urls
 
         case _:
             return value

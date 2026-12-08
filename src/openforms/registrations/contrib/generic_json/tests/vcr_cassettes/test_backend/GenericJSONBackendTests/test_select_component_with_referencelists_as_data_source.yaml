@@ -9,7 +9,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8004/api/v1/tabellen?code=tabel1
   response:
@@ -24,11 +24,11 @@ interactions:
       Content-Length:
       - '197'
       Content-Security-Policy:
-      - 'frame-src ''self''; base-uri ''self''; frame-ancestors ''none''; font-src
-        ''self'' fonts.gstatic.com; form-action ''self''; default-src ''self''; img-src
-        ''self'' data: cdn.redoc.ly; script-src ''self'' ''unsafe-inline''; worker-src
-        ''self'' blob:; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
-        object-src ''none'''
+      - 'default-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        base-uri ''self''; font-src ''self'' fonts.gstatic.com; object-src ''none'';
+        frame-src ''self''; frame-ancestors ''none''; script-src ''self'' ''unsafe-inline'';
+        form-action ''self''; img-src ''self'' data: cdn.redoc.ly; worker-src ''self''
+        blob:'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -56,7 +56,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8004/api/v1/items?tabel__code=tabel1
   response:
@@ -72,11 +72,11 @@ interactions:
       Content-Length:
       - '325'
       Content-Security-Policy:
-      - 'frame-src ''self''; base-uri ''self''; frame-ancestors ''none''; font-src
-        ''self'' fonts.gstatic.com; form-action ''self''; default-src ''self''; img-src
-        ''self'' data: cdn.redoc.ly; script-src ''self'' ''unsafe-inline''; worker-src
-        ''self'' blob:; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
-        object-src ''none'''
+      - 'default-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        base-uri ''self''; font-src ''self'' fonts.gstatic.com; object-src ''none'';
+        frame-src ''self''; frame-ancestors ''none''; script-src ''self'' ''unsafe-inline'';
+        form-action ''self''; img-src ''self'' data: cdn.redoc.ly; worker-src ''self''
+        blob:'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -102,7 +102,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8004/api/v1/tabellen?code=tabel1
   response:
@@ -117,11 +117,11 @@ interactions:
       Content-Length:
       - '197'
       Content-Security-Policy:
-      - 'frame-src ''self''; base-uri ''self''; frame-ancestors ''none''; font-src
-        ''self'' fonts.gstatic.com; form-action ''self''; default-src ''self''; img-src
-        ''self'' data: cdn.redoc.ly; script-src ''self'' ''unsafe-inline''; worker-src
-        ''self'' blob:; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
-        object-src ''none'''
+      - 'default-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        base-uri ''self''; font-src ''self'' fonts.gstatic.com; object-src ''none'';
+        frame-src ''self''; frame-ancestors ''none''; script-src ''self'' ''unsafe-inline'';
+        form-action ''self''; img-src ''self'' data: cdn.redoc.ly; worker-src ''self''
+        blob:'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -154,7 +154,7 @@ interactions:
       Content-Length:
       - '494'
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
       content-type:
       - application/json
     method: POST
@@ -180,7 +180,7 @@ interactions:
       Content-Type:
       - application/json
       Date:
-      - Wed, 16 Sep 2026 18:50:33 GMT
+      - Mon, 07 Dec 2026 11:02:39 GMT
       Server:
       - Werkzeug/3.1.8 Python/3.12.13
     status:

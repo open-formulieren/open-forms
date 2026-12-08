@@ -1937,6 +1937,7 @@ class FileAttachmentTests(BaseRegistrationTestCase):
                     "key": "file",
                     "label": "file",
                     "file": {"type": []},
+                    "validate": {"maxLength": 1},
                 },
             ],
             submitted_data={
@@ -2019,6 +2020,7 @@ class FileAttachmentTests(BaseRegistrationTestCase):
                     "key": "file",
                     "label": "file",
                     "file": {"type": []},
+                    "validate": {"maxLength": 1},
                 },
             ],
             submitted_data={
@@ -2091,11 +2093,13 @@ class FileAttachmentTests(BaseRegistrationTestCase):
                     "type": "file",
                     "file": {"type": []},
                     "key": "field1",
+                    "validate": {"maxLength": 1},
                 },
                 {
                     "type": "file",
                     "file": {"type": []},
                     "key": "field2",
+                    "validate": {"maxLength": 1},
                 },
             ],
             bsn="111222333",
@@ -2283,6 +2287,7 @@ class FileAttachmentTests(BaseRegistrationTestCase):
                     "registration": {
                         "informatieobjecttype": "https://example.com/ignore-me",
                     },
+                    "validate": {"maxLength": 1},
                 }
             ],
             form__name="Public form name",
@@ -3427,6 +3432,8 @@ class ObjectsAPITests(BaseRegistrationTestCase):
 
 
 class SummaryDocumentTests(BaseRegistrationTestCase):
+    maxDiff = None
+
     def test_all_summary_documents(self):
         submission = SubmissionFactory.from_components(
             [
@@ -3441,7 +3448,7 @@ class SummaryDocumentTests(BaseRegistrationTestCase):
                     "label": "File",
                     "file": {"type": []},
                     "url": "",
-                    "multiple": False,
+                    "validate": {"maxLength": 1},
                 },
                 {
                     "type": "file",
@@ -3449,7 +3456,7 @@ class SummaryDocumentTests(BaseRegistrationTestCase):
                     "label": "Filemultiple",
                     "file": {"type": []},
                     "url": "",
-                    "multiple": True,
+                    "validate": {"maxLength": None},
                 },
                 {
                     "key": "editgrid",
@@ -3461,6 +3468,7 @@ class SummaryDocumentTests(BaseRegistrationTestCase):
                             "type": "time",
                             "key": "time",
                             "label": "Time",
+                            "validate": {"required": True},
                         },
                         {
                             "key": "editgridFile",
@@ -3468,7 +3476,7 @@ class SummaryDocumentTests(BaseRegistrationTestCase):
                             "label": "File",
                             "file": {"type": []},
                             "url": "",
-                            "multiple": False,
+                            "validate": {"maxLength": 1},
                         },
                     ],
                 },
@@ -3684,7 +3692,7 @@ class SummaryDocumentTests(BaseRegistrationTestCase):
                             "time": {
                                 "format": "time",
                                 "title": "Time",
-                                "type": "string",
+                                "type": ["string"],
                             },
                             "editgridFile": {
                                 "type": "string",
