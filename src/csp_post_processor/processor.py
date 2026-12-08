@@ -1,4 +1,5 @@
 import hashlib
+from uuid import uuid4
 
 from django.http import HttpRequest
 from django.utils.safestring import SafeString, mark_safe
@@ -168,8 +169,8 @@ class SafeStringWrapper(SafeString):
     _csp_post_processed = False
 
 
-def get_html_id(node):
-    return str(id(node))  # CPython: memory address, so should be unique enough
+def get_html_id():
+    return uuid4().hex
 
 
 def post_process_html(
@@ -220,7 +221,7 @@ def post_process_html(
 
         # generate an ID if we don't have one
         if not (html_id := node.attrib.get("id")):
-            html_id = get_html_id(node)
+            html_id = get_html_id()
             # csp_nonce is b64 encoded and can contain chars that are not allowed for
             # HTML IDs -> md5 hash it
             hashed_nonce = hashlib.md5(csp_nonce.encode("ascii")).hexdigest()
