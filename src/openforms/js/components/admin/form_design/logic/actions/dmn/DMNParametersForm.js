@@ -1,6 +1,6 @@
 import {parseExpression} from 'feelin';
 import {useFormikContext} from 'formik';
-import produce from 'immer';
+import {produce} from 'immer';
 import React, {useContext, useEffect} from 'react';
 import {FormattedMessage, useIntl} from 'react-intl';
 import {useAsync} from 'react-use';
