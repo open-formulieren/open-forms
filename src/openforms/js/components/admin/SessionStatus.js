@@ -10,7 +10,7 @@ import {
 } from 'react-intl';
 import useTimeout from 'react-use/esm/useTimeout';
 import useTimeoutFn from 'react-use/esm/useTimeoutFn';
-import {useGlobalState} from 'state-pool';
+import {useState as useGlobalState} from 'state-pool';
 
 import {FormModal} from 'components/admin/modals';
 import {apiCall} from 'utils/fetch';

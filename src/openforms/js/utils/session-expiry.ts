@@ -1,27 +1,33 @@
-import debounce from 'lodash/debounce';
-import {createGlobalstate} from 'state-pool';
+import {debounce} from 'lodash-es';
+import {createState} from 'state-pool';
+
+export interface SessionExpiryState {
+  date: Date | null;
+  numSeconds: number | null;
+  authFailure: boolean;
+}
 
 const SessionExpiresInHeader = 'X-Session-Expires-In';
 
-let sessionExpiresAt = createGlobalstate({
+const sessionExpiresAt = createState<SessionExpiryState>({
   date: null,
   numSeconds: null,
   authFailure: false,
 });
 
-const updateSessionExpiry = (seconds, authFailed = false) => {
+const updateSessionExpiry = (seconds: number, authFailed: boolean = false): void => {
   const newExpiry = new Date();
   newExpiry.setSeconds(newExpiry.getSeconds() + seconds);
-  sessionExpiresAt.updateValue(expiry => {
-    expiry.date = newExpiry;
-    expiry.numSeconds = seconds;
-    expiry.authFailure = authFailed;
+  sessionExpiresAt.setValue({
+    date: newExpiry,
+    numSeconds: seconds,
+    authFailure: authFailed,
   });
 };
 
 const debouncedUpdate = debounce(updateSessionExpiry, 200);
 
-const onResponseHook = response => {
+const onResponseHook = (response: Response): void => {
   const sessionExpiry = response.headers.get(SessionExpiresInHeader);
   if (sessionExpiry) {
     const numSeconds = parseInt(sessionExpiry, 10);
