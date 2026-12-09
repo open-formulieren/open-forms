@@ -69,6 +69,7 @@ def get_confirmation_email_context_data(submission: Submission) -> dict[str, Any
             "public_reference": submission.public_registration_reference,
             "registration_completed": submission.is_registered,
             "waiting_on_cosign": submission.cosign_state.is_waiting,
+            "payment_required": submission.payment_required,
         }
 
     # use the ``|date`` filter so that the timestamp is first localized to the correct
@@ -77,7 +78,6 @@ def get_confirmation_email_context_data(submission: Submission) -> dict[str, Any
     context["submission_date"] = date_filter(submission.completed_on)
 
     if submission.payment_required:
-        context["payment_required"] = True
         context["payment_user_has_paid"] = submission.payment_user_has_paid
         context["payment_url"] = build_absolute_uri(
             reverse("payments:link", kwargs={"uuid": submission.uuid})
