@@ -8176,8 +8176,9 @@ components:
             render help controls to assist the user filling out the form.
         showProductDetails:
           type: boolean
+          readOnly: true
           title: Show product details on the form
-          description: When enabled the product details (name and information/content)
+          description: When enabled, the product details (name and information/content)
             will be shown on the start page of the form.
       required:
       - communicationPreferencesPortalUrl
@@ -8191,6 +8192,7 @@ components:
       - paymentRequired
       - requiredFieldsWithAsterisk
       - resumeLinkLifetime
+      - showProductDetails
       - slug
       - steps
       - submissionLimitReached
@@ -10578,8 +10580,9 @@ components:
             render help controls to assist the user filling out the form.
         showProductDetails:
           type: boolean
+          readOnly: true
           title: Show product details on the form
-          description: When enabled the product details (name and information/content)
+          description: When enabled, the product details (name and information/content)
             will be shown on the start page of the form.
     PatchedFormDefinition:
       type: object
