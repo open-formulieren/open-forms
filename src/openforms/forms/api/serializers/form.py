@@ -371,6 +371,14 @@ class FormSerializer(PublicFieldsSerializerMixin, serializers.ModelSerializer[Fo
             "controls to assist the user filling out the form."
         ),
     )
+    show_product_details = serializers.SerializerMethodField(
+        read_only=True,
+        label=_("Show product details on the form"),
+        help_text=_(
+            "When enabled, the product details (name and information/content) will be "
+            "shown on the start page of the form."
+        ),
+    )
 
     class Meta:
         model = Form
@@ -709,6 +717,12 @@ class FormSerializer(PublicFieldsSerializerMixin, serializers.ModelSerializer[Fo
 
     def get_submission_limit_reached(self, obj: Form) -> bool:
         return obj.submissions_limit_reached
+
+    def get_show_product_details(self, obj: Form) -> bool:
+        # can't show any product details if there's no product
+        if not obj.product_id:
+            return False
+        return obj.show_product_details
 
 
 FormSerializer.__doc__ = FormSerializer.__doc__.format(
