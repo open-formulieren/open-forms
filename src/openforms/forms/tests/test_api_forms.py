@@ -450,6 +450,15 @@ class FormsAPITests(APITestCase):
             },
         )
 
+    def test_retrieve_form_without_product_prevents_product_details_display(self):
+        form = FormFactory.create(product=None, show_product_details=True)
+        url = reverse("api:form-detail", kwargs={"uuid_or_slug": form.uuid})
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(response.json()["showProductDetails"])
+
     def test_not_retrieve_deleted_anon(self):
         self.client.logout()
         form = FormFactory.create(deleted_=True)
