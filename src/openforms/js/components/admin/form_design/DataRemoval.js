@@ -47,13 +47,13 @@ const DataRemoval = ({submissionsRemovalOptions, onChange}) => {
           name="form.submissionsRemovalOptions.successfulSubmissionsRemovalLimit"
           label={
             <FormattedMessage
-              description="Successful Submissions Removal Limit field label"
-              defaultMessage="Successful Submissions Removal Limit"
+              description="Successful submissions removal limit field label"
+              defaultMessage="Successful submissions removal limit"
             />
           }
           helpText={
             <FormattedMessage
-              description="Successful Submissions Removal Limit help text"
+              description="Successful submissions removal limit help text"
               defaultMessage="Amount of days successful submissions of this form will remain before being removed. Leave blank to use value in General Configuration."
             />
           }
@@ -70,13 +70,13 @@ const DataRemoval = ({submissionsRemovalOptions, onChange}) => {
           name="form.submissionsRemovalOptions.successfulSubmissionsRemovalMethod"
           label={
             <FormattedMessage
-              defaultMessage="Successful Submissions Removal Method field label"
-              description="Successful Submissions Removal Method"
+              description="Successful submissions removal method field label"
+              defaultMessage="Successful submissions removal method"
             />
           }
           helpText={
             <FormattedMessage
-              description="Successful Submissions Removal Method help text"
+              description="Successful submissions removal method help text"
               defaultMessage="How successful submissions of this form will be removed after the limit. Leave blank to use value in General Configuration."
             />
           }
@@ -95,13 +95,13 @@ const DataRemoval = ({submissionsRemovalOptions, onChange}) => {
           name="form.submissionsRemovalOptions.incompleteSubmissionsRemovalLimit"
           label={
             <FormattedMessage
-              description="Incomplete Submissions Removal Limit field label"
-              defaultMessage="Incomplete Submissions Removal Limit"
+              description="Incomplete submissions removal limit field label"
+              defaultMessage="Incomplete submissions removal limit"
             />
           }
           helpText={
             <FormattedMessage
-              description="Incomplete Submissions Removal Limit help text"
+              description="Incomplete submissions removal limit help text"
               defaultMessage="Amount of days incomplete submissions of this form will remain before being removed. Leave blank to use value in General Configuration."
             />
           }
@@ -118,13 +118,13 @@ const DataRemoval = ({submissionsRemovalOptions, onChange}) => {
           name="form.submissionsRemovalOptions.incompleteSubmissionsRemovalMethod"
           label={
             <FormattedMessage
-              defaultMessage="Incomplete Submissions Removal Method"
-              description="Incomplete Submissions Removal Method field label"
+              description="Incomplete submissions removal method field label"
+              defaultMessage="Incomplete submissions removal method"
             />
           }
           helpText={
             <FormattedMessage
-              description="Incomplete Submissions Removal Method help text"
+              description="Incomplete submissions removal method help text"
               defaultMessage="How incomplete submissions of this form will be removed after the limit. Leave blank to use value in General Configuration."
             />
           }
@@ -143,13 +143,13 @@ const DataRemoval = ({submissionsRemovalOptions, onChange}) => {
           name="form.submissionsRemovalOptions.erroredSubmissionsRemovalLimit"
           label={
             <FormattedMessage
-              description="Errored Submissions Removal Limit field label"
-              defaultMessage="Errored Submissions Removal Limit"
+              description="Errored submissions removal limit field label"
+              defaultMessage="Errored submissions removal limit"
             />
           }
           helpText={
             <FormattedMessage
-              description="Errored Submissions Removal Limit help text"
+              description="Errored submissions removal limit help text"
               defaultMessage="Amount of days errored submissions of this form will remain before being removed. Leave blank to use value in General Configuration."
             />
           }
@@ -162,13 +162,13 @@ const DataRemoval = ({submissionsRemovalOptions, onChange}) => {
           name="form.submissionsRemovalOptions.erroredSubmissionsRemovalMethod"
           label={
             <FormattedMessage
-              defaultMessage="Errored Submissions Removal Method"
-              description="Errored Submissions Removal Method field label"
+              description="Errored submissions removal method field label"
+              defaultMessage="Errored submissions removal method"
             />
           }
           helpText={
             <FormattedMessage
-              description="Errored Submissions Removal Method help text"
+              description="Errored submissions removal method help text"
               defaultMessage="How errored submissions of this form will be removed after the limit. Leave blank to use value in General Configuration."
             />
           }
@@ -187,13 +187,13 @@ const DataRemoval = ({submissionsRemovalOptions, onChange}) => {
           name="form.submissionsRemovalOptions.allSubmissionsRemovalLimit"
           label={
             <FormattedMessage
-              description="All Submissions Removal Limit field label"
-              defaultMessage="All Submissions Removal Limit"
+              description="All submissions removal limit field label"
+              defaultMessage="All submissions removal limit"
             />
           }
           helpText={
             <FormattedMessage
-              description="All Submissions Removal Limit help text"
+              description="All submissions removal limit help text"
               defaultMessage="Amount of days when all submissions of this form will be permanently deleted. Leave blank to use value in General Configuration."
             />
           }

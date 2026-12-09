@@ -348,7 +348,7 @@ class Form(models.Model):
 
     # Data removal
     successful_submissions_removal_limit = models.PositiveIntegerField(
-        _("successful submission removal limit"),
+        _("successful submissions removal limit"),
         blank=True,
         null=True,
         validators=[MinValueValidator(0)],
@@ -368,7 +368,7 @@ class Form(models.Model):
         ),
     )
     incomplete_submissions_removal_limit = models.PositiveIntegerField(
-        _("incomplete submission removal limit"),
+        _("incomplete submissions removal limit"),
         blank=True,
         null=True,
         validators=[MinValueValidator(0)],
@@ -388,7 +388,7 @@ class Form(models.Model):
         ),
     )
     errored_submissions_removal_limit = models.PositiveIntegerField(
-        _("errored submission removal limit"),
+        _("errored submissions removal limit"),
         blank=True,
         null=True,
         validators=[MinValueValidator(0)],
@@ -398,7 +398,7 @@ class Form(models.Model):
         ),
     )
     errored_submissions_removal_method = models.CharField(
-        _("errored submission removal limit"),
+        _("errored submissions removal method"),
         max_length=50,
         blank=True,
         choices=RemovalMethods.choices,

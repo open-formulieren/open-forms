@@ -423,6 +423,12 @@
       "value": "index"
     }
   ],
+  "0uZNfQ": [
+    {
+      "type": 0,
+      "value": "Aantal dagen dat een sessie bewaard blijft. Laat leeg om de waarde van de algemene configuratie te gebruiken."
+    }
+  ],
   "1+Q55M": [
     {
       "type": 0,
@@ -507,12 +513,6 @@
     {
       "type": 0,
       "value": "Product"
-    }
-  ],
-  "1fD+K4": [
-    {
-      "type": 0,
-      "value": "Opschoonmethode voor niet voltooide inzendingen"
     }
   ],
   "1hdvgS": [
@@ -1071,6 +1071,12 @@
     {
       "type": 0,
       "value": "Documenttype geselecteerd"
+    }
+  ],
+  "5HZc3n": [
+    {
+      "type": 0,
+      "value": "Opschoonmethode voor voltooide inzendingen"
     }
   ],
   "5JNnFB": [
@@ -1825,12 +1831,6 @@
     {
       "type": 0,
       "value": "Bevestigen"
-    }
-  ],
-  "9zJefY": [
-    {
-      "type": 0,
-      "value": "Bewaartermijn voor niet voltooide inzendingen inzendingen"
     }
   ],
   "A1tDIH": [
@@ -3098,12 +3098,6 @@
       "value": "Betaalprovider"
     }
   ],
-  "Gc7gu3": [
-    {
-      "type": 0,
-      "value": "Geeft aan hoe sessies worden opgeschoond na de bewaartermijn. Laat leeg om de waarde van de algemene configuratie te gebruiken."
-    }
-  ],
   "GemVSH": [
     {
       "type": 0,
@@ -3244,12 +3238,6 @@
       "value": "Naam"
     }
   ],
-  "HF0cSk": [
-    {
-      "type": 0,
-      "value": "Aantal dagen dat een niet voltooide inzendingen (door fouten in de afhandeling) bewaard blijft. Laat leeg om de waarde van de algemene configuratie te gebruiken."
-    }
-  ],
   "HKwvbG": [
     {
       "type": 0,
@@ -3368,12 +3356,6 @@
     {
       "type": 0,
       "value": "Je staat op het punt om het aantal gemaakte inzendingen terug op nul te zetten. Dit kan niet ongedaan gemaakt worden. Ben je zeker dat je door wil gaan?"
-    }
-  ],
-  "I0bgsg": [
-    {
-      "type": 0,
-      "value": "Opschoonmethode voor voltooide inzendingen"
     }
   ],
   "I2pBWg": [
@@ -3528,6 +3510,12 @@
       "value": "Weet u zeker dat u dit item wilt verwijderen?"
     }
   ],
+  "J4o6nw": [
+    {
+      "type": 0,
+      "value": "Aantal dagen dat een inzending bewaard blijft voordat deze definitief verwijderd wordt. Laat leeg om de waarde van de algemene configuratie te gebruiken."
+    }
+  ],
   "J5EZDj": [
     {
       "type": 0,
@@ -3574,12 +3562,6 @@
     {
       "type": 0,
       "value": "(nog niet ingesteld)"
-    }
-  ],
-  "JZRX+C": [
-    {
-      "type": 0,
-      "value": "bewaartermijn voor voltooide inzendingen."
     }
   ],
   "JdwEl7": [
@@ -4052,6 +4034,12 @@
       "value": "Plugin"
     }
   ],
+  "Moxbw5": [
+    {
+      "type": 0,
+      "value": "Bewaartermijn voor voltooide inzendingen"
+    }
+  ],
   "MrlKEu": [
     {
       "type": 0,
@@ -4210,6 +4198,12 @@
     {
       "type": 0,
       "value": "Kaartlagen"
+    }
+  ],
+  "OGGknS": [
+    {
+      "type": 0,
+      "value": "Bewaartermijn voor niet voltooide inzendingen"
     }
   ],
   "OH+T6k": [
@@ -4598,6 +4592,12 @@
       "value": "Inhoud voor het helpdialoogvenster. Enkel eenvoudige tekstopmaak is toegestaan."
     }
   ],
+  "QCPdmT": [
+    {
+      "type": 0,
+      "value": "Aantal dagen dat een voltooide inzending bewaard blijft. Laat leeg om de waarde van de algemene configuratie te gebruiken."
+    }
+  ],
   "QDBI2H": [
     {
       "type": 0,
@@ -4650,6 +4650,12 @@
     {
       "type": 0,
       "value": "E-mailonderwerp"
+    }
+  ],
+  "QnuSq6": [
+    {
+      "type": 0,
+      "value": "Bewaartermijn voor alle inzendingen"
     }
   ],
   "Qr2wnR": [
@@ -4854,6 +4860,12 @@
       "value": "Gegevens opschonen"
     }
   ],
+  "S9/nM1": [
+    {
+      "type": 0,
+      "value": "Geeft aan hoe niet voltooide inzendingen (door fouten in de afhandeling) worden opgeschoond na de bewaartermijn. Laat leeg om de waarde van de algemene configuratie te gebruiken."
+    }
+  ],
   "S94ET7": [
     {
       "type": 0,
@@ -4924,6 +4936,12 @@
     {
       "type": 0,
       "value": "In de toekomst"
+    }
+  ],
+  "SX+1NV": [
+    {
+      "type": 0,
+      "value": "Geeft aan hoe sessies worden opgeschoond na de bewaartermijn. Laat leeg om de waarde van de algemene configuratie te gebruiken."
     }
   ],
   "SX2HTA": [
@@ -5216,12 +5234,6 @@
     {
       "type": 0,
       "value": "Begin-zoomniveau van de kaart."
-    }
-  ],
-  "UKTqb8": [
-    {
-      "type": 0,
-      "value": "Bewaartermijn van inzendingen"
     }
   ],
   "ULsbyd": [
@@ -6423,12 +6435,6 @@
       "value": "Huisletter"
     }
   ],
-  "cDbGU2": [
-    {
-      "type": 0,
-      "value": "bewaartermijn voor sessies"
-    }
-  ],
   "cID9dz": [
     {
       "type": 0,
@@ -7017,12 +7023,6 @@
       "value": "Layout"
     }
   ],
-  "f9Zr9D": [
-    {
-      "type": 0,
-      "value": "Aantal dagen dat een sessie bewaard blijft. Laat leeg om de waarde van de algemene configuratie te gebruiken."
-    }
-  ],
   "fB1baI": [
     {
       "type": 0,
@@ -7117,6 +7117,12 @@
     {
       "type": 0,
       "value": "Stad"
+    }
+  ],
+  "fotYmJ": [
+    {
+      "type": 0,
+      "value": "Bewaartermijn voor sessies"
     }
   ],
   "fpX4ei": [
@@ -8427,12 +8433,6 @@
       "value": "Ontvangers"
     }
   ],
-  "nkr7r0": [
-    {
-      "type": 0,
-      "value": "Aantal dagen dat een inzending bewaard blijft voordat deze definitief verwijderd wordt. Laat leeg om de waarde van de algemene configuratie te gebruiken."
-    }
-  ],
   "nmUEDS": [
     {
       "type": 0,
@@ -8595,12 +8595,6 @@
     {
       "type": 0,
       "value": "Sluiten"
-    }
-  ],
-  "oxYXJX": [
-    {
-      "type": 0,
-      "value": "Geeft aan hoe voltooide inzendingen worden opgeschoond na de bewaartermijn. Laat leeg om de waarde van de algemene configuratie te gebruiken."
     }
   ],
   "p+NeER": [
@@ -8823,12 +8817,6 @@
       "value": "Eigenschap"
     }
   ],
-  "qYZ81s": [
-    {
-      "type": 0,
-      "value": "Geeft aan hoe niet voltooide inzendingen (door fouten in de afhandeling) worden opgeschoond na de bewaartermijn. Laat leeg om de waarde van de algemene configuratie te gebruiken."
-    }
-  ],
   "qdV9zh": [
     {
       "type": 0,
@@ -8981,6 +8969,12 @@
       "value": "Registratie"
     }
   ],
+  "rRFZEi": [
+    {
+      "type": 0,
+      "value": "Opschoonmethode voor sessies"
+    }
+  ],
   "rTafvA": [
     {
       "type": 0,
@@ -9063,6 +9057,12 @@
     {
       "type": 0,
       "value": "Metagegevensvariabelen"
+    }
+  ],
+  "sCZYIZ": [
+    {
+      "type": 0,
+      "value": "Geeft aan hoe voltooide inzendingen worden opgeschoond na de bewaartermijn. Laat leeg om de waarde van de algemene configuratie te gebruiken."
     }
   ],
   "sCkGL9": [
@@ -9389,10 +9389,10 @@
       "value": "Vertalingen"
     }
   ],
-  "uG5kOq": [
+  "uO03lB": [
     {
       "type": 0,
-      "value": "Aantal dagen dat een voltooide inzending bewaard blijft. Laat leeg om de waarde van de algemene configuratie te gebruiken."
+      "value": "Aantal dagen dat een niet voltooide inzending (door fouten in de afhandeling) bewaard blijft. Laat leeg om de waarde van de algemene configuratie te gebruiken."
     }
   ],
   "uUf7cu": [
@@ -9443,6 +9443,12 @@
     {
       "type": 0,
       "value": "."
+    }
+  ],
+  "uj3fOU": [
+    {
+      "type": 0,
+      "value": "Opschoonmethode voor niet voltooide inzendingen"
     }
   ],
   "ukFB7B": [
@@ -9647,12 +9653,6 @@
     {
       "type": 0,
       "value": "Handtekening"
-    }
-  ],
-  "wIaGgb": [
-    {
-      "type": 0,
-      "value": "Opschoonmethode voor niet voltooide inzendingen"
     }
   ],
   "wJ7Yha": [

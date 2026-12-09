@@ -423,6 +423,12 @@
       "value": "index"
     }
   ],
+  "0uZNfQ": [
+    {
+      "type": 0,
+      "value": "Amount of days incomplete submissions of this form will remain before being removed. Leave blank to use value in General Configuration."
+    }
+  ],
   "1+Q55M": [
     {
       "type": 0,
@@ -507,12 +513,6 @@
     {
       "type": 0,
       "value": "Product"
-    }
-  ],
-  "1fD+K4": [
-    {
-      "type": 0,
-      "value": "Incomplete Submissions Removal Method"
     }
   ],
   "1hdvgS": [
@@ -1071,6 +1071,12 @@
     {
       "type": 0,
       "value": "Document type specified"
+    }
+  ],
+  "5HZc3n": [
+    {
+      "type": 0,
+      "value": "Successful submissions removal method"
     }
   ],
   "5JNnFB": [
@@ -1817,12 +1823,6 @@
     {
       "type": 0,
       "value": "Confirm"
-    }
-  ],
-  "9zJefY": [
-    {
-      "type": 0,
-      "value": "Errored Submissions Removal Limit"
     }
   ],
   "A1tDIH": [
@@ -3129,12 +3129,6 @@
       "value": "Select payment backend"
     }
   ],
-  "Gc7gu3": [
-    {
-      "type": 0,
-      "value": "How incomplete submissions of this form will be removed after the limit. Leave blank to use value in General Configuration."
-    }
-  ],
   "GemVSH": [
     {
       "type": 0,
@@ -3275,12 +3269,6 @@
       "value": "Name"
     }
   ],
-  "HF0cSk": [
-    {
-      "type": 0,
-      "value": "Amount of days errored submissions of this form will remain before being removed. Leave blank to use value in General Configuration."
-    }
-  ],
   "HKwvbG": [
     {
       "type": 0,
@@ -3399,12 +3387,6 @@
     {
       "type": 0,
       "value": "You are about to reset the submissions counter and this action is irreversible. Are you sure that you want to do this?"
-    }
-  ],
-  "I0bgsg": [
-    {
-      "type": 0,
-      "value": "Successful Submissions Removal Method field label"
     }
   ],
   "I2pBWg": [
@@ -3547,6 +3529,12 @@
       "value": "Are you sure you want to delete this item?"
     }
   ],
+  "J4o6nw": [
+    {
+      "type": 0,
+      "value": "Amount of days when all submissions of this form will be permanently deleted. Leave blank to use value in General Configuration."
+    }
+  ],
   "J5EZDj": [
     {
       "type": 0,
@@ -3593,12 +3581,6 @@
     {
       "type": 0,
       "value": "Not yet configured"
-    }
-  ],
-  "JZRX+C": [
-    {
-      "type": 0,
-      "value": "Successful Submissions Removal Limit"
     }
   ],
   "JdwEl7": [
@@ -4071,6 +4053,12 @@
       "value": "Plugin ID"
     }
   ],
+  "Moxbw5": [
+    {
+      "type": 0,
+      "value": "Successful submissions removal limit"
+    }
+  ],
   "MrlKEu": [
     {
       "type": 0,
@@ -4229,6 +4217,12 @@
     {
       "type": 0,
       "value": "Overlays"
+    }
+  ],
+  "OGGknS": [
+    {
+      "type": 0,
+      "value": "Errored submissions removal limit"
     }
   ],
   "OH+T6k": [
@@ -4655,6 +4649,12 @@
       "value": "Content for the help function. Only simple text markup is allowed."
     }
   ],
+  "QCPdmT": [
+    {
+      "type": 0,
+      "value": "Amount of days successful submissions of this form will remain before being removed. Leave blank to use value in General Configuration."
+    }
+  ],
   "QDBI2H": [
     {
       "type": 0,
@@ -4707,6 +4707,12 @@
     {
       "type": 0,
       "value": "Email subject"
+    }
+  ],
+  "QnuSq6": [
+    {
+      "type": 0,
+      "value": "All submissions removal limit"
     }
   ],
   "Qr2wnR": [
@@ -4911,6 +4917,12 @@
       "value": "Data removal"
     }
   ],
+  "S9/nM1": [
+    {
+      "type": 0,
+      "value": "How errored submissions of this form will be removed after the limit. Leave blank to use value in General Configuration."
+    }
+  ],
   "S94ET7": [
     {
       "type": 0,
@@ -4981,6 +4993,12 @@
     {
       "type": 0,
       "value": "In the future"
+    }
+  ],
+  "SX+1NV": [
+    {
+      "type": 0,
+      "value": "How incomplete submissions of this form will be removed after the limit. Leave blank to use value in General Configuration."
     }
   ],
   "SX2HTA": [
@@ -5303,12 +5321,6 @@
     {
       "type": 0,
       "value": "Zoom level for the map when it initially loads."
-    }
-  ],
-  "UKTqb8": [
-    {
-      "type": 0,
-      "value": "All Submissions Removal Limit"
     }
   ],
   "ULsbyd": [
@@ -6501,12 +6513,6 @@
       "value": "House letter"
     }
   ],
-  "cDbGU2": [
-    {
-      "type": 0,
-      "value": "Incomplete Submissions Removal Limit"
-    }
-  ],
   "cID9dz": [
     {
       "type": 0,
@@ -7095,12 +7101,6 @@
       "value": "Layout"
     }
   ],
-  "f9Zr9D": [
-    {
-      "type": 0,
-      "value": "Amount of days incomplete submissions of this form will remain before being removed. Leave blank to use value in General Configuration."
-    }
-  ],
   "fB1baI": [
     {
       "type": 0,
@@ -7195,6 +7195,12 @@
     {
       "type": 0,
       "value": "City"
+    }
+  ],
+  "fotYmJ": [
+    {
+      "type": 0,
+      "value": "Incomplete submissions removal limit"
     }
   ],
   "fpX4ei": [
@@ -8501,12 +8507,6 @@
       "value": "Recipients"
     }
   ],
-  "nkr7r0": [
-    {
-      "type": 0,
-      "value": "Amount of days when all submissions of this form will be permanently deleted. Leave blank to use value in General Configuration."
-    }
-  ],
   "nmUEDS": [
     {
       "type": 0,
@@ -8669,12 +8669,6 @@
     {
       "type": 0,
       "value": "Close modal"
-    }
-  ],
-  "oxYXJX": [
-    {
-      "type": 0,
-      "value": "How successful submissions of this form will be removed after the limit. Leave blank to use value in General Configuration."
     }
   ],
   "p+NeER": [
@@ -8897,12 +8891,6 @@
       "value": "Property"
     }
   ],
-  "qYZ81s": [
-    {
-      "type": 0,
-      "value": "How errored submissions of this form will be removed after the limit. Leave blank to use value in General Configuration."
-    }
-  ],
   "qdV9zh": [
     {
       "type": 0,
@@ -9055,6 +9043,12 @@
       "value": "Registration"
     }
   ],
+  "rRFZEi": [
+    {
+      "type": 0,
+      "value": "Incomplete submissions removal method"
+    }
+  ],
   "rTafvA": [
     {
       "type": 0,
@@ -9137,6 +9131,12 @@
     {
       "type": 0,
       "value": "Metadata variables"
+    }
+  ],
+  "sCZYIZ": [
+    {
+      "type": 0,
+      "value": "How successful submissions of this form will be removed after the limit. Leave blank to use value in General Configuration."
     }
   ],
   "sCkGL9": [
@@ -9467,10 +9467,10 @@
       "value": "Translations"
     }
   ],
-  "uG5kOq": [
+  "uO03lB": [
     {
       "type": 0,
-      "value": "Amount of days successful submissions of this form will remain before being removed. Leave blank to use value in General Configuration."
+      "value": "Amount of days errored submissions of this form will remain before being removed. Leave blank to use value in General Configuration."
     }
   ],
   "uUf7cu": [
@@ -9521,6 +9521,12 @@
     {
       "type": 0,
       "value": " for more information."
+    }
+  ],
+  "uj3fOU": [
+    {
+      "type": 0,
+      "value": "Errored submissions removal method"
     }
   ],
   "ukFB7B": [
@@ -9721,12 +9727,6 @@
     {
       "type": 0,
       "value": "Signature"
-    }
-  ],
-  "wIaGgb": [
-    {
-      "type": 0,
-      "value": "Errored Submissions Removal Method"
     }
   ],
   "wJ7Yha": [
