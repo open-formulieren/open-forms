@@ -76,6 +76,7 @@ class EscapeHTMLTests(TestCase):
         submission = SubmissionFactory.create(
             completed=True,
             form__payment_backend="demo",
+            form__with_product=True,
             form__product__price=1_000,
         )
         assert submission.price == 1_000
@@ -88,6 +89,7 @@ class EscapeHTMLTests(TestCase):
         submission = SubmissionFactory.create(
             completed=True,
             form__payment_backend="demo",
+            form__with_product=True,
             form__product__price=3.1415926535,
         )
         assert submission.price == 3.1415926535
@@ -100,6 +102,7 @@ class EscapeHTMLTests(TestCase):
         submission = SubmissionFactory.create(
             with_public_registration_reference=True,
             form__payment_backend="demo",
+            form__with_product=True,
             form__product__price=20,
         )
         payment1, payment2 = SubmissionPaymentFactory.create_batch(

@@ -30,7 +30,6 @@ class FormFactory(factory.django.DjangoModelFactory):
     name = factory.Sequence(lambda n: f"Form {n:03d}")
     slug = factory.Faker("word")
     active = True
-    product = factory.SubFactory(ProductFactory)
     category = factory.SubFactory("openforms.forms.tests.factories.CategoryFactory")
     payment_backend = ""
     # factory-boy ignores attributes starting with an underscore so we'll use Meta.rename
@@ -59,6 +58,7 @@ class FormFactory(factory.django.DjangoModelFactory):
             show_progress_indicator=False,
             introduction_page_content="",
         )
+        with_product = factory.Trait(product=factory.SubFactory(ProductFactory))
         # prevent options passed to Form() and set a default
         registration_backend_options = {}
         authentication_backend_options = {}

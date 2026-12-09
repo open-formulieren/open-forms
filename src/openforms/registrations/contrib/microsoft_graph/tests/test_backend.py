@@ -85,6 +85,7 @@ class MSGraphRegistrationBackendTests(TestCase):
             form__name="MyName",
             form__internal_name="MyInternalName: with (extra)",
             form__registration_backend="microsoft-graph",
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form__payment_backend="demo",
         )
@@ -174,6 +175,7 @@ class MSGraphRegistrationBackendTests(TestCase):
             form__name="MyName",
             form__internal_name="MyInternalName",
             form__registration_backend="microsoft-graph",
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form__payment_backend="demo",
             public_registration_reference="abc123",

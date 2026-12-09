@@ -353,6 +353,7 @@ class ConfirmationEmailTests(HTMLAssertMixin, TestCase):
                 },
             ],
             submitted_data={"email": "test@test.nl"},
+            form__with_product=True,
             form__product__price=Decimal("12.34"),
             form__payment_backend="test",
         )
@@ -382,6 +383,7 @@ class ConfirmationEmailTests(HTMLAssertMixin, TestCase):
                 },
             ],
             submitted_data={"email": "test@test.nl"},
+            form__with_product=True,
             form__product__price=Decimal("12.34"),
             form__payment_backend="test",
         )
@@ -413,6 +415,7 @@ class ConfirmationEmailTests(HTMLAssertMixin, TestCase):
                 },
             ],
             submitted_data={"email": "test@test.nl"},
+            form__with_product=True,
             form__product__price=Decimal("12.34"),
             form__payment_backend="test",
         )
@@ -446,6 +449,7 @@ class ConfirmationEmailTests(HTMLAssertMixin, TestCase):
                 },
             ],
             submitted_data={"email": "test@test.nl"},
+            form__with_product=True,
             form__product__price=Decimal("12.34"),
             form__payment_backend="test",
             form__send_confirmation_email=True,
@@ -483,6 +487,7 @@ class ConfirmationEmailTests(HTMLAssertMixin, TestCase):
                 },
             ],
             submitted_data={"email": "test@test.nl"},
+            form__with_product=True,
             form__product__price=Decimal("12.34"),
             form__payment_backend="test",
         )

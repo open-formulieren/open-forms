@@ -7,7 +7,7 @@ from django.test.client import RequestFactory
 from django.urls import reverse
 
 from rest_framework import status
-from rest_framework.views import Request
+from rest_framework.request import Request
 
 from openforms.config.models import GlobalConfiguration
 from openforms.config.tests.factories import ThemeFactory
@@ -61,6 +61,7 @@ class ViewsTests(TestCase):
 
         submission = SubmissionFactory.create(
             with_public_registration_reference=True,
+            form__with_product=True,
             form__product__price=Decimal("11.25"),
             form__payment_backend="plugin1",
             form_url="http://allowed.foo/my-form",
@@ -124,7 +125,9 @@ class ViewsTests(TestCase):
 
         with self.subTest("return bad plugin"):
             on_post_submission_event_mock.reset_mock()
-            bad_payment = SubmissionPaymentFactory.for_backend("bad_plugin")
+            bad_payment = SubmissionPaymentFactory.for_backend(
+                "bad_plugin", submission__form__with_product=True
+            )
             bad_url = bad_plugin.get_return_url(base_request, bad_payment)
 
             with self.captureOnCommitCallbacks(execute=True):
@@ -137,7 +140,9 @@ class ViewsTests(TestCase):
         with self.subTest("return bad redirect"):
             on_post_submission_event_mock.reset_mock()
             bad_payment = SubmissionPaymentFactory.for_backend(
-                "plugin1", submission__form_url="http://bad.com/form"
+                "plugin1",
+                submission__form_url="http://bad.com/form",
+                submission__form__with_product=True,
             )
             bad_url = bad_plugin.get_return_url(base_request, bad_payment)
 
@@ -208,6 +213,7 @@ class ViewsTests(TestCase):
         self.addCleanup(registry_mock.stop)
         submission = SubmissionFactory.create(
             with_public_registration_reference=True,
+            form__with_product=True,
             form__product__price=Decimal("11.25"),
             form__payment_backend="plugin1",
             form_url="http://allowed.foo/my-form",
@@ -244,6 +250,7 @@ class ViewsTests(TestCase):
         register("plugin2")(Plugin)
         submission = SubmissionFactory.create(
             with_public_registration_reference=True,
+            form__with_product=True,
             form__product__price=Decimal("11.25"),
             form__payment_backend="plugin1",
         )
@@ -279,6 +286,7 @@ class ViewsTests(TestCase):
         register("plugin2")(Plugin)
         submission = SubmissionFactory.create(
             with_public_registration_reference=True,
+            form__with_product=True,
             form__product__price=Decimal("11.25"),
             form__payment_backend="plugin1",
         )
@@ -297,6 +305,7 @@ class ViewsTests(TestCase):
         register("plugin1")(Plugin)
         submission = SubmissionFactory.create(
             with_public_registration_reference=True,
+            form__with_product=True,
             form__product__price=Decimal("11.25"),
             form__payment_backend="plugin1",
         )
@@ -317,6 +326,7 @@ class PaymentLinkViewTests(TestCase):
         with self.subTest("without theme"):
             submission = SubmissionFactory.create(
                 with_public_registration_reference=True,
+                form__with_product=True,
                 form__product__price=Decimal("11.25"),
                 form_url="http://allowed.foo/my-form",
             )
@@ -332,6 +342,7 @@ class PaymentLinkViewTests(TestCase):
         )
         submission = SubmissionFactory.create(
             with_public_registration_reference=True,
+            form__with_product=True,
             form__product__price=Decimal("11.25"),
             form__theme=theme,
             form_url="http://allowed.foo/my-form",
@@ -422,6 +433,7 @@ class WebhookReturnTests(TestCase):
         """
         submission = SubmissionFactory.create(
             with_public_registration_reference=True,
+            form__with_product=True,
             form__product__price=Decimal("11.25"),
             form__payment_backend="payment-plugin",
             form_url="http://allowed.foo/my-form",
@@ -448,6 +460,7 @@ class WebhookReturnTests(TestCase):
     def test_successful_payment_triggers_on_completion_in_webhook_endpoint(self):
         submission = SubmissionFactory.create(
             with_public_registration_reference=True,
+            form__with_product=True,
             form__product__price=Decimal("11.25"),
             form__payment_backend="payment-plugin",
             form_url="http://allowed.foo/my-form",
@@ -494,6 +507,7 @@ class WebhookReturnTests(TestCase):
         """
         submission = SubmissionFactory.create(
             with_public_registration_reference=True,
+            form__with_product=True,
             form__product__price=Decimal("11.25"),
             form__payment_backend="payment-plugin",
             form_url="http://allowed.foo/my-form",
@@ -519,6 +533,7 @@ class WebhookReturnTests(TestCase):
     def test_successful_payment_triggers_on_completion_in_return_endpoint(self):
         submission = SubmissionFactory.create(
             with_public_registration_reference=True,
+            form__with_product=True,
             form__product__price=Decimal("11.25"),
             form__payment_backend="payment-plugin",
             form_url="http://allowed.foo/my-form",
@@ -546,6 +561,7 @@ class WebhookReturnTests(TestCase):
     def test_verification_header_plugin(self):
         submission = SubmissionFactory.create(
             with_public_registration_reference=True,
+            form__with_product=True,
             form__product__price=Decimal("11.25"),
             form__payment_backend="payment-plugin",
             form_url="http://allowed.foo/my-form",
@@ -612,6 +628,7 @@ class WebhookReturnTests(TestCase):
         """
         submission = SubmissionFactory.create(
             with_public_registration_reference=True,
+            form__with_product=True,
             form__product__price=Decimal("11.25"),
             form__payment_backend="payment-plugin",
             form_url="http://allowed.foo/my-form",

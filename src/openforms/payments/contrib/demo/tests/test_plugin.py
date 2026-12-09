@@ -26,6 +26,7 @@ class DemoPaymentTests(TestCase):
             with_public_registration_reference=True,
             form__slug="myform",
             form__payment_backend="demo",
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form_url="http://foo.bar",
         )

@@ -14,6 +14,7 @@ class PriceCalculationTests(TestCase):
         submission = SubmissionFactory.create(
             completed=True,
             form__generate_minimal_setup=True,
+            form__with_product=True,
             form__product__price=Decimal("123.45"),
             form__payment_backend="demo",
             form__price_variable_key="",
@@ -29,6 +30,7 @@ class PriceCalculationTests(TestCase):
         submission = SubmissionFactory.create(
             completed=True,
             form__generate_minimal_setup=True,
+            form__with_product=True,
             form__product__price=Decimal("123.45"),
             form__payment_backend="demo",
             form__price_variable_key="",
@@ -58,6 +60,7 @@ class PriceCalculationTests(TestCase):
             submission = SubmissionFactory.create(
                 completed=True,
                 form__generate_minimal_setup=False,
+                form__with_product=True,
                 form__product__price=Decimal("123.45"),
                 form__payment_backend="demo",
                 form__price_variable_key="",
@@ -86,6 +89,7 @@ class PriceCalculationTests(TestCase):
                 submission = SubmissionFactory.create(
                     completed=True,
                     form__generate_minimal_setup=False,
+                    form__with_product=True,
                     form__product__price=Decimal("123.45"),
                     form__payment_backend="demo",
                     form__price_variable_key="",

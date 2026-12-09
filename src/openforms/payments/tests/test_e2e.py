@@ -30,6 +30,7 @@ class PaymentFlowTests(E2ETestCase):
             formstep__form_definition__name="First step",
             formstep__form_definition__slug="first-step",
             payment_backend="demo",
+            with_product=True,
             product__price=Decimal("11.35"),
             ask_privacy_consent=StatementCheckboxChoices.disabled,
             ask_statement_of_truth=StatementCheckboxChoices.disabled,

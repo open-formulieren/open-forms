@@ -138,6 +138,7 @@ class SubmissionFactory(factory.django.DjangoModelFactory):
             )
         )
         with_completed_payment = factory.Trait(
+            form__with_product=True,
             form__payment_backend="demo",
             completed_payment=factory.RelatedFactory(
                 "openforms.payments.tests.factories.SubmissionPaymentFactory",
@@ -146,6 +147,7 @@ class SubmissionFactory(factory.django.DjangoModelFactory):
             ),
         )
         with_registered_payment = factory.Trait(
+            form__with_product=True,
             form__payment_backend="demo",
             registered_payment=factory.RelatedFactory(
                 "openforms.payments.tests.factories.SubmissionPaymentFactory",
@@ -154,6 +156,7 @@ class SubmissionFactory(factory.django.DjangoModelFactory):
             ),
         )
         with_failed_payment = factory.Trait(
+            form__with_product=True,
             form__payment_backend="demo",
             failed_payment=factory.RelatedFactory(
                 "openforms.payments.tests.factories.SubmissionPaymentFactory",

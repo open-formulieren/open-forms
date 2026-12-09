@@ -40,22 +40,23 @@ class UpdatePaymentTests(TestCase):
         self.addCleanup(registry_patch.stop)
 
     def create_payment(self, **kwargs):
-        good_kwargs = dict(
+        good_kwargs = {
             # these together would update
-            submission__registration_status=RegistrationStatuses.success,
-            submission__pre_registration_completed=True,
-            submission__form__registration_backend="registration1",
-            submission__form__payment_backend="payment1",
-            submission__form__product__price=Decimal("11.35"),
-            status=PaymentStatus.completed,
-            plugin_id="payment1",  # not used but added for completion
-        )
+            "submission__registration_status": RegistrationStatuses.success,
+            "submission__pre_registration_completed": True,
+            "submission__form__registration_backend": "registration1",
+            "submission__form__payment_backend": "payment1",
+            "submission__form__with_product": True,
+            "submission__form__product__price": Decimal("11.35"),
+            "status": PaymentStatus.completed,
+            "plugin_id": "payment1",  # not used but added for completion
+        }
         good_kwargs.update(kwargs)
         return SubmissionPaymentFactory.create(**good_kwargs)
 
     def test_submission_default(self):
         # check with incomplete submission
-        submission = SubmissionFactory.create(completed=False)
+        submission = SubmissionFactory.create(completed=False, form__with_product=True)
 
         self.assertFalse(submission.payment_required)
         self.assertFalse(submission.payment_user_has_paid)
@@ -98,15 +99,15 @@ class UpdatePaymentTests(TestCase):
             update_mock.assert_not_called()
 
     def test_submission_bad(self):
-        bad_factory_kwargs = dict(
+        bad_factory_kwargs = {
             # all of these would individually block the update
-            submission__registration_status=RegistrationStatuses.failed,
-            submission__form__registration_backend="",
-            submission__form__payment_backend="",
-            submission__form__product__price=Decimal("0"),
-            status=PaymentStatus.failed,
+            "submission__registration_status": RegistrationStatuses.failed,
+            "submission__form__registration_backend": "",
+            "submission__form__payment_backend": "",
+            "submission__form__product__price": Decimal(0),
+            "status": PaymentStatus.failed,
             # plugin_id="",  # not used
-        )
+        }
         for key, value in bad_factory_kwargs.items():
             with self.subTest(key):
                 payment = self.create_payment(**{key: value})
@@ -138,6 +139,7 @@ class TestPaymentRaceCondition(TransactionTestCase):
             submission__pre_registration_completed=True,
             submission__form__registration_backend="registration1",
             submission__form__payment_backend="payment1",
+            submission__form__with_product=True,
             submission__form__product__price=Decimal("11.35"),
             status=PaymentStatus.completed,
             plugin_id="payment1",  # not used but added for completion

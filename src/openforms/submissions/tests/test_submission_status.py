@@ -464,6 +464,7 @@ class SubmissionStatusExtraInformationTests(APITestCase):
         merchant = WorldlineMerchantFactory.create()
         submission = SubmissionFactory.create(
             completed=True,
+            form__with_product=True,
             form__product__price=Decimal("10"),
             form__payment_backend="worldline",
             # see PR#650 which drops this requirement
@@ -496,6 +497,7 @@ class SubmissionStatusExtraInformationTests(APITestCase):
         submission = SubmissionFactory.create(
             completed=True,
             public_registration_reference="OF-ABCDE",
+            form__with_product=True,
             form__product__price=Decimal("12.34"),
             form__payment_backend="test",
         )
