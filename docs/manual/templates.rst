@@ -270,6 +270,14 @@ Variabele                           Beschrijving
                                     betaald en anders de betalingsbevestiging.
 ``{% cosign_information %}``        Kop "Medeondertekeneninformatie" gevolgd door informatie over de status
                                     van medeondertekenen.
+``{{ payment_required }}``          Een waar/vals-waarde die aangeeft of betaling vereist is voor de
+                                    inzending.
+``{{ payment_user_has_paid }}``     Een waar/vals-waarde die aangeeft of de inzending al is betaald. Alleen
+                                    beschikbaar als betaling vereist is.
+``{{ payment_url }}``               De betaallink waarmee de inzending kan worden betaald. Alleen beschikbaar
+                                    als betaling vereist is.
+``{{ payment_price }}``             Het te betalen bedrag voor de inzending. Alleen beschikbaar als betaling
+                                    vereist is.
 ==================================  ===========================================================================
 
 .. versionremoved:: 3.0.0
