@@ -22,6 +22,7 @@ from rest_framework.response import Response
 
 from openforms.api.pagination import PageNumberPagination
 from openforms.api.serializers import ExceptionSerializer, ValidationErrorSerializer
+from openforms.products.models import Product
 from openforms.translations.utils import set_language_cookie
 from openforms.utils.patches.rest_framework_nested.viewsets import NestedViewSetMixin
 from openforms.utils.urls import is_admin_request, reverse_plus
@@ -42,6 +43,7 @@ from ..models import (
     FormStep,
     FormVersion,
 )
+from ..products import get_product_details
 from .datastructures import FormVariableWrapper
 from .documentation import get_admin_fields_markdown
 from .filters import FormDefinitionFilter, FormVariableFilter
@@ -61,6 +63,7 @@ from .serializers import (
     FormDefinitionDetailSerializer,
     FormDefinitionSerializer,
     FormLogicSerializer,
+    FormProductDetailsSerializer,
     FormSerializer,
     FormStepSerializer,
     FormVariableListSerializer,
@@ -693,6 +696,42 @@ class FormViewSet(viewsets.ModelViewSet):
         )
 
         return Response(schema)
+
+    @extend_schema(
+        summary=_("Product content"),
+        description=_("Retrieve product content."),
+        tags=["forms"],
+        responses={
+            status.HTTP_200_OK: FormProductDetailsSerializer,
+            status.HTTP_404_NOT_FOUND: ExceptionSerializer,
+        },
+    )
+    @action(
+        detail=True,
+        methods=["get"],
+        serializer_class=FormProductDetailsSerializer,
+        # anonymous users should also have access to this, since it's shown on the form
+        # start page before a user logs in if needed
+        permission_classes=[permissions.AllowAny],
+    )
+    def product_details(self, request, *args, **kwargs):
+        """
+        Retrieve the product details.
+
+        Based on the product source we either return the name and the information (local)
+        or the content elements for the external one.
+        """
+        form = self.get_object()
+        product: Product = form.product
+        if not product:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        serializer = self.get_serializer(instance=get_product_details(product))
+
+        return Response(
+            status=status.HTTP_200_OK,
+            data=serializer.data,
+        )
 
 
 FormViewSet.__doc__ = inspect.getdoc(FormViewSet).format(
