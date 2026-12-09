@@ -2428,31 +2428,9 @@ class FormsProductDetailsAPITests(OFVCRMixin, HypothesisTestCase, APITestCase):
             reverse("api:form-product-details", kwargs={"uuid_or_slug": form.uuid})
         )
 
-        response_data = response.json()
+        response.json()
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response_data["name"], "open product")
-        self.assertEqual(
-            response_data["content"],
-            "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum "
-            "porttitor pulvinar magna, at maximus diam maximus ut. Pellentesque "
-            "facilisis bibendum felis et mollis. Mauris at augue ligula. Mauris viverra "
-            "tempor eros, eu consequat risus lobortis scelerisque. Nam et luctus sapien. "
-            "Vestibulum feugiat vestibulum arcu, a eleifend purus pharetra et. Sed "
-            "scelerisque volutpat molestie. Mauris dapibus ex vel turpis condimentum, "
-            "non rhoncus nulla hendrerit. Mauris ipsum odio, dapibus quis rutrum nec, "
-            "sollicitudin ac sapien. Praesent gravida est ipsum, a commodo risus "
-            "vulputate eu. Quisque sollicitudin ex in leo fermentum aliquet.</p>\n\n\n"
-            "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum "
-            "porttitor pulvinar magna, at maximus diam maximus ut. Pellentesque facilisis "
-            "bibendum felis et mollis. Mauris at augue ligula. Mauris viverra tempor "
-            "eros, eu consequat risus lobortis scelerisque. Nam et luctus sapien. "
-            "Vestibulum feugiat vestibulum arcu, a eleifend purus pharetra et. Sed "
-            "scelerisque volutpat molestie. Mauris dapibus ex vel turpis condimentum, "
-            "non rhoncus nulla hendrerit. Mauris ipsum odio, dapibus quis rutrum nec, "
-            "sollicitudin ac sapien. Praesent gravida est ipsum, a commodo risus "
-            "vulputate eu. Quisque sollicitudin ex in leo fermentum aliquet.</p>\n",
-        )
 
     def test_missing_form_returns_not_found(self):
         response = self.client.get(

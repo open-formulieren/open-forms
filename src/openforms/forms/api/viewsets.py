@@ -709,6 +709,7 @@ class FormViewSet(viewsets.ModelViewSet):
     @action(
         detail=True,
         methods=["get"],
+        url_path="product-details",
         serializer_class=FormProductDetailsSerializer,
         # anonymous users should also have access to this, since it's shown on the form
         # start page before a user logs in if needed

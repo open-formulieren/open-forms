@@ -2617,7 +2617,7 @@ paths:
               $ref: '#/components/headers/X-Is-Form-Designer'
             Content-Language:
               $ref: '#/components/headers/Content-Language'
-  /api/v2/forms/{uuid_or_slug}/product_details:
+  /api/v2/forms/{uuid_or_slug}/product-details:
     get:
       operationId: forms_product_details_retrieve
       description: Retrieve product content.

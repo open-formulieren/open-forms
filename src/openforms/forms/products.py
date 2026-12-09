@@ -48,7 +48,7 @@ def get_product_details(product: Product) -> ProductDetails:
             # we have to move to another one if/when needed
             md = MarkdownIt("commonmark", {"breaks": True, "html": False})
 
-            html = [md.render(element.content) for element in product_type_content_list]
+            html = (md.render(element.content) for element in product_type_content_list)
             product_details = ProductDetails(
                 name=product.name, content="\n\n".join(html)
             )
