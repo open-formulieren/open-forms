@@ -2,9 +2,11 @@ import base64
 import copy
 import uuid
 from unittest.mock import patch
+from uuid import UUID
 
 from django.conf import settings
 from django.contrib.auth.models import AnonymousUser, Permission
+from django.core.cache import cache
 from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings, tag
@@ -13,6 +15,11 @@ from django.utils import translation
 from django.utils.translation import gettext as _
 
 from digid_eherkenning.choices import DigiDAssuranceLevels
+from hypothesis import example, given, strategies as st
+from hypothesis.extra.django import TestCase as HypothesisTestCase
+from maykin_api_clients.contrib.open_product.product_types.product_types import (
+    ProductTypeContent,
+)
 from rest_framework import status
 from rest_framework.test import APIRequestFactory, APITestCase
 
@@ -22,17 +29,47 @@ from openforms.appointments.models import AppointmentsConfig
 from openforms.config.models import GlobalConfiguration
 from openforms.emails.tests.factories import ConfirmationEmailTemplateFactory
 from openforms.products.constants import ProductSourceChoices
-from openforms.products.tests.factories import ProductFactory
+from openforms.products.models import ProductConfiguration
+from openforms.products.tests.factories import OpenProductServiceFactory, ProductFactory
+from openforms.utils.tests.vcr import OFVCRMixin
 
 from ..api.serializers import FormSerializer
 from ..constants import FormTypeChoices, StatementCheckboxChoices
 from ..models import Form
+from ..products import get_product_details
 from .factories import FormDefinitionFactory, FormFactory, FormStepFactory
 
 PIXEL_PNG = (
     b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02"
     b"\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc```\x00\x00\x00\x04\x00\x01"
     b"\xf6\x178U\x00\x00\x00\x00IEND\xaeB`\x82"
+)
+VALID_MARKDOWN_SAMPLES = st.sampled_from(
+    [
+        "# Heading",
+        "## Sub",
+        "**bold**",
+        "*italic*",
+        "`code`",
+        "- item",
+        "1. item",
+        "> quote",
+        "[link](http://example.com)",
+        "![img](http://example.com/a.png)",
+        "---",
+        "```\ncode\n```",
+        "| a | b |\n|---|---|\n| 1 | 2 |",
+    ]
+)
+UNSAFE_HTML_SAMPLES = st.sampled_from(
+    [
+        "<script>alert(1)</script>",
+        "<iframe src='https://evil.com'></iframe>",
+        "<img src=x onerror=alert(1)>",
+        "<style>body{display:none}</style>",
+        '<a href="javascript:alert(1)">x</a>',
+        "<div onclick='x()'>hi</div>",
+    ]
 )
 
 
@@ -2365,3 +2402,194 @@ class FormsAPITranslationTests(APITestCase):
                 self.assertEqual(response.headers["Content-Language"], language)
                 data = response.json()
                 self.assertEqual(expected, data["helpCalloutPage"]["content"])
+
+
+class FormsProductDetailsAPITests(OFVCRMixin, HypothesisTestCase, APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+
+        cls.opt_service = OpenProductServiceFactory.create(for_test_docker_compose=True)
+        cls.product_config = ProductConfiguration.get_solo()
+        cls.product_config.open_product_service = cls.opt_service
+        cls.product_config.save()
+
+    def setUp(self):
+        super().setUp()
+
+        self.addCleanup(cache.clear)
+        self.addCleanup(ProductConfiguration.clear_cache)
+
+    def test_unauthorized_user_has_access(self):
+        product = ProductFactory.create(is_open_product=True)
+        form = FormFactory.create(product=product)
+
+        response = self.client.get(
+            reverse("api:form-product-details", kwargs={"uuid_or_slug": form.uuid})
+        )
+
+        response.json()
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_missing_form_returns_not_found(self):
+        response = self.client.get(
+            reverse("api:form-product-details", kwargs={"uuid_or_slug": uuid.uuid4()})
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_no_product_returns_not_found(self):
+        form = FormFactory.create(product=None)
+
+        response = self.client.get(
+            reverse("api:form-product-details", kwargs={"uuid_or_slug": form.uuid})
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_product_details_retrieved_for_external_product(self):
+        product = ProductFactory.create(is_open_product=True)
+        form = FormFactory.create(product=product)
+
+        response = self.client.get(
+            reverse("api:form-product-details", kwargs={"uuid_or_slug": form.uuid})
+        )
+
+        response_data = response.json()
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response_data["name"], "open product")
+        self.assertEqual(
+            response_data["content"],
+            "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum "
+            "porttitor pulvinar magna, at maximus diam maximus ut. Pellentesque "
+            "facilisis bibendum felis et mollis. Mauris at augue ligula. Mauris viverra "
+            "tempor eros, eu consequat risus lobortis scelerisque. Nam et luctus sapien. "
+            "Vestibulum feugiat vestibulum arcu, a eleifend purus pharetra et. Sed "
+            "scelerisque volutpat molestie. Mauris dapibus ex vel turpis condimentum, "
+            "non rhoncus nulla hendrerit. Mauris ipsum odio, dapibus quis rutrum nec, "
+            "sollicitudin ac sapien. Praesent gravida est ipsum, a commodo risus "
+            "vulputate eu. Quisque sollicitudin ex in leo fermentum aliquet.</p>\n\n\n"
+            "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum "
+            "porttitor pulvinar magna, at maximus diam maximus ut. Pellentesque facilisis "
+            "bibendum felis et mollis. Mauris at augue ligula. Mauris viverra tempor "
+            "eros, eu consequat risus lobortis scelerisque. Nam et luctus sapien. "
+            "Vestibulum feugiat vestibulum arcu, a eleifend purus pharetra et. Sed "
+            "scelerisque volutpat molestie. Mauris dapibus ex vel turpis condimentum, "
+            "non rhoncus nulla hendrerit. Mauris ipsum odio, dapibus quis rutrum nec, "
+            "sollicitudin ac sapien. Praesent gravida est ipsum, a commodo risus "
+            "vulputate eu. Quisque sollicitudin ex in leo fermentum aliquet.</p>\n",
+        )
+
+    def test_product_details_for_external_product_with_label_filter(self):
+        # assign a label to the Product Configuration
+        self.product_config.content_labels = ["Eisen"]
+        self.product_config.save()
+
+        product = ProductFactory.create(is_open_product=True)
+        form = FormFactory.create(product=product)
+
+        response = self.client.get(
+            reverse("api:form-product-details", kwargs={"uuid_or_slug": form.uuid})
+        )
+
+        response_data = response.json()
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response_data["name"], "open product")
+        self.assertEqual(
+            response_data["content"],
+            "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum "
+            "porttitor pulvinar magna, at maximus diam maximus ut. Pellentesque "
+            "facilisis bibendum felis et mollis. Mauris at augue ligula. Mauris viverra "
+            "tempor eros, eu consequat risus lobortis scelerisque. Nam et luctus sapien. "
+            "Vestibulum feugiat vestibulum arcu, a eleifend purus pharetra et. Sed "
+            "scelerisque volutpat molestie. Mauris dapibus ex vel turpis condimentum, "
+            "non rhoncus nulla hendrerit. Mauris ipsum odio, dapibus quis rutrum nec, "
+            "sollicitudin ac sapien. Praesent gravida est ipsum, a commodo risus "
+            "vulputate eu. Quisque sollicitudin ex in leo fermentum aliquet.</p>\n",
+        )
+
+    def test_product_details_retrieved_for_local_product(self):
+        product = ProductFactory.create(
+            name="local product", information="Lorem ipsum dolor sit amet."
+        )
+        form = FormFactory.create(product=product)
+
+        response = self.client.get(
+            reverse("api:form-product-details", kwargs={"uuid_or_slug": form.uuid})
+        )
+
+        response_data = response.json()
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response_data["name"], "local product")
+        self.assertEqual(response_data["content"], "Lorem ipsum dolor sit amet.")
+
+    @given(text=st.text())
+    @patch(
+        "maykin_api_clients.contrib.open_product.product_types.product_types.ProductTypeResource.list_content"
+    )
+    def test_simple_text_in_content_is_normally_rendered(self, mocked_content, text):
+        mocked_content.return_value = [
+            ProductTypeContent(
+                uuid=UUID("0f74f34b-76a7-472b-9de3-abe3f1d59d94"),
+                taal="en",
+                content=text,
+            )
+        ]
+        product = ProductFactory.create(is_open_product=True)
+
+        product_details = get_product_details(product)
+
+        self.assertIsInstance(product_details.content, str)
+
+    @given(text=st.lists(VALID_MARKDOWN_SAMPLES | st.text()))
+    @patch(
+        "maykin_api_clients.contrib.open_product.product_types.product_types.ProductTypeResource.list_content"
+    )
+    def test_valid_markdown_in_content_rendered_as_str(self, mocked_content, text):
+        mocked_content.return_value = [
+            ProductTypeContent(
+                uuid=UUID("0f74f34b-76a7-472b-9de3-abe3f1d59d94"),
+                taal="en",
+                content="".join(text),
+            )
+        ]
+        product = ProductFactory.create(is_open_product=True)
+
+        product_details = get_product_details(product)
+
+        self.assertIsInstance(product_details.content, str)
+
+    @given(
+        text=st.lists(
+            UNSAFE_HTML_SAMPLES
+            | st.text(alphabet=st.characters(blacklist_characters="\x00"), max_size=50),
+            min_size=1,
+            max_size=6,
+        )
+    )
+    @example(text=["<script>alert(1)</script>"])
+    @patch(
+        "maykin_api_clients.contrib.open_product.product_types.product_types.ProductTypeResource.list_content"
+    )
+    def test_unsafe_samples_in_content_are_escaped(self, mocked_content, text):
+        mocked_content.return_value = [
+            ProductTypeContent(
+                uuid=UUID("0f74f34b-76a7-472b-9de3-abe3f1d59d94"),
+                taal="en",
+                content="".join(text),
+            )
+        ]
+        product = ProductFactory.create(is_open_product=True)
+
+        product_details = get_product_details(product)
+
+        self.assertNotIn("<script", product_details.content)
+        self.assertNotIn("<iframe", product_details.content)
+        self.assertNotIn("<img", product_details.content)
+        self.assertNotIn("<style", product_details.content)
+        self.assertNotIn("<a href", product_details.content)
+        self.assertNotIn("<div onclick=", product_details.content)
