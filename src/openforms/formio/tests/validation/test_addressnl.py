@@ -1,8 +1,8 @@
 from django.test import SimpleTestCase, override_settings, tag
 from django.utils.crypto import salted_hmac
 
+from hypothesis import given, strategies as st
 from rest_framework import serializers
-from unittest_parametrize import ParametrizedTestCase, parametrize
 
 from openforms.contrib.brk.constants import AddressValue
 from openforms.contrib.brk.validators import ValueSerializer
@@ -24,7 +24,7 @@ class PostcodeValidator(BasePlugin[AddressValue]):
 
 
 @override_settings(LANGUAGE_CODE="en")
-class AddressNLValidationTests(ParametrizedTestCase, SimpleTestCase):
+class AddressNLValidationTests(SimpleTestCase):
     def test_addressNL_field_required_validation(self):
         component: AddressNLComponent = {
             "key": "addressNl",
@@ -48,31 +48,36 @@ class AddressNLValidationTests(ParametrizedTestCase, SimpleTestCase):
                 error = extract_error(errors, component["key"])
                 self.assertEqual(error.code, error_code)
 
-    @parametrize(
-        "value",
-        [
-            {},
-            {
-                "addressNl": {
-                    "autoPopulated": False,
-                    "postcode": "",
-                    "houseNumber": "",
-                    "houseLetter": "",
-                    "houseNumberAddition": "",
-                    "streetName": "",
-                    "city": "",
-                    "secretStreetCity": "",
+    @given(
+        derive_address=st.booleans(),
+        value=st.sampled_from(
+            [
+                {},
+                {
+                    "addressNl": {
+                        "autoPopulated": False,
+                        "postcode": "",
+                        "houseNumber": "",
+                        "houseLetter": "",
+                        "houseNumberAddition": "",
+                        "streetName": "",
+                        "city": "",
+                        "secretStreetCity": "",
+                    },
                 },
-            },
-        ],
+            ]
+        ),
     )
-    @tag("gh-6581")
-    def test_addressNL_field_non_required_validation(self, value: JSONObject):
+    @tag("gh-6581, gh-6981")
+    def test_addressNL_field_non_required_validation(
+        self, derive_address: bool, value: JSONObject
+    ):
         component: AddressNLComponent = {
             "key": "addressNl",
             "type": "addressNL",
             "label": "Non required AddressNL",
-            "deriveAddress": False,
+            "deriveAddress": derive_address,
+            "validate": {"required": False},
         }
 
         is_valid, _ = validate_formio_data(component, value)
