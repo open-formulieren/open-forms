@@ -25,12 +25,12 @@ interactions:
       Content-Length:
       - '1345'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -71,12 +71,12 @@ interactions:
       Content-Length:
       - '2091'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -95,9 +95,9 @@ interactions:
 - request:
     body: '{"zaaktype": "http://localhost:8003/catalogi/api/v1/zaaktypen/1f41885e-23fc-4462-bbc8-80be4ae484dc",
       "bronorganisatie": "000000000", "verantwoordelijkeOrganisatie": "000000000",
-      "registratiedatum": "2026-12-07", "startdatum": "2026-12-07", "productenOfDiensten":
-      [], "omschrijving": "Form 283", "toelichting": "", "betalingsindicatie": "nvt",
-      "identificatie": "OF-4BGZDZ"}'
+      "registratiedatum": "2026-12-10", "startdatum": "2026-12-10", "productenOfDiensten":
+      [], "omschrijving": "Form 039", "toelichting": "", "betalingsindicatie": "nvt",
+      "identificatie": "OF-GMAP2F"}'
     headers:
       Accept:
       - '*/*'
@@ -119,8 +119,8 @@ interactions:
     uri: http://localhost:8003/zaken/api/v1/zaken
   response:
     body:
-      string: '{"url":"http://localhost:8003/zaken/api/v1/zaken/10a4d097-9fbb-4063-af25-b883bc6b9d44","uuid":"10a4d097-9fbb-4063-af25-b883bc6b9d44","identificatie":"OF-4BGZDZ","bronorganisatie":"000000000","omschrijving":"Form
-        283","toelichting":"","zaaktype":"http://localhost:8003/catalogi/api/v1/zaaktypen/1f41885e-23fc-4462-bbc8-80be4ae484dc","registratiedatum":"2026-12-07","verantwoordelijkeOrganisatie":"000000000","startdatum":"2026-12-07","einddatum":null,"einddatumGepland":null,"uiterlijkeEinddatumAfdoening":"2026-12-08","publicatiedatum":null,"laatstGemuteerd":"2026-12-07T08:57:51.629020Z","laatstGeopend":null,"communicatiekanaal":"","communicatiekanaalNaam":"","productenOfDiensten":[],"vertrouwelijkheidaanduiding":"intern","betalingsindicatie":"nvt","betalingsindicatieWeergave":"Er
+      string: '{"url":"http://localhost:8003/zaken/api/v1/zaken/50df0e14-bc2b-4c98-b708-91a19847931e","uuid":"50df0e14-bc2b-4c98-b708-91a19847931e","identificatie":"OF-GMAP2F","bronorganisatie":"000000000","omschrijving":"Form
+        039","toelichting":"","zaaktype":"http://localhost:8003/catalogi/api/v1/zaaktypen/1f41885e-23fc-4462-bbc8-80be4ae484dc","registratiedatum":"2026-12-10","verantwoordelijkeOrganisatie":"000000000","startdatum":"2026-12-10","einddatum":null,"einddatumGepland":null,"uiterlijkeEinddatumAfdoening":"2026-12-11","publicatiedatum":null,"laatstGemuteerd":"2026-12-10T08:08:30.228420Z","laatstGeopend":null,"communicatiekanaal":"","communicatiekanaalNaam":"","productenOfDiensten":[],"vertrouwelijkheidaanduiding":"intern","betalingsindicatie":"nvt","betalingsindicatieWeergave":"Er
         is geen sprake van te betalen, met de zaak gemoeide, kosten.","laatsteBetaaldatum":null,"zaakgeometrie":null,"verlenging":null,"opschorting":{"indicatie":false,"eerdereOpschorting":false,"reden":""},"selectielijstklasse":"","hoofdzaak":null,"deelzaken":[],"relevanteAndereZaken":[],"gerelateerdeZaken":[],"eigenschappen":[],"rollen":[],"status":null,"zaakinformatieobjecten":[],"zaakobjecten":[],"kenmerken":[],"archiefnominatie":null,"archiefstatus":"nog_te_archiveren","archiefactiedatum":null,"resultaat":null,"opdrachtgevendeOrganisatie":"","processobjectaard":"","startdatumBewaartermijn":null,"processobject":{"datumkenmerk":"","identificatie":"","objecttype":"","registratie":""}}'
     headers:
       API-version:
@@ -132,18 +132,18 @@ interactions:
       Content-Length:
       - '1473'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/zaken/api/v1/zaken/10a4d097-9fbb-4063-af25-b883bc6b9d44
+      - http://localhost:8003/zaken/api/v1/zaken/50df0e14-bc2b-4c98-b708-91a19847931e
       Referrer-Policy:
       - same-origin
       Vary:
@@ -171,11 +171,11 @@ interactions:
       User-Agent:
       - python-requests/2.34.2
     method: GET
-    uri: http://localhost:8003/zaken/api/v1/zaken/10a4d097-9fbb-4063-af25-b883bc6b9d44
+    uri: http://localhost:8003/zaken/api/v1/zaken/50df0e14-bc2b-4c98-b708-91a19847931e
   response:
     body:
-      string: '{"url":"http://localhost:8003/zaken/api/v1/zaken/10a4d097-9fbb-4063-af25-b883bc6b9d44","uuid":"10a4d097-9fbb-4063-af25-b883bc6b9d44","identificatie":"OF-4BGZDZ","bronorganisatie":"000000000","omschrijving":"Form
-        283","toelichting":"","zaaktype":"http://localhost:8003/catalogi/api/v1/zaaktypen/1f41885e-23fc-4462-bbc8-80be4ae484dc","registratiedatum":"2026-12-07","verantwoordelijkeOrganisatie":"000000000","startdatum":"2026-12-07","einddatum":null,"einddatumGepland":null,"uiterlijkeEinddatumAfdoening":"2026-12-08","publicatiedatum":null,"laatstGemuteerd":"2026-12-07T08:57:51.629020Z","laatstGeopend":null,"communicatiekanaal":"","communicatiekanaalNaam":"","productenOfDiensten":[],"vertrouwelijkheidaanduiding":"intern","betalingsindicatie":"nvt","betalingsindicatieWeergave":"Er
+      string: '{"url":"http://localhost:8003/zaken/api/v1/zaken/50df0e14-bc2b-4c98-b708-91a19847931e","uuid":"50df0e14-bc2b-4c98-b708-91a19847931e","identificatie":"OF-GMAP2F","bronorganisatie":"000000000","omschrijving":"Form
+        039","toelichting":"","zaaktype":"http://localhost:8003/catalogi/api/v1/zaaktypen/1f41885e-23fc-4462-bbc8-80be4ae484dc","registratiedatum":"2026-12-10","verantwoordelijkeOrganisatie":"000000000","startdatum":"2026-12-10","einddatum":null,"einddatumGepland":null,"uiterlijkeEinddatumAfdoening":"2026-12-11","publicatiedatum":null,"laatstGemuteerd":"2026-12-10T08:08:30.228420Z","laatstGeopend":null,"communicatiekanaal":"","communicatiekanaalNaam":"","productenOfDiensten":[],"vertrouwelijkheidaanduiding":"intern","betalingsindicatie":"nvt","betalingsindicatieWeergave":"Er
         is geen sprake van te betalen, met de zaak gemoeide, kosten.","laatsteBetaaldatum":null,"zaakgeometrie":null,"verlenging":null,"opschorting":{"indicatie":false,"eerdereOpschorting":false,"reden":""},"selectielijstklasse":"","hoofdzaak":null,"deelzaken":[],"relevanteAndereZaken":[],"gerelateerdeZaken":[],"eigenschappen":[],"rollen":[],"status":null,"zaakinformatieobjecten":[],"zaakobjecten":[],"kenmerken":[],"archiefnominatie":null,"archiefstatus":"nog_te_archiveren","archiefactiedatum":null,"resultaat":null,"opdrachtgevendeOrganisatie":"","processobjectaard":"","startdatumBewaartermijn":null,"processobject":{"datumkenmerk":"","identificatie":"","objecttype":"","registratie":""},"_expand":{}}'
     headers:
       API-version:
@@ -187,18 +187,18 @@ interactions:
       Content-Length:
       - '1486'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       ETag:
-      - '"973aa873f34d1e322e5cc28bda063d24"'
+      - '"3175100bac83a453f8ee9a2dcf665ae5"'
       Referrer-Policy:
       - same-origin
       Vary:
@@ -236,12 +236,12 @@ interactions:
       Content-Length:
       - '1345'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -283,12 +283,12 @@ interactions:
       Content-Length:
       - '1117'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -329,12 +329,12 @@ interactions:
       Content-Length:
       - '2039'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -354,9 +354,9 @@ interactions:
       message: OK
 - request:
     body: '{"informatieobjecttype": "http://localhost:8003/catalogi/api/v1/informatieobjecttypen/531f6c1a-97f7-478c-85f0-67d2f23661c7",
-      "bronorganisatie": "000000000", "creatiedatum": "2026-12-07", "titel": "Form
-      283 (PDF)", "auteur": "Aanvrager", "taal": "nld", "formaat": "application/pdf",
-      "inhoud": "", "status": "definitief", "bestandsnaam": "open-forms-Form 283 (PDF).pdf",
+      "bronorganisatie": "000000000", "creatiedatum": "2026-12-10", "titel": "Form
+      039 (PDF)", "auteur": "Aanvrager", "taal": "nld", "formaat": "application/pdf",
+      "inhoud": "", "status": "definitief", "bestandsnaam": "open-forms-Form 039 (PDF).pdf",
       "ontvangstdatum": null, "beschrijving": "Ingezonden formulier", "indicatieGebruiksrecht":
       false, "bestandsomvang": 0}'
     headers:
@@ -376,9 +376,9 @@ interactions:
     uri: http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten
   response:
     body:
-      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/e0454d9f-c47a-4a28-8ed9-ff32a1131699","identificatie":"DOCUMENT-2026-0000000068","bronorganisatie":"000000000","creatiedatum":"2026-12-07","titel":"Form
-        283 (PDF)","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/pdf","taal":"nld","versie":1,"beginRegistratie":"2026-12-07T08:57:52.067941Z","bestandsnaam":"open-forms-Form
-        283 (PDF).pdf","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/e0454d9f-c47a-4a28-8ed9-ff32a1131699/download?versie=1","bestandsomvang":0,"link":"","beschrijving":"Ingezonden
+      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/125eaca8-310a-45dc-a3c6-c21c64cac5a1","identificatie":"DOCUMENT-2026-0000000145","bronorganisatie":"000000000","creatiedatum":"2026-12-10","titel":"Form
+        039 (PDF)","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/pdf","taal":"nld","versie":1,"beginRegistratie":"2026-12-10T08:08:30.408970Z","bestandsnaam":"open-forms-Form
+        039 (PDF).pdf","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/125eaca8-310a-45dc-a3c6-c21c64cac5a1/download?versie=1","bestandsomvang":0,"link":"","beschrijving":"Ingezonden
         formulier","ontvangstdatum":null,"verzenddatum":null,"indicatieGebruiksrecht":false,"verschijningsvorm":"","ondertekening":null,"integriteit":null,"informatieobjecttype":"http://localhost:8003/catalogi/api/v1/informatieobjecttypen/531f6c1a-97f7-478c-85f0-67d2f23661c7","locked":false,"bestandsdelen":[],"trefwoorden":[],"lock":""}'
     headers:
       API-version:
@@ -388,18 +388,18 @@ interactions:
       Content-Length:
       - '996'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/e0454d9f-c47a-4a28-8ed9-ff32a1131699
+      - http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/125eaca8-310a-45dc-a3c6-c21c64cac5a1
       Referrer-Policy:
       - same-origin
       Vary:
@@ -412,8 +412,8 @@ interactions:
       code: 201
       message: Created
 - request:
-    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/10a4d097-9fbb-4063-af25-b883bc6b9d44",
-      "informatieobject": "http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/e0454d9f-c47a-4a28-8ed9-ff32a1131699"}'
+    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/50df0e14-bc2b-4c98-b708-91a19847931e",
+      "informatieobject": "http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/125eaca8-310a-45dc-a3c6-c21c64cac5a1"}'
     headers:
       Accept:
       - '*/*'
@@ -431,8 +431,8 @@ interactions:
     uri: http://localhost:8003/zaken/api/v1/zaakinformatieobjecten
   response:
     body:
-      string: '{"url":"http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/9d0bf77c-eaf7-4a3f-8554-46ae67b69b93","uuid":"9d0bf77c-eaf7-4a3f-8554-46ae67b69b93","informatieobject":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/e0454d9f-c47a-4a28-8ed9-ff32a1131699","zaak":"http://localhost:8003/zaken/api/v1/zaken/10a4d097-9fbb-4063-af25-b883bc6b9d44","aardRelatieWeergave":"Hoort
-        bij, omgekeerd: kent","titel":"","beschrijving":"","registratiedatum":"2026-12-07T08:57:52.191806Z","vernietigingsdatum":null,"status":null}'
+      string: '{"url":"http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/23a8357e-8a06-45bc-98b2-ebcbe771cbdf","uuid":"23a8357e-8a06-45bc-98b2-ebcbe771cbdf","informatieobject":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/125eaca8-310a-45dc-a3c6-c21c64cac5a1","zaak":"http://localhost:8003/zaken/api/v1/zaken/50df0e14-bc2b-4c98-b708-91a19847931e","aardRelatieWeergave":"Hoort
+        bij, omgekeerd: kent","titel":"","beschrijving":"","registratiedatum":"2026-12-10T08:08:30.451997Z","vernietigingsdatum":null,"status":null}'
     headers:
       API-version:
       - 1.5.1
@@ -441,18 +441,18 @@ interactions:
       Content-Length:
       - '534'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/9d0bf77c-eaf7-4a3f-8554-46ae67b69b93
+      - http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/23a8357e-8a06-45bc-98b2-ebcbe771cbdf
       Referrer-Policy:
       - same-origin
       Vary:
@@ -488,12 +488,12 @@ interactions:
       Content-Length:
       - '524'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -510,7 +510,7 @@ interactions:
       code: 200
       message: OK
 - request:
-    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/10a4d097-9fbb-4063-af25-b883bc6b9d44",
+    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/50df0e14-bc2b-4c98-b708-91a19847931e",
       "betrokkeneType": "natuurlijk_persoon", "roltype": "http://localhost:8003/catalogi/api/v1/roltypen/43e8026c-8abd-4b29-8a4c-ac2a37bc6f5b",
       "roltoelichting": "inzender formulier", "indicatieMachtiging": "", "betrokkeneIdentificatie":
       {"inpBsn": "123456782"}}'
@@ -531,8 +531,8 @@ interactions:
     uri: http://localhost:8003/zaken/api/v1/rollen
   response:
     body:
-      string: '{"url":"http://localhost:8003/zaken/api/v1/rollen/5b92f9a4-247d-42bb-ba10-b32b4f01ec3a","uuid":"5b92f9a4-247d-42bb-ba10-b32b4f01ec3a","zaak":"http://localhost:8003/zaken/api/v1/zaken/10a4d097-9fbb-4063-af25-b883bc6b9d44","betrokkene":"","betrokkeneType":"natuurlijk_persoon","afwijkendeNaamBetrokkene":"","roltype":"http://localhost:8003/catalogi/api/v1/roltypen/43e8026c-8abd-4b29-8a4c-ac2a37bc6f5b","omschrijving":"Initiator","omschrijvingGeneriek":"initiator","roltoelichting":"inzender
-        formulier","registratiedatum":"2026-12-07T08:57:52.393014Z","indicatieMachtiging":"","contactpersoonRol":{"emailadres":"","functie":"","telefoonnummer":"","naam":""},"statussen":[],"beginGeldigheid":null,"eindeGeldigheid":null,"betrokkeneIdentificatie":{"inpBsn":"123456782","anpIdentificatie":"","inpA_nummer":"","geslachtsnaam":"","voorvoegselGeslachtsnaam":"","voorletters":"","voornamen":"","geslachtsaanduiding":"","geboortedatum":"","verblijfsadres":null,"subVerblijfBuitenland":null},"authenticatieContext":null}'
+      string: '{"url":"http://localhost:8003/zaken/api/v1/rollen/e5d7e166-b112-4230-94f5-80b9e284513f","uuid":"e5d7e166-b112-4230-94f5-80b9e284513f","zaak":"http://localhost:8003/zaken/api/v1/zaken/50df0e14-bc2b-4c98-b708-91a19847931e","betrokkene":"","betrokkeneType":"natuurlijk_persoon","afwijkendeNaamBetrokkene":"","roltype":"http://localhost:8003/catalogi/api/v1/roltypen/43e8026c-8abd-4b29-8a4c-ac2a37bc6f5b","omschrijving":"Initiator","omschrijvingGeneriek":"initiator","roltoelichting":"inzender
+        formulier","registratiedatum":"2026-12-10T08:08:30.520380Z","indicatieMachtiging":"","contactpersoonRol":{"emailadres":"","functie":"","telefoonnummer":"","naam":""},"statussen":[],"beginGeldigheid":null,"eindeGeldigheid":null,"betrokkeneIdentificatie":{"inpBsn":"123456782","anpIdentificatie":"","inpA_nummer":"","geslachtsnaam":"","voorvoegselGeslachtsnaam":"","voorletters":"","voornamen":"","geslachtsaanduiding":"","geboortedatum":"","verblijfsadres":null,"subVerblijfBuitenland":null},"authenticatieContext":null}'
     headers:
       API-version:
       - 1.5.1
@@ -541,18 +541,18 @@ interactions:
       Content-Length:
       - '1009'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/zaken/api/v1/rollen/5b92f9a4-247d-42bb-ba10-b32b4f01ec3a
+      - http://localhost:8003/zaken/api/v1/rollen/e5d7e166-b112-4230-94f5-80b9e284513f
       Referrer-Policy:
       - same-origin
       Vary:
@@ -588,12 +588,12 @@ interactions:
       Content-Length:
       - '1008'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -610,7 +610,7 @@ interactions:
       code: 200
       message: OK
 - request:
-    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/10a4d097-9fbb-4063-af25-b883bc6b9d44",
+    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/50df0e14-bc2b-4c98-b708-91a19847931e",
       "betrokkeneType": "medewerker", "roltype": "http://localhost:8003/catalogi/api/v1/roltypen/7f1887e8-bf22-47e7-ae52-ed6848d7e70e",
       "roltoelichting": "Medewerker die de zaak registreerde voor de klant.", "indicatieMachtiging":
       "", "betrokkeneIdentificatie": {"identificatie": "employee-123"}}'
@@ -631,8 +631,8 @@ interactions:
     uri: http://localhost:8003/zaken/api/v1/rollen
   response:
     body:
-      string: '{"url":"http://localhost:8003/zaken/api/v1/rollen/55116438-8aec-46cb-a537-149d145589cc","uuid":"55116438-8aec-46cb-a537-149d145589cc","zaak":"http://localhost:8003/zaken/api/v1/zaken/10a4d097-9fbb-4063-af25-b883bc6b9d44","betrokkene":"","betrokkeneType":"medewerker","afwijkendeNaamBetrokkene":"","roltype":"http://localhost:8003/catalogi/api/v1/roltypen/7f1887e8-bf22-47e7-ae52-ed6848d7e70e","omschrijving":"Baliemedewerker","omschrijvingGeneriek":"klantcontacter","roltoelichting":"Medewerker
-        die de zaak registreerde voor de klant.","registratiedatum":"2026-12-07T08:57:52.569084Z","indicatieMachtiging":"","contactpersoonRol":{"emailadres":"","functie":"","telefoonnummer":"","naam":""},"statussen":[],"beginGeldigheid":null,"eindeGeldigheid":null,"betrokkeneIdentificatie":{"identificatie":"employee-123","achternaam":"","voorletters":"","voorvoegselAchternaam":""}}'
+      string: '{"url":"http://localhost:8003/zaken/api/v1/rollen/3b4526ae-b1f2-4205-8e1c-32f3fb288b4f","uuid":"3b4526ae-b1f2-4205-8e1c-32f3fb288b4f","zaak":"http://localhost:8003/zaken/api/v1/zaken/50df0e14-bc2b-4c98-b708-91a19847931e","betrokkene":"","betrokkeneType":"medewerker","afwijkendeNaamBetrokkene":"","roltype":"http://localhost:8003/catalogi/api/v1/roltypen/7f1887e8-bf22-47e7-ae52-ed6848d7e70e","omschrijving":"Baliemedewerker","omschrijvingGeneriek":"klantcontacter","roltoelichting":"Medewerker
+        die de zaak registreerde voor de klant.","registratiedatum":"2026-12-10T08:08:30.590664Z","indicatieMachtiging":"","contactpersoonRol":{"emailadres":"","functie":"","telefoonnummer":"","naam":""},"statussen":[],"beginGeldigheid":null,"eindeGeldigheid":null,"betrokkeneIdentificatie":{"identificatie":"employee-123","achternaam":"","voorletters":"","voorvoegselAchternaam":""}}'
     headers:
       API-version:
       - 1.5.1
@@ -641,18 +641,18 @@ interactions:
       Content-Length:
       - '871'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/zaken/api/v1/rollen/55116438-8aec-46cb-a537-149d145589cc
+      - http://localhost:8003/zaken/api/v1/rollen/3b4526ae-b1f2-4205-8e1c-32f3fb288b4f
       Referrer-Policy:
       - same-origin
       Vary:
@@ -688,12 +688,12 @@ interactions:
       Content-Length:
       - '1343'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -710,9 +710,9 @@ interactions:
       code: 200
       message: OK
 - request:
-    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/10a4d097-9fbb-4063-af25-b883bc6b9d44",
+    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/50df0e14-bc2b-4c98-b708-91a19847931e",
       "statustype": "http://localhost:8003/catalogi/api/v1/statustypen/6443ac1a-04a1-4335-9db2-5f3c998dbb34",
-      "datumStatusGezet": "2026-12-07T08:57:52.689106+00:00", "statustoelichting":
+      "datumStatusGezet": "2026-12-10T08:08:30.630425+00:00", "statustoelichting":
       ""}'
     headers:
       Accept:
@@ -731,7 +731,7 @@ interactions:
     uri: http://localhost:8003/zaken/api/v1/statussen
   response:
     body:
-      string: '{"url":"http://localhost:8003/zaken/api/v1/statussen/5b04ee88-4234-4b2b-9867-09993586562b","uuid":"5b04ee88-4234-4b2b-9867-09993586562b","zaak":"http://localhost:8003/zaken/api/v1/zaken/10a4d097-9fbb-4063-af25-b883bc6b9d44","statustype":"http://localhost:8003/catalogi/api/v1/statustypen/6443ac1a-04a1-4335-9db2-5f3c998dbb34","datumStatusGezet":"2026-12-07T08:57:52.689106Z","statustoelichting":"","indicatieLaatstGezetteStatus":true,"gezetdoor":null,"zaakinformatieobjecten":[]}'
+      string: '{"url":"http://localhost:8003/zaken/api/v1/statussen/ae8050fa-65e4-41ff-a939-1671fb7712d1","uuid":"ae8050fa-65e4-41ff-a939-1671fb7712d1","zaak":"http://localhost:8003/zaken/api/v1/zaken/50df0e14-bc2b-4c98-b708-91a19847931e","statustype":"http://localhost:8003/catalogi/api/v1/statustypen/6443ac1a-04a1-4335-9db2-5f3c998dbb34","datumStatusGezet":"2026-12-10T08:08:30.630425Z","statustoelichting":"","indicatieLaatstGezetteStatus":true,"gezetdoor":null,"zaakinformatieobjecten":[]}'
     headers:
       API-version:
       - 1.5.1
@@ -740,18 +740,18 @@ interactions:
       Content-Length:
       - '479'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/zaken/api/v1/statussen/5b04ee88-4234-4b2b-9867-09993586562b
+      - http://localhost:8003/zaken/api/v1/statussen/ae8050fa-65e4-41ff-a939-1671fb7712d1
       Referrer-Policy:
       - same-origin
       Vary:
@@ -775,12 +775,12 @@ interactions:
       User-Agent:
       - python-requests/2.34.2
     method: GET
-    uri: http://localhost:8003/zaken/api/v1/rollen?zaak=http%3A%2F%2Flocalhost%3A8003%2Fzaken%2Fapi%2Fv1%2Fzaken%2F10a4d097-9fbb-4063-af25-b883bc6b9d44
+    uri: http://localhost:8003/zaken/api/v1/rollen?zaak=http%3A%2F%2Flocalhost%3A8003%2Fzaken%2Fapi%2Fv1%2Fzaken%2F50df0e14-bc2b-4c98-b708-91a19847931e
   response:
     body:
-      string: '{"count":2,"next":null,"previous":null,"results":[{"url":"http://localhost:8003/zaken/api/v1/rollen/55116438-8aec-46cb-a537-149d145589cc","uuid":"55116438-8aec-46cb-a537-149d145589cc","zaak":"http://localhost:8003/zaken/api/v1/zaken/10a4d097-9fbb-4063-af25-b883bc6b9d44","betrokkene":"","betrokkeneType":"medewerker","afwijkendeNaamBetrokkene":"","roltype":"http://localhost:8003/catalogi/api/v1/roltypen/7f1887e8-bf22-47e7-ae52-ed6848d7e70e","omschrijving":"Baliemedewerker","omschrijvingGeneriek":"klantcontacter","roltoelichting":"Medewerker
-        die de zaak registreerde voor de klant.","registratiedatum":"2026-12-07T08:57:52.569084Z","indicatieMachtiging":"","contactpersoonRol":{"emailadres":"","functie":"","telefoonnummer":"","naam":""},"statussen":[],"beginGeldigheid":null,"eindeGeldigheid":null,"betrokkeneIdentificatie":{"identificatie":"employee-123","achternaam":"","voorletters":"","voorvoegselAchternaam":""}},{"url":"http://localhost:8003/zaken/api/v1/rollen/5b92f9a4-247d-42bb-ba10-b32b4f01ec3a","uuid":"5b92f9a4-247d-42bb-ba10-b32b4f01ec3a","zaak":"http://localhost:8003/zaken/api/v1/zaken/10a4d097-9fbb-4063-af25-b883bc6b9d44","betrokkene":"","betrokkeneType":"natuurlijk_persoon","afwijkendeNaamBetrokkene":"","roltype":"http://localhost:8003/catalogi/api/v1/roltypen/43e8026c-8abd-4b29-8a4c-ac2a37bc6f5b","omschrijving":"Initiator","omschrijvingGeneriek":"initiator","roltoelichting":"inzender
-        formulier","registratiedatum":"2026-12-07T08:57:52.393014Z","indicatieMachtiging":"","contactpersoonRol":{"emailadres":"","functie":"","telefoonnummer":"","naam":""},"statussen":[],"beginGeldigheid":null,"eindeGeldigheid":null,"betrokkeneIdentificatie":{"inpBsn":"123456782","anpIdentificatie":"","inpA_nummer":"","geslachtsnaam":"","voorvoegselGeslachtsnaam":"","voorletters":"","voornamen":"","geslachtsaanduiding":"","geboortedatum":"","verblijfsadres":null,"subVerblijfBuitenland":null},"authenticatieContext":null}]}'
+      string: '{"count":2,"next":null,"previous":null,"results":[{"url":"http://localhost:8003/zaken/api/v1/rollen/3b4526ae-b1f2-4205-8e1c-32f3fb288b4f","uuid":"3b4526ae-b1f2-4205-8e1c-32f3fb288b4f","zaak":"http://localhost:8003/zaken/api/v1/zaken/50df0e14-bc2b-4c98-b708-91a19847931e","betrokkene":"","betrokkeneType":"medewerker","afwijkendeNaamBetrokkene":"","roltype":"http://localhost:8003/catalogi/api/v1/roltypen/7f1887e8-bf22-47e7-ae52-ed6848d7e70e","omschrijving":"Baliemedewerker","omschrijvingGeneriek":"klantcontacter","roltoelichting":"Medewerker
+        die de zaak registreerde voor de klant.","registratiedatum":"2026-12-10T08:08:30.590664Z","indicatieMachtiging":"","contactpersoonRol":{"emailadres":"","functie":"","telefoonnummer":"","naam":""},"statussen":[],"beginGeldigheid":null,"eindeGeldigheid":null,"betrokkeneIdentificatie":{"identificatie":"employee-123","achternaam":"","voorletters":"","voorvoegselAchternaam":""}},{"url":"http://localhost:8003/zaken/api/v1/rollen/e5d7e166-b112-4230-94f5-80b9e284513f","uuid":"e5d7e166-b112-4230-94f5-80b9e284513f","zaak":"http://localhost:8003/zaken/api/v1/zaken/50df0e14-bc2b-4c98-b708-91a19847931e","betrokkene":"","betrokkeneType":"natuurlijk_persoon","afwijkendeNaamBetrokkene":"","roltype":"http://localhost:8003/catalogi/api/v1/roltypen/43e8026c-8abd-4b29-8a4c-ac2a37bc6f5b","omschrijving":"Initiator","omschrijvingGeneriek":"initiator","roltoelichting":"inzender
+        formulier","registratiedatum":"2026-12-10T08:08:30.520380Z","indicatieMachtiging":"","contactpersoonRol":{"emailadres":"","functie":"","telefoonnummer":"","naam":""},"statussen":[],"beginGeldigheid":null,"eindeGeldigheid":null,"betrokkeneIdentificatie":{"inpBsn":"123456782","anpIdentificatie":"","inpA_nummer":"","geslachtsnaam":"","voorvoegselGeslachtsnaam":"","voorletters":"","voornamen":"","geslachtsaanduiding":"","geboortedatum":"","verblijfsadres":null,"subVerblijfBuitenland":null},"authenticatieContext":null}]}'
     headers:
       API-version:
       - 1.5.1
@@ -789,12 +789,12 @@ interactions:
       Content-Length:
       - '1933'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:

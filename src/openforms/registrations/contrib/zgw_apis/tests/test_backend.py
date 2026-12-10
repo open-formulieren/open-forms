@@ -3826,8 +3826,9 @@ class CaseObjectsTests(BaseRegistrationTestCase):
         self.addCleanup(client.close)
         plugin = ZGWRegistration("zgw")
         pre_registration_result = plugin.pre_register_submission(submission, options)
+        assert pre_registration_result.data is not None
         assert submission.registration_result is not None
-        submission.registration_result.update(pre_registration_result.data)  # type: ignore
+        submission.registration_result.update(pre_registration_result.data)
         submission.save()
 
         # perform the actual registration
@@ -3836,7 +3837,9 @@ class CaseObjectsTests(BaseRegistrationTestCase):
 
         self.assertEqual(len(result["zaakobjecten"]), 2)
         # verify the created case objects
-        zaakobjecten = client.get("zaakobjecten").json()
+        zaakobjecten = client.get(
+            "zaakobjecten", params={"zaak": pre_registration_result.data["zaak"]["url"]}
+        ).json()
         partial_zaakobjecten = glom(
             zaakobjecten["results"],
             [

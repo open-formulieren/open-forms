@@ -5,8 +5,8 @@ interactions:
       \   <soapenv:Header>\n        \n\n    </soapenv:Header>\n    <soapenv:Body>\n
       \       \n\n<ZKN:genereerZaakIdentificatie_Di02 xmlns:ZKN=\"http://www.egem.nl/StUF/sector/zkn/0310\">\n
       \   <ZKN:stuurgegevens>\n        <StUF:berichtcode>Di02</StUF:berichtcode>\n
-      \       <StUF:zender>\n    <StUF:organisatie>zender_organisatie-0</StUF:organisatie>\n<StUF:applicatie>zender_applicatie-0</StUF:applicatie>\n<StUF:administratie>zender_administratie-0</StUF:administratie>\n<StUF:gebruiker>zender_gebruiker-0</StUF:gebruiker>\n\n</StUF:zender>\n<StUF:ontvanger>\n
-      \   <StUF:organisatie>ontvanger_organisatie-0</StUF:organisatie>\n<StUF:applicatie>ontvanger_applicatie-0</StUF:applicatie>\n<StUF:administratie>ontvanger_administratie-0</StUF:administratie>\n<StUF:gebruiker>ontvanger_gebruiker-0</StUF:gebruiker>\n\n</StUF:ontvanger>\n<StUF:referentienummer>94af9848-7340-46e0-b9ba-3d03a8b4f7bc</StUF:referentienummer>\n<StUF:tijdstipBericht>20261127130451</StUF:tijdstipBericht>\n\n
+      \       <StUF:zender>\n    <StUF:organisatie>zender_organisatie-11</StUF:organisatie>\n<StUF:applicatie>zender_applicatie-11</StUF:applicatie>\n<StUF:administratie>zender_administratie-11</StUF:administratie>\n<StUF:gebruiker>zender_gebruiker-11</StUF:gebruiker>\n\n</StUF:zender>\n<StUF:ontvanger>\n
+      \   <StUF:organisatie>ontvanger_organisatie-11</StUF:organisatie>\n<StUF:applicatie>ontvanger_applicatie-11</StUF:applicatie>\n<StUF:administratie>ontvanger_administratie-11</StUF:administratie>\n<StUF:gebruiker>ontvanger_gebruiker-11</StUF:gebruiker>\n\n</StUF:ontvanger>\n<StUF:referentienummer>8e9b2bbc-3537-4753-9b93-755a62a5b1d1</StUF:referentienummer>\n<StUF:tijdstipBericht>20261210080213</StUF:tijdstipBericht>\n\n
       \       <StUF:functie>genereerZaakidentificatie</StUF:functie>\n    </ZKN:stuurgegevens>\n</ZKN:genereerZaakIdentificatie_Di02>\n\n
       \   </soapenv:Body>\n</soapenv:Envelope>\n"
     headers:
@@ -17,7 +17,7 @@ interactions:
       Connection:
       - keep-alive
       Content-Length:
-      - '1336'
+      - '1344'
       Content-Type:
       - application/soap+xml
       SOAPAction:
@@ -39,7 +39,7 @@ interactions:
         \               </StUF:ontvanger>\n                <StUF:tijdstipBericht>20210520125824</StUF:tijdstipBericht>\n
         \               <StUF:functie>genereerZaakidentificatie</StUF:functie>\n            </ZKN:stuurgegevens>\n
         \           <ZKN:melding>melding</ZKN:melding>\n            <ZKN:zaak StUF:entiteittype=\"ZAK\"
-        StUF:functie=\"entiteit\">\n                <ZKN:identificatie>82015349d13683b1</ZKN:identificatie>\n
+        StUF:functie=\"entiteit\">\n                <ZKN:identificatie>b4453f8e6bc2ea1c</ZKN:identificatie>\n
         \           </ZKN:zaak>\n        </ZKN:genereerZaakIdentificatie_Du02>\n    </soapenv:Body>\n</soapenv:Envelope>\n\n"
     headers:
       Connection:
@@ -49,7 +49,7 @@ interactions:
       Content-Type:
       - text/xml
       Date:
-      - Fri, 27 Nov 2026 13:04:51 GMT
+      - Thu, 10 Dec 2026 08:02:13 GMT
       Server:
       - Werkzeug/3.1.9 Python/3.12.16
     status:
