@@ -89,6 +89,14 @@ class CategoriesAuthTest(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
+    def test_cannot_access_detail_without_session_or_token(self):
+        category = Category.add_root(name="foo")
+
+        url = reverse("api:categories-detail", args=[category.uuid])
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
     def test_can_access_with_session(self):
         user = UserFactory.create(user_permissions=["forms.view_category"])
         self.client.force_authenticate(user=user)
