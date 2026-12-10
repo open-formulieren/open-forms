@@ -926,6 +926,7 @@ class SubmissionCompletionTests(SubmissionsMixin, APITestCase):
         response = self.client.post(endpoint, {"privacy_policy_accepted": True})
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
+    @tag("gh-7002")
     def test_submission_with_default_hidden_field_in_default_hidden_fieldset(self):
         submission = SubmissionFactory.create(
             form__generate_minimal_setup=True,
