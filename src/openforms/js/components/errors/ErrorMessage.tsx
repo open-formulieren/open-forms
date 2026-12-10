@@ -1,9 +1,10 @@
-import PropTypes from 'prop-types';
-import React from 'react';
+import {ErrorIcon} from '@/components/admin/icons';
 
-import {ErrorIcon} from 'components/admin/icons';
+interface ErrorMessageProps {
+  children: React.ReactNode;
+}
 
-const ErrorMessage = ({children}) => {
+const ErrorMessage: React.FC<ErrorMessageProps> = ({children}) => {
   if (!children) return null;
   return (
     <div className="error-message" role="alert">
@@ -13,10 +14,6 @@ const ErrorMessage = ({children}) => {
       <div className="error-message__children">{children}</div>
     </div>
   );
-};
-
-ErrorMessage.propTypes = {
-  children: PropTypes.node,
 };
 
 export default ErrorMessage;
