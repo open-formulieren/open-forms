@@ -5,7 +5,7 @@ const LazyJSONEditor = lazy(async () => {
   return {default: monacoJsonEditor.JSONEditor};
 });
 
-const JSONEditor = props => (
+const JSONEditor: React.FC<React.ComponentProps<typeof LazyJSONEditor>> = props => (
   <Suspense fallback="Loading editor...">
     <LazyJSONEditor {...props} />
   </Suspense>
