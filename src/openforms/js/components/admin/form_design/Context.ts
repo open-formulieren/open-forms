@@ -218,4 +218,11 @@ const APIContext = React.createContext<APIContextType>({
 });
 APIContext.displayName = 'APIContext';
 
-export {APIContext, FormContext, FormLogicContext, TinyMceContext, FeatureFlagsContext};
+export {
+  APIContext,
+  FormContext,
+  FormLogicContext,
+  TinyMceContext,
+  FeatureFlagsContext,
+  FormContextType,
+};

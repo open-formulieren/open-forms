@@ -1,24 +1,40 @@
 import {Formik} from 'formik';
-import PropTypes from 'prop-types';
-import React, {useContext} from 'react';
+import {useContext} from 'react';
 import {FormattedMessage, useIntl} from 'react-intl';
 
-import {FormContext} from 'components/admin/form_design/Context';
-import {SubmitAction} from 'components/admin/forms/ActionButton';
-import Fieldset from 'components/admin/forms/Fieldset';
-import FormRow from 'components/admin/forms/FormRow';
-import SubmitRow from 'components/admin/forms/SubmitRow';
-import {FormModal} from 'components/admin/modals';
+import {FormContext} from '@/components/admin/form_design/Context';
+import {SubmitAction} from '@/components/admin/forms/ActionButton';
+import Fieldset from '@/components/admin/forms/Fieldset';
+import FormRow from '@/components/admin/forms/FormRow';
+import SubmitRow from '@/components/admin/forms/SubmitRow';
+import {FormModal} from '@/components/admin/modals';
 
 import AdditionalFormConfigurationField from './AdditionalFormConfigurationField';
 import FormConfigurationField from './FormConfigurationField';
 import RemoveSensitiveContentField from './RemoveSensitiveContentField';
+import type {AdditionalFormConfigurationTypes, FormConfigurationTypes} from './types';
 import {
   useAdditionalFormConfigurationOptions,
   useFormConfigurationOptions,
 } from './useExportOptions';
 
-const ExportOptionsModal = ({isOpen, onSubmit, onCloseModal}) => {
+type FormExportOptions = {
+  removeSensitiveContent: boolean;
+  formConfiguration: FormConfigurationTypes[];
+  additionalFormConfiguration: AdditionalFormConfigurationTypes[];
+};
+
+interface ExportOptionsModalProps {
+  isOpen: boolean;
+  onSubmit: (exportOptions: FormExportOptions) => void;
+  onCloseModal: () => void;
+}
+
+const ExportOptionsModal: React.FC<ExportOptionsModalProps> = ({
+  isOpen,
+  onSubmit,
+  onCloseModal,
+}) => {
   const {form, registrationBackends, components, formVariables} = useContext(FormContext);
   const intl = useIntl();
   const formConfigurationOptions = useFormConfigurationOptions(
@@ -46,7 +62,7 @@ const ExportOptionsModal = ({isOpen, onSubmit, onCloseModal}) => {
       closeModal={onCloseModal}
       extraModifiers={['large']}
     >
-      <Formik
+      <Formik<FormExportOptions>
         initialValues={{
           removeSensitiveContent: true,
           formConfiguration: formConfigurationOptions,
@@ -118,12 +134,6 @@ const ExportOptionsModal = ({isOpen, onSubmit, onCloseModal}) => {
       </Formik>
     </FormModal>
   );
-};
-
-ExportOptionsModal.prototype = {
-  isOpen: PropTypes.bool.isRequired,
-  onSubmit: PropTypes.func.isRequired,
-  onCloseModal: PropTypes.func.isRequired,
 };
 
 export default ExportOptionsModal;

@@ -1,3 +1,5 @@
+import type {FormContextType} from '@/components/admin/form_design/Context';
+
 /**
  * Get a list of options that should be included in the form configuration. These options
  * represent key parts of the form configuration.
@@ -10,7 +12,11 @@
  * @param {Object[]} formVariables The form variables configured for the form
  * @returns {String[]} A list of form configuration options available for export
  */
-export const useFormConfigurationOptions = (form, registrationBackends, formVariables) => {
+export const useFormConfigurationOptions = (
+  form: FormContextType['form'],
+  registrationBackends,
+  formVariables
+) => {
   const {authBackends, payment} = form;
 
   const hasRegistrationBackends = registrationBackends.length > 0;
