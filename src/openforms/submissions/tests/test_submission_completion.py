@@ -926,6 +926,92 @@ class SubmissionCompletionTests(SubmissionsMixin, APITestCase):
         response = self.client.post(endpoint, {"privacy_policy_accepted": True})
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
+    def test_submission_with_default_hidden_field_in_default_hidden_fieldset(self):
+        submission = SubmissionFactory.create(
+            form__generate_minimal_setup=True,
+            form__formstep__form_definition__configuration={
+                "components": [
+                    {
+                        "type": "textfield",
+                        "key": "showFieldset",
+                        "label": "Show fieldset?",
+                    },
+                    {
+                        "type": "fieldset",
+                        "key": "fieldset",
+                        "label": "Fieldset",
+                        "hidden": True,
+                        "components": [
+                            {
+                                "type": "textfield",
+                                "key": "showNextQuestion",
+                                "label": "Show next question?",
+                            },
+                            {
+                                "type": "textfield",
+                                "key": "blockNextStep",
+                                "label": "Block next step?",
+                                "hidden": True,
+                            },
+                        ],
+                    },
+                ]
+            },
+        )
+        FormLogicFactory.create(
+            form=submission.form,
+            json_logic_trigger={"==": [{"var": "showFieldset"}, "yes"]},
+            actions=[
+                {
+                    "component": "fieldset",
+                    "action": {
+                        "type": "property",
+                        "property": {"value": "hidden", "type": "bool"},
+                        "state": False,
+                    },
+                }
+            ],
+        )
+        FormLogicFactory.create(
+            form=submission.form,
+            json_logic_trigger={"==": [{"var": "showNextQuestion"}, "yes"]},
+            actions=[
+                {
+                    "component": "blockNextStep",
+                    "action": {
+                        "type": "property",
+                        "property": {"value": "hidden", "type": "bool"},
+                        "state": False,
+                    },
+                }
+            ],
+        )
+        FormLogicFactory.create(
+            form=submission.form,
+            json_logic_trigger={"!=": [{"var": "blockNextStep"}, "no"]},
+            actions=[
+                {
+                    "form_step_uuid": str(submission.form.formstep_set.get().uuid),
+                    "action": {"type": "disable-next"},
+                }
+            ],
+        )
+        SubmissionStepFactory.create(
+            submission=submission,
+            form_step=submission.form.formstep_set.get(),
+            data={
+                "showFieldset": "yes",
+                "showNextQuestion": "yes",
+                "blockNextStep": "no",
+            },
+        )
+        submission.form.apply_logic_analysis()
+        self._add_submission_to_session(submission)
+        endpoint = reverse("api:submission-complete", kwargs={"uuid": submission.uuid})
+
+        response = self.client.post(endpoint, {"privacy_policy_accepted": True})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
 
 @temp_private_root()
 class SetSubmissionPriceOnCompletionTests(SubmissionsMixin, APITestCase):
