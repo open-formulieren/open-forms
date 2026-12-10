@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 
 from freezegun import freeze_time
 from privates.test import temp_private_root
+from unittest_parametrize import ParametrizedTestCase, parametrize
 
 from openforms.authentication.service import AuthAttribute
 from openforms.config.models import GlobalConfiguration
@@ -31,7 +32,7 @@ from .factories import SubmissionFactory, SubmissionStepFactory
 
 @temp_private_root()
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True, LANGUAGE_CODE="en")
-class TaskOrchestrationPostSubmissionEventTests(TestCase):
+class TaskOrchestrationPostSubmissionEventTests(ParametrizedTestCase, TestCase):
     def test_submission_completed_cosign_and_payment_not_needed(self):
         # The registration should happen since we are not waiting on payment/cosign
         submission = SubmissionFactory.from_components(
@@ -1389,6 +1390,339 @@ class TaskOrchestrationPostSubmissionEventTests(TestCase):
         submission.refresh_from_db()
         # Registration status should still be pending, as cosign is missing
         self.assertEqual(submission.registration_status, RegistrationStatuses.pending)
+
+    @tag("gh-6961")
+    def test_hidden_profile_component_should_not_break_submission_completion(self):
+        submission = SubmissionFactory.from_components(
+            components_list=[
+                {
+                    "key": "profile",
+                    "label": "Profile",
+                    "type": "customerProfile",
+                    "digitalAddressTypes": ["email", "phoneNumber"],
+                    "shouldUpdateCustomerData": False,
+                    "hidden": True,
+                },
+                {
+                    "key": "textfield",
+                    "type": "textfield",
+                    "label": "Textfield",
+                },
+            ],
+            submitted_data={"textfield": "foo"},
+            language_code="en",
+            completed_not_preregistered=True,
+        )
+
+        with (
+            patch(
+                "openforms.formio.components.custom.CustomerProfile.pre_registration_hook",
+                return_value={},
+            ) as mock_profile_pre_registration_hook,
+        ):
+            on_post_submission_event(submission.id, PostSubmissionEvents.on_completion)
+
+        # The profile component should not be included in the pre-registration hook
+        mock_profile_pre_registration_hook.assert_not_called()
+
+        submission.refresh_from_db()
+        assert SubmissionReport.objects.filter(submission=submission).exists()
+        self.assertEqual(submission.registration_status, RegistrationStatuses.success)
+
+    @tag("gh-6961")
+    def test_conditionally_hidden_profile_component_should_not_break_submission_completion(
+        self,
+    ):
+        submission = SubmissionFactory.from_components(
+            components_list=[
+                {
+                    "key": "profile",
+                    "label": "Profile",
+                    "type": "customerProfile",
+                    "digitalAddressTypes": ["email", "phoneNumber"],
+                    "shouldUpdateCustomerData": False,
+                    "hidden": False,
+                    "conditional": {
+                        "show": False,
+                        "when": "textfield",
+                        "eq": "foo",
+                    },
+                },
+                {
+                    "key": "textfield",
+                    "type": "textfield",
+                    "label": "Textfield",
+                },
+            ],
+            submitted_data={"textfield": "foo"},
+            language_code="en",
+            completed_not_preregistered=True,
+        )
+
+        with (
+            patch(
+                "openforms.formio.components.custom.CustomerProfile.pre_registration_hook",
+                return_value={},
+            ) as mock_profile_pre_registration_hook,
+        ):
+            on_post_submission_event(submission.id, PostSubmissionEvents.on_completion)
+
+        # The profile component should not be included in the pre-registration hook
+        mock_profile_pre_registration_hook.assert_not_called()
+
+        submission.refresh_from_db()
+        assert SubmissionReport.objects.filter(submission=submission).exists()
+        self.assertEqual(submission.registration_status, RegistrationStatuses.success)
+
+    @tag("gh-6961")
+    def test_conditionally_hidden_with_logic_profile_component_should_not_break_submission_completion(
+        self,
+    ):
+        submission = SubmissionFactory.from_components(
+            components_list=[
+                {
+                    "key": "profile",
+                    "label": "Profile",
+                    "type": "customerProfile",
+                    "digitalAddressTypes": ["email", "phoneNumber"],
+                    "shouldUpdateCustomerData": False,
+                    "conditional": {
+                        "show": False,
+                        "when": "textfield",
+                        "eq": "foo",
+                    },
+                },
+                {
+                    "key": "textfield",
+                    "type": "textfield",
+                    "label": "Textfield",
+                },
+            ],
+            submitted_data={"textfield": "bar"},
+            language_code="en",
+            completed_not_preregistered=True,
+        )
+        # Logic that changes the value of `textfield`, which in turn makes the `profile`
+        # component hidden.
+        FormLogicFactory.create(
+            form=submission.form,
+            json_logic_trigger=True,
+            actions=[
+                {
+                    "variable": "textfield",
+                    "action": {
+                        "type": LogicActionTypes.variable,
+                        "value": "foo",
+                    },
+                },
+            ],
+        )
+        submission.form.apply_logic_analysis()
+
+        with (
+            patch(
+                "openforms.formio.components.custom.CustomerProfile.pre_registration_hook",
+                return_value={},
+            ) as mock_profile_pre_registration_hook,
+        ):
+            on_post_submission_event(submission.id, PostSubmissionEvents.on_completion)
+
+        # The profile component should not be included in the pre-registration hook
+        mock_profile_pre_registration_hook.assert_not_called()
+
+        submission.refresh_from_db()
+        assert SubmissionReport.objects.filter(submission=submission).exists()
+        self.assertEqual(submission.registration_status, RegistrationStatuses.success)
+
+    @tag("gh-6961")
+    def test_logically_hidden_profile_component_should_not_break_submission_completion(
+        self,
+    ):
+        submission = SubmissionFactory.from_components(
+            components_list=[
+                {
+                    "key": "profile",
+                    "label": "Profile",
+                    "type": "customerProfile",
+                    "digitalAddressTypes": ["email", "phoneNumber"],
+                    "shouldUpdateCustomerData": False,
+                },
+                {
+                    "key": "textfield",
+                    "type": "textfield",
+                    "label": "Textfield",
+                },
+            ],
+            submitted_data={"textfield": "foo"},
+            language_code="en",
+            completed_not_preregistered=True,
+        )
+        FormLogicFactory.create(
+            form=submission.form,
+            json_logic_trigger=True,
+            actions=[
+                {
+                    "action": {
+                        "type": LogicActionTypes.property,
+                        "property": {
+                            "type": PropertyTypes.bool,
+                            "value": "hidden",
+                        },
+                        "state": True,
+                    },
+                    "component": "profile",
+                }
+            ],
+        )
+        submission.form.apply_logic_analysis()
+
+        with (
+            patch(
+                "openforms.formio.components.custom.CustomerProfile.pre_registration_hook",
+                return_value={},
+            ) as mock_profile_pre_registration_hook,
+        ):
+            on_post_submission_event(submission.id, PostSubmissionEvents.on_completion)
+
+        # The profile component should not be included in the pre-registration hook
+        mock_profile_pre_registration_hook.assert_not_called()
+
+        submission.refresh_from_db()
+        assert SubmissionReport.objects.filter(submission=submission).exists()
+        self.assertEqual(submission.registration_status, RegistrationStatuses.success)
+
+    @tag("gh-6961")
+    def test_logically_hidden_profile_component_multiple_form_steps_should_not_break_submission_completion(
+        self,
+    ):
+        submission = SubmissionFactory.create(
+            completed_not_preregistered=True,
+            language_code="en",
+        )
+
+        # Form step 1. The profile component gets hidden using form logic
+        form_step = FormStepFactory.create(
+            form=submission.form,
+            form_definition__configuration={
+                "components": [
+                    {
+                        "key": "profile",
+                        "label": "Profile",
+                        "type": "customerProfile",
+                        "digitalAddressTypes": ["email", "phoneNumber"],
+                        "shouldUpdateCustomerData": False,
+                    },
+                    {
+                        "key": "textfield",
+                        "type": "textfield",
+                        "label": "Textfield",
+                    },
+                ]
+            },
+        )
+        SubmissionStepFactory.create(
+            submission=submission,
+            form_step=form_step,
+            data={"textfield": "foo"},
+        )
+
+        # Form step 2. Just a filler step
+        form_step2 = FormStepFactory.create(
+            form=submission.form,
+            form_definition__configuration={
+                "components": [
+                    {
+                        "key": "textfield2",
+                        "type": "textfield",
+                        "label": "Textfield",
+                    },
+                ]
+            },
+        )
+        SubmissionStepFactory.create(
+            submission=submission, form_step=form_step2, data={"textfield2": "bar"}
+        )
+
+        # Form logic to hide the profile component from form step 1.
+        FormLogicFactory.create(
+            form=submission.form,
+            json_logic_trigger=True,
+            actions=[
+                {
+                    "action": {
+                        "type": LogicActionTypes.property,
+                        "property": {
+                            "type": PropertyTypes.bool,
+                            "value": "hidden",
+                        },
+                        "state": True,
+                    },
+                    "component": "profile",
+                }
+            ],
+        )
+        submission.form.apply_logic_analysis()
+
+        with (
+            patch(
+                "openforms.formio.components.custom.CustomerProfile.pre_registration_hook",
+                return_value={},
+            ) as mock_profile_pre_registration_hook,
+        ):
+            on_post_submission_event(submission.id, PostSubmissionEvents.on_completion)
+
+        # The profile component should not be included in the pre-registration hook
+        mock_profile_pre_registration_hook.assert_not_called()
+
+        submission.refresh_from_db()
+        assert SubmissionReport.objects.filter(submission=submission).exists()
+        self.assertEqual(submission.registration_status, RegistrationStatuses.success)
+
+    @parametrize(
+        "data",
+        [
+            {
+                "profile": [
+                    {"address": "john@smith.org", "type": "email"},
+                    {"address": "0612345678", "type": "phoneNumber"},
+                ]
+            },
+            {"profile": []},
+        ],
+    )
+    @tag("gh-6961")
+    def test_visible_profile_component_should_be_picked_up_by_pre_registration_hook(
+        self,
+        data,
+    ):
+        submission = SubmissionFactory.from_components(
+            components_list=[
+                {
+                    "key": "profile",
+                    "label": "Profile",
+                    "type": "customerProfile",
+                    "digitalAddressTypes": ["email", "phoneNumber"],
+                    "shouldUpdateCustomerData": False,
+                },
+            ],
+            submitted_data=data,
+            language_code="en",
+            completed_not_preregistered=True,
+        )
+
+        with (
+            patch(
+                "openforms.formio.components.custom.CustomerProfile.pre_registration_hook",
+                return_value={},
+            ) as mock_profile_pre_registration_hook,
+        ):
+            on_post_submission_event(submission.id, PostSubmissionEvents.on_completion)
+
+        mock_profile_pre_registration_hook.assert_called_once()
+
+        submission.refresh_from_db()
+        assert SubmissionReport.objects.filter(submission=submission).exists()
+        self.assertEqual(submission.registration_status, RegistrationStatuses.success)
 
 
 @temp_private_root()

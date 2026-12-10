@@ -21,7 +21,7 @@ Globally, the various actions and plugin categories are processed in order:
 #. Pre-registration step. Each :ref:`registration plugin <developers_registration_plugins>` can perform
    pre-registration task, like for example generating and setting a submission reference ID. If no registration backend
    is configured, then an internal ID is generated and set on the submission.
-#. Component pre-registration step. A group of tasks run in parallel for all components that implement the
+#. Component pre-registration step. A group of tasks run in parallel for all visible components that implement the
    :ref:`pre-registration hook <developers_backend_core_formio_pre_registration>`. The results are processed
    after all component pre-registration tasks are completed.
 #. A PDF is created that the user can download.
@@ -60,7 +60,7 @@ This method schedules the following tasks/chains:
     following tasks in parallel:
 
     - :meth:`openforms.registrations.tasks.execute_component_pre_registration`, one for each
-      component implementing
+      visible component implementing
       :ref:`pre-registration hook <developers_backend_core_formio_pre_registration>`
 
   - :meth:`openforms.registrations.tasks.process_component_pre_registration`
