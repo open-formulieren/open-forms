@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import {useState} from 'react';
-import {useGlobalState} from 'state-pool';
+import {useState as useGlobalState} from 'state-pool';
 
 import JSONEditor from 'components/JSONEditor';
 import {currentTheme} from 'utils/theme';

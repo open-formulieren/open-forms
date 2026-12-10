@@ -42,7 +42,7 @@
     "feelin": "^3.1.0",
     "flatpickr": "^4.6.9",
     "formik": "^2.2.9",
-    "immer": "^9.0.6",
+    "immer": "^11.2.14",
     "json-logic-js": "^2.0.1",
     "leaflet": "^1.7.1",
     "lodash-es": "^4.18.1",
@@ -57,8 +57,8 @@
     "react-select": "^5.8.0",
     "react-tabs": "^6.0.2",
     "react-use": "^17.2.4",
-    "state-pool": "^0.7.1",
-    "use-immer": "^0.9.0"
+    "state-pool": "^0.10.2",
+    "use-immer": "^0.11.0"
   },
   "devDependencies": {
     "@babel/core": "^7.12.16",
@@ -71,6 +71,7 @@
     "@storybook/addon-links": "10.6.7",
     "@storybook/addon-vitest": "10.6.7",
     "@storybook/react-vite": "10.6.7",
+    "@types/lodash-es": "^4.17.12",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "@types/react-modal": "^3.16.3",

@@ -1,12 +1,13 @@
 import {createRoot} from 'react-dom/client';
 import ReactModal from 'react-modal';
 
+import SessionStatus from '@/components/admin/SessionStatus';
+import {TinyMceContext} from '@/components/admin/form_design/Context';
+
 import AppWrapper, {getWrapperProps} from './AppWrapper';
-import SessionStatus from './SessionStatus';
 import './design_token_values';
 import setE2EMarker from './e2e-marker';
 import './form-category';
-import {TinyMceContext} from './form_design/Context';
 import {FormCreationForm} from './form_design/form-creation-form';
 import FormVersionsTable from './form_versions/FormVersionsTable';
 import './plugin_configuration';

@@ -4,7 +4,7 @@ import {isEqual} from 'lodash';
 import PropTypes from 'prop-types';
 import {useEffect, useRef, useState} from 'react';
 import {useIntl} from 'react-intl';
-import {useGlobalState} from 'state-pool';
+import {useState as useGlobalState} from 'state-pool';
 
 import JSONEditor from 'components/JSONEditor';
 import jsonPropTypeValidator from 'utils/JsonPropTypeValidator';
