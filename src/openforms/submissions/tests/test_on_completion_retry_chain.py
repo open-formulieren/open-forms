@@ -48,6 +48,7 @@ class OnCompletionRetryFailedUpdatePaymentStatusTests(TestCase):
                 "document_type_description": "Attachment Informatieobjecttype",
                 "objects_api_group": None,
             },
+            form__with_product=True,
             form__payment_backend="worldline",
             registration_result={
                 "zaak": {
@@ -104,6 +105,7 @@ class OnCompletionRetryFailedUpdatePaymentStatusTests(TestCase):
                 "document_type_description": "Attachment Informatieobjecttype",
                 "objects_api_group": None,
             },
+            form__with_product=True,
             form__payment_backend="worldline",
             registration_result={
                 "zaak": {

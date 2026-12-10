@@ -170,6 +170,7 @@ class SubmissionReadPaymentInformationTests(SubmissionsMixin, APITestCase):
         submission = SubmissionFactory.create(
             completed=True,
             form__generate_minimal_setup=True,
+            form__with_product=True,
             form__product__price=Decimal("123.45"),
             form__payment_backend="demo",
         )
@@ -195,6 +196,7 @@ class SubmissionReadPaymentInformationTests(SubmissionsMixin, APITestCase):
     def test_submission_payment_information_uses_logic_rules(self):
         submission = SubmissionFactory.create(
             form__generate_minimal_setup=True,
+            form__with_product=True,
             form__product__price=Decimal("123.45"),
             form__payment_backend="demo",
             form__price_logic__price_variable="totalPrice",
@@ -239,6 +241,7 @@ class SubmissionReadPaymentInformationTests(SubmissionsMixin, APITestCase):
         submission = SubmissionFactory.create(
             completed=True,
             form__generate_minimal_setup=True,
+            form__with_product=True,
             form__product__price=Decimal("123.45"),
             form__payment_backend="demo",
             form__price_variable_key="",
@@ -277,6 +280,7 @@ class SubmissionReadPaymentInformationTests(SubmissionsMixin, APITestCase):
         submission = SubmissionFactory.from_components(
             components_list=[{"type": "number", "key": "triggerComponent"}],
             submitted_data={"triggerComponent": 1},
+            form__with_product=True,
             form__product__price=Decimal("10"),
             form__payment_backend="demo",
             form__price_logic__price_variable="totalPrice",

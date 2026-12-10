@@ -356,6 +356,7 @@ class V2HandlerTests(TestCase):
         submission = SubmissionFactory.create(
             completed=True,
             form__payment_backend="demo",
+            form__with_product=True,
             form__product__price=10,
         )
         assert not submission.payments.exists()

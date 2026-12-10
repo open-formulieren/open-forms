@@ -2944,6 +2944,7 @@ class PaymentStatusTests(ParametrizedTestCase, BaseRegistrationTestCase):
             submitted_data={"voornaam": "Foo"},
             bsn="111222333",
             # setup payment although at this level of testing it is not needed
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form__payment_backend="demo",
             completed=True,

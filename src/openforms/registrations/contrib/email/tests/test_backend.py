@@ -529,6 +529,7 @@ class EmailBackendTests(HTMLAssertMixin, TestCase):
             },
             form__name="MyName",
             form__internal_name="MyInternalName",
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form__payment_backend="demo",
             registration_success=True,
@@ -623,6 +624,7 @@ class EmailBackendTests(HTMLAssertMixin, TestCase):
         submission = SubmissionFactory.from_components(
             [{"type": "textfield", "key": "voornaam", "label": "Voornaam"}],
             submitted_data={"voornaam": "Foo"},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form__payment_backend="demo",
             registration_success=True,
@@ -650,6 +652,7 @@ class EmailBackendTests(HTMLAssertMixin, TestCase):
         submission = SubmissionFactory.from_components(
             [{"type": "textfield", "key": "voornaam", "label": "Voornaam"}],
             submitted_data={"voornaam": "Foo"},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form__payment_backend="demo",
             registration_success=True,
@@ -684,6 +687,7 @@ class EmailBackendTests(HTMLAssertMixin, TestCase):
         submission = SubmissionFactory.from_components(
             [{"type": "textfield", "key": "voornaam", "label": "Voornaam"}],
             submitted_data={"voornaam": "Foo"},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form__payment_backend="demo",
             registration_success=True,
@@ -723,6 +727,7 @@ class EmailBackendTests(HTMLAssertMixin, TestCase):
         submission = SubmissionFactory.from_components(
             [{"type": "textfield", "key": "voornaam", "label": "Voornaam"}],
             submitted_data={"voornaam": "Foo"},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form__payment_backend="demo",
             registration_success=True,

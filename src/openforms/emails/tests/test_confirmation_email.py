@@ -562,6 +562,7 @@ class PaymentConfirmationEmailTests(TestCase):
         email = ConfirmationEmailTemplate(content="test {% payment_information %}")
         submission = SubmissionFactory.create(
             completed=True,
+            form__with_product=True,
             form__product__price=Decimal("12.34"),
             form__payment_backend="test",
         )
@@ -587,6 +588,7 @@ class PaymentConfirmationEmailTests(TestCase):
         email = ConfirmationEmailTemplate(content="test {% payment_information %}")
         submission = SubmissionFactory.create(
             with_public_registration_reference=True,
+            form__with_product=True,
             form__product__price=Decimal("12.34"),
             form__payment_backend="test",
         )

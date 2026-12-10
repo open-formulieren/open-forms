@@ -128,7 +128,7 @@ class SubmissionConfirmationPageTests(APITestCase):
         config.save()
 
         form = FormFactory.create(
-            product__information="<p>some product information<p/>"
+            with_product=True, product__information="<p>some product information<p/>"
         )
         step1 = FormStepFactory.create(form=form)
         submission = SubmissionFactory.create(form=form)

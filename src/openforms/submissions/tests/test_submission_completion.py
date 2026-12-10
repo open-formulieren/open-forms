@@ -990,6 +990,7 @@ class SetSubmissionPriceOnCompletionTests(SubmissionsMixin, APITestCase):
     def test_use_product_price(self):
         submission = SubmissionFactory.create(
             form__generate_minimal_setup=True,
+            form__with_product=True,
             form__product__price=Decimal("123.45"),
             form__payment_backend="demo",
         )
@@ -1014,6 +1015,7 @@ class SetSubmissionPriceOnCompletionTests(SubmissionsMixin, APITestCase):
     def test_price_rules_specified(self):
         submission = SubmissionFactory.create(
             form__generate_minimal_setup=True,
+            form__with_product=True,
             form__product__price=Decimal("123.45"),
             form__payment_backend="demo",
             form__price_logic__price_variable="totalPrice",
@@ -1054,6 +1056,7 @@ class SetSubmissionPriceOnCompletionTests(SubmissionsMixin, APITestCase):
         """
         submission = SubmissionFactory.create(
             form__generate_minimal_setup=True,
+            form__with_product=True,
             form__product__price=Decimal("123.45"),
             form__payment_backend="demo",
             form__price_logic__price_variable="totalPrice",

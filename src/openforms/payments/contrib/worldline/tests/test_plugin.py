@@ -60,10 +60,7 @@ def pspid_matcher(request_one: Request, request_two: Request) -> bool:
 
     request = request_one if request_one != scrubbed_request else request_two
 
-    if _scrub_pspid(request) == scrubbed_request:
-        return True
-
-    return False
+    return _scrub_pspid(request) == scrubbed_request
 
 
 @override_settings(
@@ -96,6 +93,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
             form__slug="myform",
             form__payment_backend="worldline",
             form__payment_backend_options={"merchant": merchant.pspid},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form_url="http://foo.bar",
         )
@@ -195,6 +193,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
             form__slug="myform",
             form__payment_backend="worldline",
             form__payment_backend_options={"merchant": merchant.pspid},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form_url="http://foo.bar",
             completed=True,
@@ -284,6 +283,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
             form__slug="myform",
             form__payment_backend="worldline",
             form__payment_backend_options={"merchant": merchant.pspid},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form_url="http://foo.bar",
         )
@@ -373,6 +373,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
             form__slug="myform",
             form__payment_backend="worldline",
             form__payment_backend_options={"merchant": merchant.pspid},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form_url="http://foo.bar",
         )
@@ -420,6 +421,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
             form__slug="myform",
             form__payment_backend="worldline",
             form__payment_backend_options=backend_options,
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form_url="http://foo.bar",
         )
@@ -559,6 +561,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
             form__slug="myform",
             form__payment_backend="worldline",
             form__payment_backend_options={"merchant": merchant.id},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
         )
         payment = SubmissionPaymentFactory.for_submission(
@@ -608,6 +611,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
             form__slug="myform",
             form__payment_backend="worldline",
             form__payment_backend_options={"merchant": merchant.id},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
         )
         payment = SubmissionPaymentFactory.for_submission(
@@ -708,6 +712,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
             form__slug="myform",
             form__payment_backend="worldline",
             form__payment_backend_options={"merchant": merchant.id},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
         )
         payment = SubmissionPaymentFactory.for_submission(
@@ -760,6 +765,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
             form__slug="myform",
             form__payment_backend="worldline",
             form__payment_backend_options={"merchant": merchant.id},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
         )
         payment = SubmissionPaymentFactory.for_submission(submission)
@@ -806,6 +812,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
             form__slug="myform",
             form__payment_backend="worldline",
             form__payment_backend_options={"merchant": merchant.id},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
         )
         payment = SubmissionPaymentFactory.for_submission(submission)
@@ -852,6 +859,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
             form__slug="myform",
             form__payment_backend="worldline",
             form__payment_backend_options={"merchant": merchant.id},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
         )
         payment = SubmissionPaymentFactory.for_submission(submission)
@@ -895,6 +903,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
             form__slug="myform",
             form__payment_backend="worldline",
             form__payment_backend_options={"merchant": merchant.id},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
         )
         payment = SubmissionPaymentFactory.for_submission(submission)
@@ -940,6 +949,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
             form__slug="myform",
             form__payment_backend="worldline",
             form__payment_backend_options={"merchant": merchant.id},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
         )
         payment = SubmissionPaymentFactory.for_submission(submission)
@@ -981,6 +991,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
             form__slug="myform",
             form__payment_backend="worldline",
             form__payment_backend_options={"merchant": merchant.id},
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
         )
         payment = SubmissionPaymentFactory.for_submission(submission)
@@ -1033,6 +1044,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
                 "variant": "SimplifiedCustomPaymentPage",
                 "descriptor_template": "Descriptor: {{ public_reference }}",
             },
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form_url="http://foo.bar",
         )
@@ -1121,6 +1133,7 @@ class WorldlinePluginTests(OFVCRMixin, WebTest):
                 "merchant": merchant.pspid,
                 "descriptor_template": "1a-*_^~` {{ public_reference }}",
             },
+            form__with_product=True,
             form__product__price=Decimal("11.35"),
             form_url="http://foo.bar",
         )

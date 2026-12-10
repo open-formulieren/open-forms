@@ -710,6 +710,7 @@ class ObjectsAPIBackendV1Tests(OFVCRMixin, TestCase):
             submitted_data={"test": "some test data"},
             language_code="en",
             form__payment_backend="demo",
+            form__with_product=True,
             form__product__price=10,
             completed=True,
             with_report=True,
@@ -1076,6 +1077,7 @@ class V1HandlerTests(TestCase):
         submission = SubmissionFactory.create(
             completed=True,
             form__payment_backend="demo",
+            form__with_product=True,
             form__product__price=10,
         )
         assert not submission.payments.exists()
