@@ -7,7 +7,7 @@ interactions:
       Accept-Encoding:
       - gzip, deflate, br
       Accept-Language:
-      - nl
+      - en
       Connection:
       - keep-alive
       User-Agent:
@@ -16,23 +16,22 @@ interactions:
     uri: http://localhost:8006/producttypen/api/v1/producttypen/204db6ec-277b-46d9-95e4-d2f8bf35d7b5
   response:
     body:
-      string: '{"type":"http://localhost:8006/ref/fouten/NotFound/","code":"not_found","title":"Niet
-        gevonden.","status":404,"detail":"Niet gevonden.","instance":"urn:uuid:e56ccfe9-6d37-466d-9258-51d1ece64d72"}'
+      string: '{"type":"http://localhost:8006/ref/fouten/NotFound/","code":"not_found","title":"Not
+        found.","status":404,"detail":"Not found.","instance":"urn:uuid:957baa52-2856-4df1-8b70-8d0b3583c623"}'
     headers:
       API-version:
       - 1.8.0
       Allow:
       - GET, PUT, PATCH, DELETE, HEAD, OPTIONS
       Content-Language:
-      - nl
+      - en
       Content-Length:
-      - '195'
+      - '187'
       Content-Security-Policy:
-      - 'frame-src ''self''; font-src ''self'' fonts.gstatic.com; script-src ''self''
-        ''unsafe-inline''; img-src ''self'' data: cdn.redoc.ly; worker-src ''self''
-        blob:; base-uri ''self''; form-action ''self''; default-src ''self''; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-ancestors ''none'';
-        object-src ''none'''
+      - 'font-src ''self'' fonts.gstatic.com; worker-src ''self'' blob:; img-src ''self''
+        data: cdn.redoc.ly; frame-ancestors ''none''; frame-src ''self''; object-src
+        ''none''; base-uri ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        script-src ''self'' ''unsafe-inline''; form-action ''self''; default-src ''self'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
