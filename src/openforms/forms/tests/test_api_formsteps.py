@@ -15,6 +15,7 @@ from openforms.accounts.tests.factories import (
     TokenFactory,
     UserFactory,
 )
+from openforms.forms.constants import FormTypeChoices
 from openforms.forms.models.form_variable import FormVariable
 from openforms.submissions.tests.factories import SubmissionFactory
 
@@ -1019,6 +1020,25 @@ class FormsStepsAPITests(APITestCase):
 
             self.assertEqual(first_name_var2.key, "firstName")
             self.assertEqual(last_name_var2.key, "lastName")
+
+
+class FormStepsAPIAccessControlTests(APITestCase):
+    @tag("gh-6998")
+    def test_detail_anonymous_user_can_access_detail_endpoint_of_single_step_form(self):
+        single_page_form = FormFactory.create(
+            generate_minimal_setup=True, type=FormTypeChoices.single_step
+        )
+
+        url = reverse(
+            "api:form-steps-detail",
+            kwargs={
+                "form_uuid_or_slug": single_page_form.uuid,
+                "uuid": single_page_form.formstep_set.get().uuid,
+            },
+        )
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
 
 
 class FormStepsAPITranslationTests(APITestCase):

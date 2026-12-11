@@ -4,7 +4,8 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
-from openforms.forms.models import Form, FormDefinition
+from openforms.forms.constants import FormTypeChoices
+from openforms.forms.models import Form, FormDefinition, FormStep
 
 
 class FormAPIPermissions(BasePermission):
@@ -64,9 +65,17 @@ class FormAPIPermissions(BasePermission):
         if is_staff_user and has_change_permission:
             return True
 
+        if request.method not in SAFE_METHODS:
+            return False
+
         view_action = getattr(view, "action", "")
+        if view_action == "retrieve" and isinstance(obj, (Form, FormDefinition)):
+            return True
+
+        # FormStep objects should also be retrievable, BUT ONLY IF the related form is a
+        # single step form.
         return (
-            request.method in SAFE_METHODS
-            and view_action == "retrieve"
-            and isinstance(obj, (Form, FormDefinition))
+            view_action == "retrieve"
+            and isinstance(obj, FormStep)
+            and obj.form.type == FormTypeChoices.single_step
         )
