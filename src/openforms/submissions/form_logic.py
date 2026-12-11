@@ -282,7 +282,7 @@ def check_submission_logic(
     for operation in iter_evaluate_rules(
         rules,
         data=data_for_evaluation,
-        data_for_visible_state=data_for_evaluation,
+        data_for_visible_state=deepcopy(data_for_evaluation),
         configuration=submission.total_configuration_wrapper,
         submission=submission,
     ):
