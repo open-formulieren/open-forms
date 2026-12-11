@@ -32,6 +32,7 @@ class RegistrationOptions(TypedDict):
         "BEPERKT OPENBAAR",
         "OPENBAAR",
     ]
+    zds_zaakomschrijving: NotRequired[str]
     variables_mapping: NotRequired[list[MappingItem]]
     variables_mapping_initiator: NotRequired[list[MappingItem]]
     files: NotRequired[Collection[FileComponentOptions]]

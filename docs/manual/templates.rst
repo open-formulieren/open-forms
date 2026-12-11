@@ -834,13 +834,13 @@ inzending. Een verkort voorbeeld van de JSON die naar de Zaken API wordt gestuur
       // overige velden
     }
 
-Je kunt de volgende kenmerken in sjablonen instellen:
+Je kunt voor de volgende kenmerken sjablonen instellen:
 
 - ``omschrijving``
 - ``toelichting``
 
 Zaakobjecten
-============
+------------
 
 Op het tabblad “Zaakobjecten” kun je de kenmerken configureren van de zaakobjecten die tijdens
 het registratieproces zijn aangemaakt.
@@ -858,19 +858,45 @@ Een voorbeeld van de JSON die naar de Zaken API wordt gestuurd:
       }
     }
 
-Je kunt de volgende kenmerken in sjablonen instellen:
+Je kunt voor de volgende kenmerken sjablonen instellen:
 
 - ``overigeData``
 
-.. note ::
+Variabelen
+----------
 
-  Net als bij de Objecten API registratie moeten de variabelen worden gebruikt met het voorvoegsel ``variables.``.
-  Gebruik bijvoorbeeld in plaats van ``{{ voornaam }}`` de notatie ``{{ variables.voornaam }}``.
-  Dit zal in de toekomst voor alle sjablonen gelden.
+De component-, gebruikers- en vaste variabelen zijn beschikbaar met een ``variables.``
+voorvoegsel. Gebruik bijvoorbeeld in plaats van ``{{ voornaam }}`` de notatie
+``{{ variables.voornaam }}``.
 
-Dit zijn aanvullende variabelen en instructies die beschikbaar zijn voor het
-sjabloon. Als een variabele niet beschikbaar maar wel aanwezig is in het
-sjabloon, dan wordt deze niet getoond.
+Hieronder staat een overzicht met aanvullende variabelen die beschikbaar zijn voor de
+sjablonen. Als een variabele niet beschikbaar maar wel aanwezig is in het sjabloon,
+dan wordt deze niet getoond.
+
+======================================= ===========================================================================
+Variabele                               Beschrijving
+======================================= ===========================================================================
+``{{ form_name }}``                     De naam van het formulier.
+``{{ productaanvraag_type }}``          Het productaanvraag type.
+``{{ submission.public_reference }}``   De publieke referentie van de inzending.
+``{{ submission.kenmerk }}``            Het interne ID van de inzending (UUID).
+``{{ submission.language_code }}``      De taal waarin de gebruiker het formulier invulde, bijvoorbeeld 'nl' of 'en'.
+======================================= ===========================================================================
+
+StUF-ZDS-registratie
+====================
+
+Voor de StUF-ZDS-registratiebackend kun je voor de volgende kenmerken sjablonen instellen:
+
+- ``zaakomschrijving``
+
+De component-, gebruikers- en vaste variabelen zijn beschikbaar met een ``variables.``
+voorvoegsel. Gebruik bijvoorbeeld in plaats van ``{{ voornaam }}`` de notatie
+``{{ variables.voornaam }}``.
+
+Hieronder staat een overzicht met aanvullende variabelen die beschikbaar zijn voor de
+sjablonen. Als een variabele niet beschikbaar maar wel aanwezig is in het sjabloon,
+dan wordt deze niet getoond.
 
 ======================================= ===========================================================================
 Variabele                               Beschrijving

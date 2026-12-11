@@ -35,9 +35,10 @@ from openforms.submissions.models import (
     Submission,
     SubmissionReport,
 )
+from openforms.template import render_from_string
 from openforms.utils.pdf import convert_html_to_pdf
 from openforms.variables.constants import FormVariableSources
-from openforms.variables.service import get_static_variables
+from openforms.variables.service import get_static_variables, get_variables_for_context
 from stuf.stuf_zds.client import (
     NoServiceConfigured,
     PaymentStatus,
@@ -246,12 +247,30 @@ class StufZDSRegistration(BasePlugin[RegistrationOptions]):
         "children": RegistrationAttribute.children,
     }
 
+    @staticmethod
+    def _get_zaakomschrijving(submission, options: RegistrationOptions) -> str:
+        context = {
+            "form_name": submission.form.name,
+            "productaanvraag_type": "ProductAanvraag",
+            "variables": get_variables_for_context(submission),
+            "submission": {
+                "public_reference": submission.public_registration_reference,
+                "kenmerk": str(submission.uuid),
+                "language_code": submission.language_code,
+            },
+        }
+        return (
+            render_from_string(omschrijving, context=context)
+            if (omschrijving := options.get("zds_zaakomschrijving", ""))
+            else submission.form.name
+        )
+
     def pre_register_submission(
         self, submission: Submission, options: RegistrationOptions
     ) -> PreRegistrationResult:
         zaak_options: ZaakOptions = {
             **options,
-            "omschrijving": submission.form.admin_name,
+            "zds_zaakomschrijving": self._get_zaakomschrijving(submission, options),
         }
         with get_client(options=zaak_options) as client:
             # obtain a zaaknummer & save it - first, check if we have an intermediate result
@@ -466,7 +485,7 @@ class StufZDSRegistration(BasePlugin[RegistrationOptions]):
         """
         zaak_options: ZaakOptions = {
             **options,
-            "omschrijving": submission.form.admin_name,
+            "zds_zaakomschrijving": self._get_zaakomschrijving(submission, options),
             "cosigner": (
                 cosign.signing_details["value"]
                 if (cosign := submission.cosign_state).is_signed
@@ -640,7 +659,7 @@ class StufZDSRegistration(BasePlugin[RegistrationOptions]):
 
         zaak_options: ZaakOptions = {
             **options,
-            "omschrijving": submission.form.admin_name,
+            "zds_zaakomschrijving": self._get_zaakomschrijving(submission, options),
         }
         with get_client(zaak_options) as client:
             assert submission.registration_result is not None
@@ -655,7 +674,7 @@ class StufZDSRegistration(BasePlugin[RegistrationOptions]):
 
     def check_config(self):
         options: ZaakOptions = {
-            "omschrijving": "MyForm",
+            "zds_zaakomschrijving": "MyForm",
             "zds_zaaktype_code": "test",
             "zds_zaaktype_omschrijving": "test",
             "zds_zaaktype_status_code": "test",
@@ -713,7 +732,7 @@ class StufZDSRegistration(BasePlugin[RegistrationOptions]):
 
         zaak_options: ZaakOptions = {
             **options,
-            "omschrijving": submission.form.admin_name,
+            "zds_zaakomschrijving": self._get_zaakomschrijving(submission, options),
             "cosigner": (
                 cosign.signing_details["value"]
                 if (cosign := submission.cosign_state).is_signed

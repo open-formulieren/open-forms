@@ -3098,6 +3098,12 @@
       "value": "Betaalprovider"
     }
   ],
+  "Gdh1yG": [
+    {
+      "type": 0,
+      "value": "Description of the case. You can use the expressions like {{ form_name }} or other variables here. If empty, the form name is used."
+    }
+  ],
   "GemVSH": [
     {
       "type": 0,
@@ -4168,6 +4174,12 @@
     {
       "type": 0,
       "value": "Waarde"
+    }
+  ],
+  "O2U12u": [
+    {
+      "type": 0,
+      "value": "Case description"
     }
   ],
   "O3l+pQ": [

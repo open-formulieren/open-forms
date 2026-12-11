@@ -3,6 +3,7 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from openforms.formio.api.fields import FormioVariableKeyField
+from openforms.template.validators import DjangoTemplateValidator
 from openforms.utils.mixins import JsonSchemaSerializerMixin
 from stuf.stuf_zds.constants import VertrouwelijkheidsAanduidingen
 
@@ -106,6 +107,18 @@ class ZaakOptionsSerializer(JsonSchemaSerializerMixin, serializers.Serializer):
             "Indication of the level to which extend the dossier of the ZAAK is meant "
             "to be public. This is set on the documents created for the ZAAK."
         ),
+    )
+    zds_zaakomschrijving = serializers.CharField(
+        label=_("Zaakomschrijving"),
+        required=False,
+        allow_blank=True,
+        help_text=_(
+            "Description of the case. You can use the expressions like '{{ form_name }}' "
+            "or other variables here. If empty, the form name is used."
+        ),
+        validators=[
+            DjangoTemplateValidator(backend="openforms.template.openforms_backend")
+        ],
     )
 
     variables_mapping = MappingSerializer(

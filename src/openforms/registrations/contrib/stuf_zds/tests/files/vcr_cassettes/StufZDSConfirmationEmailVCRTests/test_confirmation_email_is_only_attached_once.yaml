@@ -6,7 +6,7 @@ interactions:
       \       \n\n<ZKN:genereerDocumentIdentificatie_Di02 xmlns:ZKN=\"http://www.egem.nl/StUF/sector/zkn/0310\">\n
       \   <ZKN:stuurgegevens>\n        <StUF:berichtcode>Di02</StUF:berichtcode>\n
       \       <StUF:zender>\n    <StUF:organisatie>zender_organisatie-0</StUF:organisatie>\n<StUF:applicatie>zender_applicatie-0</StUF:applicatie>\n<StUF:administratie>zender_administratie-0</StUF:administratie>\n<StUF:gebruiker>zender_gebruiker-0</StUF:gebruiker>\n\n</StUF:zender>\n<StUF:ontvanger>\n
-      \   <StUF:organisatie>ontvanger_organisatie-0</StUF:organisatie>\n<StUF:applicatie>ontvanger_applicatie-0</StUF:applicatie>\n<StUF:administratie>ontvanger_administratie-0</StUF:administratie>\n<StUF:gebruiker>ontvanger_gebruiker-0</StUF:gebruiker>\n\n</StUF:ontvanger>\n<StUF:referentienummer>41467e32-7738-4a5d-ab91-4cca88cb5318</StUF:referentienummer>\n<StUF:tijdstipBericht>20260430102837</StUF:tijdstipBericht>\n\n
+      \   <StUF:organisatie>ontvanger_organisatie-0</StUF:organisatie>\n<StUF:applicatie>ontvanger_applicatie-0</StUF:applicatie>\n<StUF:administratie>ontvanger_administratie-0</StUF:administratie>\n<StUF:gebruiker>ontvanger_gebruiker-0</StUF:gebruiker>\n\n</StUF:ontvanger>\n<StUF:referentienummer>64913261-6a39-4626-b903-c21528fafbb4</StUF:referentienummer>\n<StUF:tijdstipBericht>20261210080204</StUF:tijdstipBericht>\n\n
       \       <StUF:functie>genereerDocumentidentificatie</StUF:functie>\n    </ZKN:stuurgegevens>\n</ZKN:genereerDocumentIdentificatie_Di02>\n
       \   </soapenv:Body>\n</soapenv:Envelope>\n"
     headers:
@@ -23,7 +23,7 @@ interactions:
       SOAPAction:
       - http://www.egem.nl/StUF/sector/zkn/0310/genereerDocumentIdentificatie_Di02
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: POST
     uri: http://localhost:82/stuf-zds
   response:
@@ -40,7 +40,7 @@ interactions:
         \               <StUF:functie>genereerDocumentidentificatie</StUF:functie>\n
         \           </ZKN:stuurgegevens>\n            <ZKN:melding>melding</ZKN:melding>\n
         \           <ZKN:document StUF:entiteittype=\"EDC\" StUF:functie=\"entiteit\">\n
-        \               <ZKN:identificatie>a00936501a98979d</ZKN:identificatie>\n
+        \               <ZKN:identificatie>f7477f0c6bb6718d</ZKN:identificatie>\n
         \           </ZKN:document>\n        </ZKN:genereerDocumentIdentificatie_Du02>\n
         \   </soapenv:Body>\n</soapenv:Envelope>"
     headers:
@@ -51,9 +51,9 @@ interactions:
       Content-Type:
       - text/xml
       Date:
-      - Thu, 30 Apr 2026 10:28:37 GMT
+      - Thu, 10 Dec 2026 08:02:04 GMT
       Server:
-      - Werkzeug/3.1.4 Python/3.12.12
+      - Werkzeug/3.1.9 Python/3.12.16
     status:
       code: 200
       message: OK
@@ -64,25 +64,25 @@ interactions:
       \       \n\n<ZKN:edcLk01 xmlns:ZKN=\"http://www.egem.nl/StUF/sector/zkn/0310\"
       xmlns:xmime=\"http://www.w3.org/2005/05/xmlmime\">\n    <ZKN:stuurgegevens>\n
       \       <StUF:berichtcode>Lk01</StUF:berichtcode>\n        <StUF:zender>\n    <StUF:organisatie>zender_organisatie-0</StUF:organisatie>\n<StUF:applicatie>zender_applicatie-0</StUF:applicatie>\n<StUF:administratie>zender_administratie-0</StUF:administratie>\n<StUF:gebruiker>zender_gebruiker-0</StUF:gebruiker>\n\n</StUF:zender>\n<StUF:ontvanger>\n
-      \   <StUF:organisatie>ontvanger_organisatie-0</StUF:organisatie>\n<StUF:applicatie>ontvanger_applicatie-0</StUF:applicatie>\n<StUF:administratie>ontvanger_administratie-0</StUF:administratie>\n<StUF:gebruiker>ontvanger_gebruiker-0</StUF:gebruiker>\n\n</StUF:ontvanger>\n<StUF:referentienummer>5c97e14b-6f13-4e87-9a32-0773a14e74fa</StUF:referentienummer>\n<StUF:tijdstipBericht>20260430102837</StUF:tijdstipBericht>\n\n
+      \   <StUF:organisatie>ontvanger_organisatie-0</StUF:organisatie>\n<StUF:applicatie>ontvanger_applicatie-0</StUF:applicatie>\n<StUF:administratie>ontvanger_administratie-0</StUF:administratie>\n<StUF:gebruiker>ontvanger_gebruiker-0</StUF:gebruiker>\n\n</StUF:ontvanger>\n<StUF:referentienummer>53d31fba-cf58-4b47-a724-34150f12906b</StUF:referentienummer>\n<StUF:tijdstipBericht>20261210080204</StUF:tijdstipBericht>\n\n
       \       <StUF:entiteittype>EDC</StUF:entiteittype>\n    </ZKN:stuurgegevens>\n
       \   <ZKN:parameters>\n        <StUF:mutatiesoort>T</StUF:mutatiesoort>\n        <StUF:indicatorOvername>I</StUF:indicatorOvername>\n
       \   </ZKN:parameters>\n    <ZKN:object StUF:entiteittype=\"EDC\" StUF:verwerkingssoort=\"T\">\n
-      \       <ZKN:identificatie>a00936501a98979d</ZKN:identificatie>\n        <ZKN:dct.omschrijving>foo</ZKN:dct.omschrijving>\n
-      \       <ZKN:creatiedatum>20260430</ZKN:creatiedatum>\n        <ZKN:ontvangstdatum>20260430</ZKN:ontvangstdatum>\n
+      \       <ZKN:identificatie>f7477f0c6bb6718d</ZKN:identificatie>\n        <ZKN:dct.omschrijving>foo</ZKN:dct.omschrijving>\n
+      \       <ZKN:creatiedatum>20261210</ZKN:creatiedatum>\n        <ZKN:ontvangstdatum>20261210</ZKN:ontvangstdatum>\n
       \       <ZKN:titel>Bevestigingsmail</ZKN:titel>\n        <ZKN:beschrijving>De
       bevestigingsmail die naar de initiator is verstuurd.</ZKN:beschrijving>\n        <ZKN:formaat>application/pdf</ZKN:formaat>\n
       \       <ZKN:taal>nld</ZKN:taal>\n        <ZKN:status>definitief</ZKN:status>\n
-      \       <ZKN:verzenddatum>20260430</ZKN:verzenddatum>\n        <ZKN:vertrouwelijkAanduiding>GEHEIM</ZKN:vertrouwelijkAanduiding>\n
+      \       <ZKN:verzenddatum>20261210</ZKN:verzenddatum>\n        <ZKN:vertrouwelijkAanduiding>GEHEIM</ZKN:vertrouwelijkAanduiding>\n
       \       <ZKN:auteur>open-forms</ZKN:auteur>\n        <ZKN:inhoud xmime:contentType=\"application/pdf\"
-      StUF:bestandsnaam=\"bevestigingsmail.pdf\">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</ZKN:inhoud>\n
-      \       <StUF:tijdvakGeldigheid>\n            <StUF:beginGeldigheid>20260430</StUF:beginGeldigheid>\n
+      StUF:bestandsnaam=\"bevestigingsmail.pdf\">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</ZKN:inhoud>\n
+      \       <StUF:tijdvakGeldigheid>\n            <StUF:beginGeldigheid>20261210</StUF:beginGeldigheid>\n
       \           <StUF:eindGeldigheid StUF:noValue=\"geenWaarde\" xsi:nil=\"true\"/>\n
-      \       </StUF:tijdvakGeldigheid>\n        <StUF:tijdstipRegistratie>20260430102837</StUF:tijdstipRegistratie>\n
+      \       </StUF:tijdvakGeldigheid>\n        <StUF:tijdstipRegistratie>20261210080204</StUF:tijdstipRegistratie>\n
       \       <ZKN:isRelevantVoor StUF:entiteittype=\"EDCZAK\" StUF:verwerkingssoort=\"T\">\n
       \           <ZKN:gerelateerde StUF:entiteittype=\"ZAK\" StUF:verwerkingssoort=\"I\">\n
       \               <ZKN:identificatie>abc123</ZKN:identificatie>\n                <ZKN:omschrijving>Form
-      000</ZKN:omschrijving>\n            </ZKN:gerelateerde>\n            <StUF:tijdstipRegistratie>20260430102837</StUF:tijdstipRegistratie>\n
+      000</ZKN:omschrijving>\n            </ZKN:gerelateerde>\n            <StUF:tijdstipRegistratie>20261210080204</StUF:tijdstipRegistratie>\n
       \       </ZKN:isRelevantVoor>\n    </ZKN:object>\n</ZKN:edcLk01>\n    </soapenv:Body>\n</soapenv:Envelope>\n"
     headers:
       Accept:
@@ -92,13 +92,13 @@ interactions:
       Connection:
       - keep-alive
       Content-Length:
-      - '7736'
+      - '7744'
       Content-Type:
       - application/soap+xml
       SOAPAction:
       - http://www.egem.nl/StUF/sector/zkn/0310/voegZaakdocumentToe_Lk01
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: POST
     uri: http://localhost:82/stuf-zds
   response:
@@ -125,9 +125,9 @@ interactions:
       Content-Type:
       - text/xml
       Date:
-      - Thu, 30 Apr 2026 10:28:37 GMT
+      - Thu, 10 Dec 2026 08:02:04 GMT
       Server:
-      - Werkzeug/3.1.4 Python/3.12.12
+      - Werkzeug/3.1.9 Python/3.12.16
     status:
       code: 200
       message: OK

@@ -302,14 +302,12 @@ class PreRegistrationTests(BaseRegistrationTestCase):
         submission = SubmissionFactory.from_components(
             [
                 {
-                    "type": "textfield",
-                    "key": "someText",
-                    "label": "Some text",
+                    "type": "date",
+                    "key": "date",
+                    "label": "Date",
                 }
             ],
-            submitted_data={
-                "someText": "Foo",
-            },
+            submitted_data={"date": "2026-12-07"},
             form__name="BBQ permission",
             completed=True,
             # Pin to a known case type version
@@ -335,8 +333,8 @@ class PreRegistrationTests(BaseRegistrationTestCase):
             "children_description": "",
             # empty-ish value should fall back to default
             "auteur": "",
-            "zaak_omschrijving": "Description: {{ form_name }}",
-            "zaak_toelichting": "Extra explanation about {{ form_name }}",
+            "zaak_omschrijving": "Description: {{ form_name }} on {{ variables.date|date:'d-m-Y' }}",
+            "zaak_toelichting": "Extra explanation about {{ form_name }} on {{ variables.date|date:'d-m-Y' }}",
             "summary_documents": [SummaryDocumentChoices.pdf],
         }
         plugin = ZGWRegistration("zgw")
@@ -348,9 +346,12 @@ class PreRegistrationTests(BaseRegistrationTestCase):
         with get_zaken_client(self.zgw_group) as client:
             zaak_data = client.get(zaak_url, headers=CRS_HEADERS).json()
 
-        self.assertEqual(zaak_data["omschrijving"], "Description: BBQ permission")
         self.assertEqual(
-            zaak_data["toelichting"], "Extra explanation about BBQ permission"
+            zaak_data["omschrijving"], "Description: BBQ permission on 07-12-2026"
+        )
+        self.assertEqual(
+            zaak_data["toelichting"],
+            "Extra explanation about BBQ permission on 07-12-2026",
         )
 
     def test_create_zaak_with_empty_description_and_explanation(self):
@@ -3826,8 +3827,9 @@ class CaseObjectsTests(BaseRegistrationTestCase):
         self.addCleanup(client.close)
         plugin = ZGWRegistration("zgw")
         pre_registration_result = plugin.pre_register_submission(submission, options)
+        assert pre_registration_result.data is not None
         assert submission.registration_result is not None
-        submission.registration_result.update(pre_registration_result.data)  # type: ignore
+        submission.registration_result.update(pre_registration_result.data)
         submission.save()
 
         # perform the actual registration
@@ -3836,7 +3838,9 @@ class CaseObjectsTests(BaseRegistrationTestCase):
 
         self.assertEqual(len(result["zaakobjecten"]), 2)
         # verify the created case objects
-        zaakobjecten = client.get("zaakobjecten").json()
+        zaakobjecten = client.get(
+            "zaakobjecten", params={"zaak": pre_registration_result.data["zaak"]["url"]}
+        ).json()
         partial_zaakobjecten = glom(
             zaakobjecten["results"],
             [

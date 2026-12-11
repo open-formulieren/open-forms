@@ -1094,6 +1094,11 @@
     "description": "Payment backend label",
     "originalDefault": "Select payment backend"
   },
+  "Gdh1yG": {
+    "defaultMessage": "Description of the case. You can use the expressions like '{{ form_name }}' or other variables here. If empty, the form name is used.",
+    "description": "StUF-ZDS registration options 'zdsZaakomschrijving' help text",
+    "originalDefault": "Description of the case. You can use the expressions like '{{ form_name }}' or other variables here. If empty, the form name is used."
+  },
   "GemVSH": {
     "defaultMessage": "Help dialog image",
     "description": "Help dialog image label",
@@ -1563,6 +1568,11 @@
     "defaultMessage": "Value",
     "description": "JSON (primitive) value label",
     "originalDefault": "Value"
+  },
+  "O2U12u": {
+    "defaultMessage": "Case description",
+    "description": "StUF-ZDS registration options 'zdsZaakomschrijving' label",
+    "originalDefault": "Case description"
   },
   "O3l+pQ": {
     "defaultMessage": "Type",

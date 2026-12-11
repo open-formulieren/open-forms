@@ -3860,6 +3860,71 @@ class StufZDSPluginVCRTests(OFVCRMixin, ParametrizedTestCase, StUFZDSTestBase):
         self.assertXPathNotExists(xml_doc, f"{prefix}/bg:aoa.huisletter")
         self.assertXPathNotExists(xml_doc, f"{prefix}/bg:aoa.huisnummertoevoeging")
 
+    def test_create_zaak_with_templated_description(self):
+        submission = SubmissionFactory.from_components(
+            [
+                {
+                    "type": "date",
+                    "key": "date",
+                    "label": "Date",
+                }
+            ],
+            submitted_data={"date": "2026-12-07"},
+            form__name="Cool form",
+            bsn="111222333",
+            public_registration_reference="foo-zaak",
+            registration_result={"intermediate": {"zaaknummer": "foo-zaak"}},
+            completed=True,
+            with_report=True,
+        )
+        options: RegistrationOptions = {
+            **self.options,
+            "zds_zaakomschrijving": "'{{ form_name }}' on {{ variables.date|date:'d-m-Y' }}",
+        }
+        plugin = StufZDSRegistration("stuf")
+
+        plugin.register_submission(submission, options)
+
+        stuf_request = self.cassette.requests[0]
+        xml_doc = etree.fromstring(stuf_request.body)
+        self.assertSoapXMLCommon(xml_doc)
+
+        self.assertXPathEqual(
+            xml_doc, "//zkn:object/zkn:omschrijving", "'Cool form' on 07-12-2026"
+        )
+
+    def test_create_zaak_with_empty_description(self):
+        submission = SubmissionFactory.from_components(
+            [
+                {
+                    "type": "textfield",
+                    "key": "someText",
+                    "label": "Some text",
+                }
+            ],
+            submitted_data={"someText": "Foo"},
+            form__name="Cool form",
+            bsn="111222333",
+            public_registration_reference="foo-zaak",
+            registration_result={"intermediate": {"zaaknummer": "foo-zaak"}},
+            completed=True,
+            with_report=True,
+        )
+        options: RegistrationOptions = {
+            **self.options,
+            "zds_zaakomschrijving": "",
+        }
+        plugin = StufZDSRegistration("stuf")
+
+        plugin.register_submission(submission, options)
+
+        stuf_request = self.cassette.requests[0]
+        xml_doc = etree.fromstring(stuf_request.body)
+        self.assertSoapXMLCommon(xml_doc)
+
+        # Should default to the form name
+        self.assertXPathEqual(xml_doc, "//zkn:object/zkn:omschrijving", "Cool form")
+
 
 @time_machine.travel("2020-12-22", tick=False)
 @temp_private_root()

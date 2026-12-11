@@ -25,12 +25,12 @@ interactions:
       Content-Length:
       - '1345'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -71,12 +71,12 @@ interactions:
       Content-Length:
       - '2091'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -95,9 +95,9 @@ interactions:
 - request:
     body: '{"zaaktype": "http://localhost:8003/catalogi/api/v1/zaaktypen/1f41885e-23fc-4462-bbc8-80be4ae484dc",
       "bronorganisatie": "000000000", "verantwoordelijkeOrganisatie": "000000000",
-      "registratiedatum": "2026-12-07", "startdatum": "2026-12-07", "productenOfDiensten":
-      [], "omschrijving": "Form 245", "toelichting": "", "betalingsindicatie": "nvt",
-      "identificatie": "OF-5Q9PA2"}'
+      "registratiedatum": "2026-12-10", "startdatum": "2026-12-10", "productenOfDiensten":
+      [], "omschrijving": "Form 001", "toelichting": "", "betalingsindicatie": "nvt",
+      "identificatie": "OF-C6AWVQ"}'
     headers:
       Accept:
       - '*/*'
@@ -119,8 +119,8 @@ interactions:
     uri: http://localhost:8003/zaken/api/v1/zaken
   response:
     body:
-      string: '{"url":"http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64","uuid":"b0452360-65c2-4217-bb3a-a30e6e305d64","identificatie":"OF-5Q9PA2","bronorganisatie":"000000000","omschrijving":"Form
-        245","toelichting":"","zaaktype":"http://localhost:8003/catalogi/api/v1/zaaktypen/1f41885e-23fc-4462-bbc8-80be4ae484dc","registratiedatum":"2026-12-07","verantwoordelijkeOrganisatie":"000000000","startdatum":"2026-12-07","einddatum":null,"einddatumGepland":null,"uiterlijkeEinddatumAfdoening":"2026-12-08","publicatiedatum":null,"laatstGemuteerd":"2026-12-07T08:57:12.463399Z","laatstGeopend":null,"communicatiekanaal":"","communicatiekanaalNaam":"","productenOfDiensten":[],"vertrouwelijkheidaanduiding":"intern","betalingsindicatie":"nvt","betalingsindicatieWeergave":"Er
+      string: '{"url":"http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c","uuid":"17bc6b2d-53c6-4c17-b2c0-9b90e489c59c","identificatie":"OF-C6AWVQ","bronorganisatie":"000000000","omschrijving":"Form
+        001","toelichting":"","zaaktype":"http://localhost:8003/catalogi/api/v1/zaaktypen/1f41885e-23fc-4462-bbc8-80be4ae484dc","registratiedatum":"2026-12-10","verantwoordelijkeOrganisatie":"000000000","startdatum":"2026-12-10","einddatum":null,"einddatumGepland":null,"uiterlijkeEinddatumAfdoening":"2026-12-11","publicatiedatum":null,"laatstGemuteerd":"2026-12-10T08:08:10.932764Z","laatstGeopend":null,"communicatiekanaal":"","communicatiekanaalNaam":"","productenOfDiensten":[],"vertrouwelijkheidaanduiding":"intern","betalingsindicatie":"nvt","betalingsindicatieWeergave":"Er
         is geen sprake van te betalen, met de zaak gemoeide, kosten.","laatsteBetaaldatum":null,"zaakgeometrie":null,"verlenging":null,"opschorting":{"indicatie":false,"eerdereOpschorting":false,"reden":""},"selectielijstklasse":"","hoofdzaak":null,"deelzaken":[],"relevanteAndereZaken":[],"gerelateerdeZaken":[],"eigenschappen":[],"rollen":[],"status":null,"zaakinformatieobjecten":[],"zaakobjecten":[],"kenmerken":[],"archiefnominatie":null,"archiefstatus":"nog_te_archiveren","archiefactiedatum":null,"resultaat":null,"opdrachtgevendeOrganisatie":"","processobjectaard":"","startdatumBewaartermijn":null,"processobject":{"datumkenmerk":"","identificatie":"","objecttype":"","registratie":""}}'
     headers:
       API-version:
@@ -132,18 +132,18 @@ interactions:
       Content-Length:
       - '1473'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64
+      - http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c
       Referrer-Policy:
       - same-origin
       Vary:
@@ -181,12 +181,12 @@ interactions:
       Content-Length:
       - '1345'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -228,12 +228,12 @@ interactions:
       Content-Length:
       - '1117'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -274,12 +274,12 @@ interactions:
       Content-Length:
       - '2039'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -299,9 +299,9 @@ interactions:
       message: OK
 - request:
     body: '{"informatieobjecttype": "http://localhost:8003/catalogi/api/v1/informatieobjecttypen/531f6c1a-97f7-478c-85f0-67d2f23661c7",
-      "bronorganisatie": "000000000", "creatiedatum": "2026-12-07", "titel": "Form
-      245 (PDF)", "auteur": "Aanvrager", "taal": "nld", "formaat": "application/pdf",
-      "inhoud": "", "status": "definitief", "bestandsnaam": "open-forms-Form 245 (PDF).pdf",
+      "bronorganisatie": "000000000", "creatiedatum": "2026-12-10", "titel": "Form
+      001 (PDF)", "auteur": "Aanvrager", "taal": "nld", "formaat": "application/pdf",
+      "inhoud": "", "status": "definitief", "bestandsnaam": "open-forms-Form 001 (PDF).pdf",
       "ontvangstdatum": null, "beschrijving": "Ingezonden formulier", "indicatieGebruiksrecht":
       false, "bestandsomvang": 0}'
     headers:
@@ -321,9 +321,9 @@ interactions:
     uri: http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten
   response:
     body:
-      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/f7d15c71-deda-431f-bde5-574292cae5e9","identificatie":"DOCUMENT-2026-0000000040","bronorganisatie":"000000000","creatiedatum":"2026-12-07","titel":"Form
-        245 (PDF)","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/pdf","taal":"nld","versie":1,"beginRegistratie":"2026-12-07T08:57:12.781076Z","bestandsnaam":"open-forms-Form
-        245 (PDF).pdf","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/f7d15c71-deda-431f-bde5-574292cae5e9/download?versie=1","bestandsomvang":0,"link":"","beschrijving":"Ingezonden
+      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/9796533b-d7c6-4ec5-9a23-010eb3930d86","identificatie":"DOCUMENT-2026-0000000120","bronorganisatie":"000000000","creatiedatum":"2026-12-10","titel":"Form
+        001 (PDF)","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/pdf","taal":"nld","versie":1,"beginRegistratie":"2026-12-10T08:08:11.096487Z","bestandsnaam":"open-forms-Form
+        001 (PDF).pdf","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/9796533b-d7c6-4ec5-9a23-010eb3930d86/download?versie=1","bestandsomvang":0,"link":"","beschrijving":"Ingezonden
         formulier","ontvangstdatum":null,"verzenddatum":null,"indicatieGebruiksrecht":false,"verschijningsvorm":"","ondertekening":null,"integriteit":null,"informatieobjecttype":"http://localhost:8003/catalogi/api/v1/informatieobjecttypen/531f6c1a-97f7-478c-85f0-67d2f23661c7","locked":false,"bestandsdelen":[],"trefwoorden":[],"lock":""}'
     headers:
       API-version:
@@ -333,18 +333,18 @@ interactions:
       Content-Length:
       - '996'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/f7d15c71-deda-431f-bde5-574292cae5e9
+      - http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/9796533b-d7c6-4ec5-9a23-010eb3930d86
       Referrer-Policy:
       - same-origin
       Vary:
@@ -357,8 +357,8 @@ interactions:
       code: 201
       message: Created
 - request:
-    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64",
-      "informatieobject": "http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/f7d15c71-deda-431f-bde5-574292cae5e9"}'
+    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c",
+      "informatieobject": "http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/9796533b-d7c6-4ec5-9a23-010eb3930d86"}'
     headers:
       Accept:
       - '*/*'
@@ -376,8 +376,8 @@ interactions:
     uri: http://localhost:8003/zaken/api/v1/zaakinformatieobjecten
   response:
     body:
-      string: '{"url":"http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/835e3dc0-2d13-422b-a6ca-285a7ecfae61","uuid":"835e3dc0-2d13-422b-a6ca-285a7ecfae61","informatieobject":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/f7d15c71-deda-431f-bde5-574292cae5e9","zaak":"http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64","aardRelatieWeergave":"Hoort
-        bij, omgekeerd: kent","titel":"","beschrijving":"","registratiedatum":"2026-12-07T08:57:12.899860Z","vernietigingsdatum":null,"status":null}'
+      string: '{"url":"http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/e840d795-e171-42b6-8569-28de5470d5b5","uuid":"e840d795-e171-42b6-8569-28de5470d5b5","informatieobject":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/9796533b-d7c6-4ec5-9a23-010eb3930d86","zaak":"http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c","aardRelatieWeergave":"Hoort
+        bij, omgekeerd: kent","titel":"","beschrijving":"","registratiedatum":"2026-12-10T08:08:11.170268Z","vernietigingsdatum":null,"status":null}'
     headers:
       API-version:
       - 1.5.1
@@ -386,18 +386,18 @@ interactions:
       Content-Length:
       - '534'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/835e3dc0-2d13-422b-a6ca-285a7ecfae61
+      - http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/e840d795-e171-42b6-8569-28de5470d5b5
       Referrer-Policy:
       - same-origin
       Vary:
@@ -433,12 +433,12 @@ interactions:
       Content-Length:
       - '524'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -455,7 +455,7 @@ interactions:
       code: 200
       message: OK
 - request:
-    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64",
+    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c",
       "betrokkeneType": "natuurlijk_persoon", "roltype": "http://localhost:8003/catalogi/api/v1/roltypen/43e8026c-8abd-4b29-8a4c-ac2a37bc6f5b",
       "roltoelichting": "inzender formulier", "indicatieMachtiging": "", "betrokkeneIdentificatie":
       {"inpBsn": "123456782"}}'
@@ -476,8 +476,8 @@ interactions:
     uri: http://localhost:8003/zaken/api/v1/rollen
   response:
     body:
-      string: '{"url":"http://localhost:8003/zaken/api/v1/rollen/922206df-5a78-4780-b473-7af6157563a5","uuid":"922206df-5a78-4780-b473-7af6157563a5","zaak":"http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64","betrokkene":"","betrokkeneType":"natuurlijk_persoon","afwijkendeNaamBetrokkene":"","roltype":"http://localhost:8003/catalogi/api/v1/roltypen/43e8026c-8abd-4b29-8a4c-ac2a37bc6f5b","omschrijving":"Initiator","omschrijvingGeneriek":"initiator","roltoelichting":"inzender
-        formulier","registratiedatum":"2026-12-07T08:57:13.101083Z","indicatieMachtiging":"","contactpersoonRol":{"emailadres":"","functie":"","telefoonnummer":"","naam":""},"statussen":[],"beginGeldigheid":null,"eindeGeldigheid":null,"betrokkeneIdentificatie":{"inpBsn":"123456782","anpIdentificatie":"","inpA_nummer":"","geslachtsnaam":"","voorvoegselGeslachtsnaam":"","voorletters":"","voornamen":"","geslachtsaanduiding":"","geboortedatum":"","verblijfsadres":null,"subVerblijfBuitenland":null},"authenticatieContext":null}'
+      string: '{"url":"http://localhost:8003/zaken/api/v1/rollen/857caf57-b869-4056-b8a8-8974e78d6d6e","uuid":"857caf57-b869-4056-b8a8-8974e78d6d6e","zaak":"http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c","betrokkene":"","betrokkeneType":"natuurlijk_persoon","afwijkendeNaamBetrokkene":"","roltype":"http://localhost:8003/catalogi/api/v1/roltypen/43e8026c-8abd-4b29-8a4c-ac2a37bc6f5b","omschrijving":"Initiator","omschrijvingGeneriek":"initiator","roltoelichting":"inzender
+        formulier","registratiedatum":"2026-12-10T08:08:11.296301Z","indicatieMachtiging":"","contactpersoonRol":{"emailadres":"","functie":"","telefoonnummer":"","naam":""},"statussen":[],"beginGeldigheid":null,"eindeGeldigheid":null,"betrokkeneIdentificatie":{"inpBsn":"123456782","anpIdentificatie":"","inpA_nummer":"","geslachtsnaam":"","voorvoegselGeslachtsnaam":"","voorletters":"","voornamen":"","geslachtsaanduiding":"","geboortedatum":"","verblijfsadres":null,"subVerblijfBuitenland":null},"authenticatieContext":null}'
     headers:
       API-version:
       - 1.5.1
@@ -486,18 +486,18 @@ interactions:
       Content-Length:
       - '1009'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/zaken/api/v1/rollen/922206df-5a78-4780-b473-7af6157563a5
+      - http://localhost:8003/zaken/api/v1/rollen/857caf57-b869-4056-b8a8-8974e78d6d6e
       Referrer-Policy:
       - same-origin
       Vary:
@@ -533,12 +533,12 @@ interactions:
       Content-Length:
       - '1343'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -555,9 +555,9 @@ interactions:
       code: 200
       message: OK
 - request:
-    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64",
+    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c",
       "statustype": "http://localhost:8003/catalogi/api/v1/statustypen/6443ac1a-04a1-4335-9db2-5f3c998dbb34",
-      "datumStatusGezet": "2026-12-07T08:57:13.192780+00:00", "statustoelichting":
+      "datumStatusGezet": "2026-12-10T08:08:11.369793+00:00", "statustoelichting":
       ""}'
     headers:
       Accept:
@@ -576,7 +576,7 @@ interactions:
     uri: http://localhost:8003/zaken/api/v1/statussen
   response:
     body:
-      string: '{"url":"http://localhost:8003/zaken/api/v1/statussen/dbc642a1-1f09-4473-9342-da6c5eb78b7e","uuid":"dbc642a1-1f09-4473-9342-da6c5eb78b7e","zaak":"http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64","statustype":"http://localhost:8003/catalogi/api/v1/statustypen/6443ac1a-04a1-4335-9db2-5f3c998dbb34","datumStatusGezet":"2026-12-07T08:57:13.192780Z","statustoelichting":"","indicatieLaatstGezetteStatus":true,"gezetdoor":null,"zaakinformatieobjecten":[]}'
+      string: '{"url":"http://localhost:8003/zaken/api/v1/statussen/3333e6fe-3d68-47df-ab8e-9ff2a54f9c33","uuid":"3333e6fe-3d68-47df-ab8e-9ff2a54f9c33","zaak":"http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c","statustype":"http://localhost:8003/catalogi/api/v1/statustypen/6443ac1a-04a1-4335-9db2-5f3c998dbb34","datumStatusGezet":"2026-12-10T08:08:11.369793Z","statustoelichting":"","indicatieLaatstGezetteStatus":true,"gezetdoor":null,"zaakinformatieobjecten":[]}'
     headers:
       API-version:
       - 1.5.1
@@ -585,18 +585,18 @@ interactions:
       Content-Length:
       - '479'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/zaken/api/v1/statussen/dbc642a1-1f09-4473-9342-da6c5eb78b7e
+      - http://localhost:8003/zaken/api/v1/statussen/3333e6fe-3d68-47df-ab8e-9ff2a54f9c33
       Referrer-Policy:
       - same-origin
       Vary:
@@ -610,12 +610,12 @@ interactions:
       message: Created
 - request:
     body: '{"informatieobjecttype": "http://localhost:8003/catalogi/api/v1/informatieobjecttypen/531f6c1a-97f7-478c-85f0-67d2f23661c7",
-      "bronorganisatie": "000000000", "creatiedatum": "2026-12-07", "titel": "Bevestigingsmail",
+      "bronorganisatie": "000000000", "creatiedatum": "2026-12-10", "titel": "Bevestigingsmail",
       "auteur": "Aanvrager", "taal": "nld", "formaat": "application/pdf", "inhoud":
-      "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",
+      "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",
       "status": "definitief", "bestandsnaam": "bevestigingsmail.pdf", "ontvangstdatum":
       "2024-06-09", "beschrijving": "De bevestigingsmail die naar de initiator is
-      verstuurd.", "indicatieGebruiksrecht": false, "bestandsomvang": 3567}'
+      verstuurd.", "indicatieGebruiksrecht": false, "bestandsomvang": 3578}'
     headers:
       Accept:
       - '*/*'
@@ -624,7 +624,7 @@ interactions:
       Connection:
       - keep-alive
       Content-Length:
-      - '5281'
+      - '5297'
       Content-Type:
       - application/json
       User-Agent:
@@ -633,7 +633,7 @@ interactions:
     uri: http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten
   response:
     body:
-      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/ee0f905e-978e-4ee9-9265-4ec3345674e4","identificatie":"DOCUMENT-2026-0000000041","bronorganisatie":"000000000","creatiedatum":"2026-12-07","titel":"Bevestigingsmail","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/pdf","taal":"nld","versie":1,"beginRegistratie":"2026-12-07T08:57:13.534834Z","bestandsnaam":"bevestigingsmail.pdf","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/ee0f905e-978e-4ee9-9265-4ec3345674e4/download?versie=1","bestandsomvang":3567,"link":"","beschrijving":"De
+      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/94ce56ce-732b-4103-8afc-9d2416c10176","identificatie":"DOCUMENT-2026-0000000121","bronorganisatie":"000000000","creatiedatum":"2026-12-10","titel":"Bevestigingsmail","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/pdf","taal":"nld","versie":1,"beginRegistratie":"2026-12-10T08:08:11.560361Z","bestandsnaam":"bevestigingsmail.pdf","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/94ce56ce-732b-4103-8afc-9d2416c10176/download?versie=1","bestandsomvang":3578,"link":"","beschrijving":"De
         bevestigingsmail die naar de initiator is verstuurd.","ontvangstdatum":"2024-06-09","verzenddatum":null,"indicatieGebruiksrecht":false,"verschijningsvorm":"","ondertekening":null,"integriteit":null,"informatieobjecttype":"http://localhost:8003/catalogi/api/v1/informatieobjecttypen/531f6c1a-97f7-478c-85f0-67d2f23661c7","locked":false,"bestandsdelen":[],"trefwoorden":[],"lock":""}'
     headers:
       API-version:
@@ -643,18 +643,18 @@ interactions:
       Content-Length:
       - '1035'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/ee0f905e-978e-4ee9-9265-4ec3345674e4
+      - http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/94ce56ce-732b-4103-8afc-9d2416c10176
       Referrer-Policy:
       - same-origin
       Vary:
@@ -667,8 +667,8 @@ interactions:
       code: 201
       message: Created
 - request:
-    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64",
-      "informatieobject": "http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/ee0f905e-978e-4ee9-9265-4ec3345674e4"}'
+    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c",
+      "informatieobject": "http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/94ce56ce-732b-4103-8afc-9d2416c10176"}'
     headers:
       Accept:
       - '*/*'
@@ -686,8 +686,8 @@ interactions:
     uri: http://localhost:8003/zaken/api/v1/zaakinformatieobjecten
   response:
     body:
-      string: '{"url":"http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/59b15c10-ba4a-4149-8fcd-fdf087a38ab4","uuid":"59b15c10-ba4a-4149-8fcd-fdf087a38ab4","informatieobject":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/ee0f905e-978e-4ee9-9265-4ec3345674e4","zaak":"http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64","aardRelatieWeergave":"Hoort
-        bij, omgekeerd: kent","titel":"","beschrijving":"","registratiedatum":"2026-12-07T08:57:13.645970Z","vernietigingsdatum":null,"status":null}'
+      string: '{"url":"http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/80c12100-a721-465a-8121-c950b95f80ba","uuid":"80c12100-a721-465a-8121-c950b95f80ba","informatieobject":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/94ce56ce-732b-4103-8afc-9d2416c10176","zaak":"http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c","aardRelatieWeergave":"Hoort
+        bij, omgekeerd: kent","titel":"","beschrijving":"","registratiedatum":"2026-12-10T08:08:11.614527Z","vernietigingsdatum":null,"status":null}'
     headers:
       API-version:
       - 1.5.1
@@ -696,18 +696,18 @@ interactions:
       Content-Length:
       - '534'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/59b15c10-ba4a-4149-8fcd-fdf087a38ab4
+      - http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/80c12100-a721-465a-8121-c950b95f80ba
       Referrer-Policy:
       - same-origin
       Vary:
@@ -721,12 +721,12 @@ interactions:
       message: Created
 - request:
     body: '{"informatieobjecttype": "http://localhost:8003/catalogi/api/v1/informatieobjecttypen/531f6c1a-97f7-478c-85f0-67d2f23661c7",
-      "bronorganisatie": "000000000", "creatiedatum": "2026-12-07", "titel": "Bevestigingsmail",
+      "bronorganisatie": "000000000", "creatiedatum": "2026-12-10", "titel": "Bevestigingsmail",
       "auteur": "Aanvrager", "taal": "nld", "formaat": "application/pdf", "inhoud":
-      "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",
+      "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",
       "status": "definitief", "bestandsnaam": "bevestigingsmail.pdf", "ontvangstdatum":
       "2024-06-09", "beschrijving": "De bevestigingsmail die naar de initiator is
-      verstuurd.", "indicatieGebruiksrecht": false, "bestandsomvang": 3615}'
+      verstuurd.", "indicatieGebruiksrecht": false, "bestandsomvang": 3622}'
     headers:
       Accept:
       - '*/*'
@@ -735,7 +735,7 @@ interactions:
       Connection:
       - keep-alive
       Content-Length:
-      - '5345'
+      - '5357'
       Content-Type:
       - application/json
       User-Agent:
@@ -744,7 +744,7 @@ interactions:
     uri: http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten
   response:
     body:
-      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/b91617db-9287-442b-a986-90ae9107cd92","identificatie":"DOCUMENT-2026-0000000042","bronorganisatie":"000000000","creatiedatum":"2026-12-07","titel":"Bevestigingsmail","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/pdf","taal":"nld","versie":1,"beginRegistratie":"2026-12-07T08:57:13.860643Z","bestandsnaam":"bevestigingsmail.pdf","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/b91617db-9287-442b-a986-90ae9107cd92/download?versie=1","bestandsomvang":3615,"link":"","beschrijving":"De
+      string: '{"url":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/daba99d0-c198-4737-b0b3-d49bdb42639d","identificatie":"DOCUMENT-2026-0000000122","bronorganisatie":"000000000","creatiedatum":"2026-12-10","titel":"Bevestigingsmail","vertrouwelijkheidaanduiding":"openbaar","auteur":"Aanvrager","status":"definitief","formaat":"application/pdf","taal":"nld","versie":1,"beginRegistratie":"2026-12-10T08:08:11.731187Z","bestandsnaam":"bevestigingsmail.pdf","inhoud":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/daba99d0-c198-4737-b0b3-d49bdb42639d/download?versie=1","bestandsomvang":3622,"link":"","beschrijving":"De
         bevestigingsmail die naar de initiator is verstuurd.","ontvangstdatum":"2024-06-09","verzenddatum":null,"indicatieGebruiksrecht":false,"verschijningsvorm":"","ondertekening":null,"integriteit":null,"informatieobjecttype":"http://localhost:8003/catalogi/api/v1/informatieobjecttypen/531f6c1a-97f7-478c-85f0-67d2f23661c7","locked":false,"bestandsdelen":[],"trefwoorden":[],"lock":""}'
     headers:
       API-version:
@@ -754,18 +754,18 @@ interactions:
       Content-Length:
       - '1035'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/b91617db-9287-442b-a986-90ae9107cd92
+      - http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/daba99d0-c198-4737-b0b3-d49bdb42639d
       Referrer-Policy:
       - same-origin
       Vary:
@@ -778,8 +778,8 @@ interactions:
       code: 201
       message: Created
 - request:
-    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64",
-      "informatieobject": "http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/b91617db-9287-442b-a986-90ae9107cd92"}'
+    body: '{"zaak": "http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c",
+      "informatieobject": "http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/daba99d0-c198-4737-b0b3-d49bdb42639d"}'
     headers:
       Accept:
       - '*/*'
@@ -797,8 +797,8 @@ interactions:
     uri: http://localhost:8003/zaken/api/v1/zaakinformatieobjecten
   response:
     body:
-      string: '{"url":"http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/411e5bf8-a6e4-4144-b029-756a5a5c532b","uuid":"411e5bf8-a6e4-4144-b029-756a5a5c532b","informatieobject":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/b91617db-9287-442b-a986-90ae9107cd92","zaak":"http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64","aardRelatieWeergave":"Hoort
-        bij, omgekeerd: kent","titel":"","beschrijving":"","registratiedatum":"2026-12-07T08:57:14.001244Z","vernietigingsdatum":null,"status":null}'
+      string: '{"url":"http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/e726cf26-3fe5-476b-b445-744bfc60b564","uuid":"e726cf26-3fe5-476b-b445-744bfc60b564","informatieobject":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/daba99d0-c198-4737-b0b3-d49bdb42639d","zaak":"http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c","aardRelatieWeergave":"Hoort
+        bij, omgekeerd: kent","titel":"","beschrijving":"","registratiedatum":"2026-12-10T08:08:11.803176Z","vernietigingsdatum":null,"status":null}'
     headers:
       API-version:
       - 1.5.1
@@ -807,18 +807,18 @@ interactions:
       Content-Length:
       - '534'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
       - same-origin
       Location:
-      - http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/411e5bf8-a6e4-4144-b029-756a5a5c532b
+      - http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/e726cf26-3fe5-476b-b445-744bfc60b564
       Referrer-Policy:
       - same-origin
       Vary:
@@ -842,13 +842,13 @@ interactions:
       User-Agent:
       - python-requests/2.34.2
     method: GET
-    uri: http://localhost:8003/zaken/api/v1/zaakinformatieobjecten?zaak=http%3A%2F%2Flocalhost%3A8003%2Fzaken%2Fapi%2Fv1%2Fzaken%2Fb0452360-65c2-4217-bb3a-a30e6e305d64
+    uri: http://localhost:8003/zaken/api/v1/zaakinformatieobjecten?zaak=http%3A%2F%2Flocalhost%3A8003%2Fzaken%2Fapi%2Fv1%2Fzaken%2F17bc6b2d-53c6-4c17-b2c0-9b90e489c59c
   response:
     body:
-      string: '[{"url":"http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/411e5bf8-a6e4-4144-b029-756a5a5c532b","uuid":"411e5bf8-a6e4-4144-b029-756a5a5c532b","informatieobject":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/b91617db-9287-442b-a986-90ae9107cd92","zaak":"http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64","aardRelatieWeergave":"Hoort
-        bij, omgekeerd: kent","titel":"","beschrijving":"","registratiedatum":"2026-12-07T08:57:14.001244Z","vernietigingsdatum":null,"status":null},{"url":"http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/59b15c10-ba4a-4149-8fcd-fdf087a38ab4","uuid":"59b15c10-ba4a-4149-8fcd-fdf087a38ab4","informatieobject":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/ee0f905e-978e-4ee9-9265-4ec3345674e4","zaak":"http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64","aardRelatieWeergave":"Hoort
-        bij, omgekeerd: kent","titel":"","beschrijving":"","registratiedatum":"2026-12-07T08:57:13.645970Z","vernietigingsdatum":null,"status":null},{"url":"http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/835e3dc0-2d13-422b-a6ca-285a7ecfae61","uuid":"835e3dc0-2d13-422b-a6ca-285a7ecfae61","informatieobject":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/f7d15c71-deda-431f-bde5-574292cae5e9","zaak":"http://localhost:8003/zaken/api/v1/zaken/b0452360-65c2-4217-bb3a-a30e6e305d64","aardRelatieWeergave":"Hoort
-        bij, omgekeerd: kent","titel":"","beschrijving":"","registratiedatum":"2026-12-07T08:57:12.899860Z","vernietigingsdatum":null,"status":null}]'
+      string: '[{"url":"http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/e726cf26-3fe5-476b-b445-744bfc60b564","uuid":"e726cf26-3fe5-476b-b445-744bfc60b564","informatieobject":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/daba99d0-c198-4737-b0b3-d49bdb42639d","zaak":"http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c","aardRelatieWeergave":"Hoort
+        bij, omgekeerd: kent","titel":"","beschrijving":"","registratiedatum":"2026-12-10T08:08:11.803176Z","vernietigingsdatum":null,"status":null},{"url":"http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/80c12100-a721-465a-8121-c950b95f80ba","uuid":"80c12100-a721-465a-8121-c950b95f80ba","informatieobject":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/94ce56ce-732b-4103-8afc-9d2416c10176","zaak":"http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c","aardRelatieWeergave":"Hoort
+        bij, omgekeerd: kent","titel":"","beschrijving":"","registratiedatum":"2026-12-10T08:08:11.614527Z","vernietigingsdatum":null,"status":null},{"url":"http://localhost:8003/zaken/api/v1/zaakinformatieobjecten/e840d795-e171-42b6-8569-28de5470d5b5","uuid":"e840d795-e171-42b6-8569-28de5470d5b5","informatieobject":"http://localhost:8003/documenten/api/v1/enkelvoudiginformatieobjecten/9796533b-d7c6-4ec5-9a23-010eb3930d86","zaak":"http://localhost:8003/zaken/api/v1/zaken/17bc6b2d-53c6-4c17-b2c0-9b90e489c59c","aardRelatieWeergave":"Hoort
+        bij, omgekeerd: kent","titel":"","beschrijving":"","registratiedatum":"2026-12-10T08:08:11.170268Z","vernietigingsdatum":null,"status":null}]'
     headers:
       API-version:
       - 1.5.1
@@ -857,12 +857,12 @@ interactions:
       Content-Length:
       - '1606'
       Content-Security-Policy:
-      - 'frame-src ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com
-        cdnjs.cloudflare.com cdn.jsdelivr.net; font-src ''self'' fonts.gstatic.com;
-        script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
-        frame-ancestors ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
-        tile.openstreetmap.org; worker-src ''self'' blob:; object-src ''none''; form-action
-        ''self''; default-src ''self''; base-uri ''self'''
+      - 'script-src ''self'' ''unsafe-inline'' cdnjs.cloudflare.com cdn.jsdelivr.net;
+        frame-src ''self''; frame-ancestors ''none''; base-uri ''self''; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com cdnjs.cloudflare.com cdn.jsdelivr.net;
+        object-src ''none''; img-src ''self'' data: cdn.redoc.ly cdnjs.cloudflare.com
+        tile.openstreetmap.org; form-action ''self''; worker-src ''self'' blob:; default-src
+        ''self''; font-src ''self'' fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
