@@ -1,5 +1,6 @@
 from collections import Counter, defaultdict
 from collections.abc import Mapping, MutableMapping, Sequence
+from functools import partial
 from typing import TypedDict
 from uuid import UUID
 
@@ -56,6 +57,7 @@ from ....models import (
     FormStep,
     FormVariable,
 )
+from ....tasks import run_formio_config_diagnostics
 from ...validators import RequireAppointmentsPlugin
 from ..typing import (
     FormLogicData,
@@ -354,6 +356,11 @@ class FormSerializer(serializers.ModelSerializer):
                 uuid=form_definition_data["uuid"],
                 defaults={k: v for k, v in form_definition_data.items() if k != "uuid"},
             )
+            transaction.on_commit(
+                partial(
+                    run_formio_config_diagnostics, form_definition_id=form_definition.pk
+                )
+            )
             form_definitions_created[form_definition_data["uuid"]] = form_definition
             form_steps.append(
                 FormStep(
@@ -472,6 +479,11 @@ class FormSerializer(serializers.ModelSerializer):
             form_definition, _ = form_definitions.update_or_create(
                 uuid=form_definition_data["uuid"],
                 defaults={k: v for k, v in form_definition_data.items() if k != "uuid"},
+            )
+            transaction.on_commit(
+                partial(
+                    run_formio_config_diagnostics, form_definition_id=form_definition.pk
+                )
             )
             form_definitions_created[form_definition.uuid] = form_definition
 

@@ -2,7 +2,7 @@ import base64
 import time
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from datetime import timedelta
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from uuid import UUID, uuid4
 
 from django.db import connections
@@ -2457,7 +2457,10 @@ class FormEndpointTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
         self.assertEqual(Form.objects.count(), 0)
 
-    def test_can_save_form_definitions_that_do_not_pass_strict_msgspec_validation(self):
+    @patch("openforms.forms.api.v3.serializers.form.run_formio_config_diagnostics")
+    def test_can_save_form_definitions_that_do_not_pass_strict_msgspec_validation(
+        self, mock_run_formio_config_diagnostics: MagicMock
+    ):
         # we (plan to) run strict validation in the background to prepare for the switch
         # in code to stricter definitions, but that should run in diagnostic mode and
         # not break existing forms
@@ -2487,9 +2490,14 @@ class FormEndpointTests(APITestCase):
             "translations": {"nl": {"name": "Create form"}},
         }
 
-        response = self.client.put(url, data=data)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.put(url, data=data)
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        form_definition = FormDefinition.objects.get()
+        mock_run_formio_config_diagnostics.assert_called_once_with(
+            form_definition_id=form_definition.pk
+        )
 
 
 class FormEndpointVariableTests(APITestCase):
