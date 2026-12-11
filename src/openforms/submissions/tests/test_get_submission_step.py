@@ -26,9 +26,9 @@ from rest_framework.test import APITestCase
 
 from openforms.accounts.tests.factories import StaffUserFactory, SuperUserFactory
 from openforms.formio.components.vanilla import SelectBoxes, TextField
-from openforms.formio.datastructures import FormioConfigurationWrapper
 from openforms.formio.formatters.formio import TextFieldFormatter
 from openforms.formio.registry import BasePlugin, ComponentRegistry
+from openforms.formio.service import FormioConfigurationWrapper
 from openforms.forms.tests.factories import (
     FormFactory,
     FormLogicFactory,

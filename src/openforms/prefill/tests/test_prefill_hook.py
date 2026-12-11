@@ -9,7 +9,7 @@ from django.utils.translation import gettext as _
 
 from openforms.authentication.service import AuthAttribute
 from openforms.config.models import GlobalConfiguration
-from openforms.formio.datastructures import FormioConfigurationWrapper
+from openforms.formio.service import FormioConfigurationWrapper
 from openforms.formio.typing import Component, FormioConfiguration
 from openforms.forms.tests.factories import FormFactory, FormStepFactory
 from openforms.logging.models import TimelineLogProxy

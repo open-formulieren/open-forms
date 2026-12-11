@@ -6,12 +6,13 @@ from rest_framework.test import APIRequestFactory
 
 from openforms.config.models import GlobalConfiguration
 from openforms.config.tests.factories import MapTileLayerFactory, MapWMSTileLayerFactory
-from openforms.formio.datastructures import FormioConfigurationWrapper
-from openforms.formio.dynamic_config import (
+from openforms.submissions.tests.factories import SubmissionFactory
+
+from ..dynamic_config import (
     rewrite_formio_components,
     rewrite_formio_components_for_request,
 )
-from openforms.submissions.tests.factories import SubmissionFactory
+from ..service import FormioConfigurationWrapper
 
 rf = APIRequestFactory()
 

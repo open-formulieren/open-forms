@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from opentelemetry import trace
 
-from formio.datastructures import FormioData
+from formio import FormioData
 from formio.typing import ComponentValue
 from openforms.typing import JSONObject, JSONValue
 from openforms.variables.constants import FormVariableDataTypes
