@@ -26,6 +26,7 @@ export const SubmissionLimitFields = ({submissionLimit, formUuid, onChange}) => 
     onChange(updatedEvent);
   };
 
+  // FIXME: this requires the patch endpoint!
   const resetCounter = async () => {
     try {
       const resetResult = await patch(

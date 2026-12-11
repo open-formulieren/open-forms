@@ -13,6 +13,8 @@ from django.utils.text import get_text_list
 from django.utils.translation import gettext as _
 
 from digid_eherkenning.choices import DigiDAssuranceLevels
+from hypothesis import given, settings, strategies as st
+from hypothesis.extra.django._impl import HypothesisTestCase as HypothesisMixin
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.test import APIClient, APITestCase, APITransactionTestCase
@@ -36,6 +38,7 @@ from openforms.prefill.contrib.customer_interactions.constants import (
 )
 from openforms.products.constants import ProductSourceChoices
 from openforms.products.tests.factories import ProductFactory
+from openforms.tests.search_strategies import no_null_byte_characters
 from openforms.typing import JSONObject
 from openforms.utils.tests.feature_flags import enable_feature_flag
 from openforms.variables.constants import (
@@ -48,6 +51,7 @@ from openforms.variables.tests.factories import ServiceFetchConfigurationFactory
 from ...api.v3.serializers import FormSerializer
 from ...constants import (
     FormTypeChoices,
+    HelpCalloutPageDisplayChoices,
     StatementCheckboxChoices,
     SubmissionAllowedChoices,
 )
@@ -67,7 +71,7 @@ from ...tests.factories import (
 )
 
 
-class FormEndpointTests(APITestCase):
+class FormEndpointTests(HypothesisMixin, APITestCase):
     @classmethod
     def setUpTestData(cls) -> None:
         cls.admin_user = UserFactory.create(
@@ -77,7 +81,10 @@ class FormEndpointTests(APITestCase):
     def setUp(self) -> None:
         super().setUp()
 
-        self.client.force_authenticate(user=self.admin_user)
+        # hypothesis tests have a different life cycle and the client is not available
+        # during setup
+        if hasattr(self, "client"):
+            self.client.force_authenticate(user=self.admin_user)
 
     def test_create_minimal_form(self):
         form_definition_uuid = uuid4()
@@ -147,7 +154,22 @@ class FormEndpointTests(APITestCase):
                 },
             )
 
-    def test_create_detailed_form(self):
+    @settings(deadline=500)  # big database transaction and lots of validation happening
+    @given(
+        maintenance_mode=...,
+        help_callout_page_display=st.sampled_from(list(HelpCalloutPageDisplayChoices)),
+        with_help_dialog_image=...,
+    )
+    def test_create_detailed_form(
+        self,
+        maintenance_mode: bool,
+        help_callout_page_display: HelpCalloutPageDisplayChoices,
+        with_help_dialog_image: bool,
+    ):
+        """
+        Assert that the properties in the body are supported in the endpoint.
+        """
+        self.client.force_authenticate(user=self.admin_user)
         product = ProductFactory.create()
         category = CategoryFactory.create()
         theme = ThemeFactory.create()
@@ -166,7 +188,10 @@ class FormEndpointTests(APITestCase):
             "authBackends": [
                 {
                     "backend": "digid",
-                    "options": {"loa": DigiDAssuranceLevels.substantial},
+                    "options": {
+                        "loa": DigiDAssuranceLevels.substantial,
+                        "some_unknown_attribute": "should be removed",
+                    },
                 }
             ],
             "autoLoginAuthenticationBackend": "digid",
@@ -189,12 +214,6 @@ class FormEndpointTests(APITestCase):
                 },
             },
             "priceVariableKey": "price",
-            "literals": {
-                "beginText": {"value": "Different Begin Text"},
-                "previousText": {"value": "Different Previous Text"},
-                "changeText": {"value": "Different Change Text"},
-                "confirmText": {"value": "Different Confirm Text"},
-            },
             "product": product.uuid,
             "slug": "create-form",
             "type": FormTypeChoices.regular,
@@ -261,14 +280,11 @@ class FormEndpointTests(APITestCase):
                     "initialValue": 10,
                 },
             ],
-            "maintenanceMode": True,
+            "maintenanceMode": maintenance_mode,
             "active": True,
             "activateOn": activate_on.isoformat(),
             "deactivateOn": deactivate_on.isoformat(),
             "isDeleted": False,
-            "submissionConfirmationTemplate": "Have a cookie",
-            "introductionPageContent": "You can ask for cookies here",
-            "explanationTemplate": "Get ready to ask for some cookies",
             "submissionAllowed": SubmissionAllowedChoices.yes,
             "submissionLimit": 10,
             "submissionCounter": 0,
@@ -327,14 +343,16 @@ class FormEndpointTests(APITestCase):
                     "helpDialogContent": "hulpinformatie",
                 },
             },
-            "helpCalloutPage": {"display": "before_start_page"},
+            "helpCalloutPage": {"display": help_callout_page_display},
             "helpDialog": {
                 "content": "Hello there",
                 "image": base64.b64encode(
                     b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02"
                     b"\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc```\x00\x00\x00\x04\x00\x01"
                     b"\xf6\x178U\x00\x00\x00\x00IEND\xaeB`\x82"
-                ).decode("ascii"),
+                ).decode("ascii")
+                if with_help_dialog_image
+                else "",
             },
             "logic_rules": [
                 {
@@ -358,13 +376,18 @@ class FormEndpointTests(APITestCase):
                 "brpPersonenProcessingHeaderValue": "Bar",
             },
         }
-        response = self.client.put(url, data=data)
+
+        response = self.client.put(url, data=data, headers={"Accept-Language": "nl"})
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Form.objects.count(), 1)
         form = Form.objects.get()
         self.addCleanup(
-            lambda: form.help_dialog_image.storage.delete(form.help_dialog_image.name)
+            lambda: (
+                form.help_dialog_image.storage.delete(name)
+                if (name := form.help_dialog_image.name)
+                else None
+            )
         )
 
         self.assertEqual(form.name_en, "Create form")
@@ -376,15 +399,18 @@ class FormEndpointTests(APITestCase):
 
         self.assertEqual(form.type, FormTypeChoices.regular)
         self.assertEqual(form.slug, "create-form")
-        self.assertEqual(form.help_callout_page_display, "before_start_page")
+        self.assertEqual(form.help_callout_page_display, help_callout_page_display)
 
         # help dialog
         self.assertEqual(form.help_dialog_content_en, "help information")
         self.assertEqual(form.help_dialog_content_nl, "hulpinformatie")
-        self.assertNotEqual(form.help_dialog_image, "")
-        name = form.help_dialog_image.name
-        self.assertTrue(name.endswith(".png"))
-        self.assertTrue(form.help_dialog_image.storage.exists(name))
+        if with_help_dialog_image:
+            self.assertNotEqual(form.help_dialog_image, "")
+            name = form.help_dialog_image.name
+            self.assertTrue(name.endswith(".png"))
+            self.assertTrue(form.help_dialog_image.storage.exists(name))
+        else:
+            self.assertEqual(form.help_dialog_image, "")
 
         # product
         self.assertEqual(form.product, product)
@@ -496,7 +522,7 @@ class FormEndpointTests(APITestCase):
 
         self.assertTrue(form.show_progress_indicator)
         self.assertTrue(form.show_summary_progress)
-        self.assertTrue(form.maintenance_mode)
+        self.assertEqual(form.maintenance_mode, maintenance_mode)
         self.assertTrue(form.active)
         self.assertEqual(form.activate_on, activate_on)
         self.assertEqual(form.deactivate_on, deactivate_on)
@@ -1556,7 +1582,21 @@ class FormEndpointTests(APITestCase):
             "payment.options.merchant",
         )
 
-    def test_update_existing_form(self):
+    @settings(deadline=500)  # big database transaction and lots of validation happening
+    @given(
+        maintenance_mode=...,
+        custom_literal=st.text(alphabet=no_null_byte_characters(), max_size=5),
+        set_confirmation_email_template=...,
+        help_callout_page_display=st.sampled_from(list(HelpCalloutPageDisplayChoices)),
+    )
+    def test_update_existing_form(
+        self,
+        maintenance_mode: bool,
+        custom_literal: str,
+        set_confirmation_email_template: bool,
+        help_callout_page_display: HelpCalloutPageDisplayChoices,
+    ):
+        self.client.force_authenticate(user=self.admin_user)
         form = FormFactory.create(
             generate_minimal_setup=True,
             name="Create form",
@@ -1569,10 +1609,20 @@ class FormEndpointTests(APITestCase):
         )
         data = {
             "translations": {
-                "nl": {"name": "Update form"},
-                "en": {"name": "Update form"},
+                "nl": {
+                    "name": "Update form",
+                    "beginText": custom_literal,
+                    "previousText": custom_literal,
+                    "changeText": custom_literal,
+                    "confirmText": custom_literal,
+                },
+                "en": {
+                    "name": "Update form",
+                    "beginText": f"en: {custom_literal}",  # single literal update
+                },
             },
             "slug": "update-form",
+            "maintenanceMode": maintenance_mode,
             "steps": [
                 {
                     "slug": "step-1",
@@ -1602,11 +1652,30 @@ class FormEndpointTests(APITestCase):
                     },
                 },
             ],
+            "helpCalloutPage": {"display": help_callout_page_display},
             "brpPersonenRequestOptions": {
                 "brpPersonenPurposeLimitationHeaderValue": "Foo",
                 "brpPersonenProcessingHeaderValue": "Bar",
             },
         }
+        if set_confirmation_email_template:
+            data["confirmationEmailTemplate"] = {
+                "translations": {
+                    "en": {
+                        "subject": "Submission received",
+                        "content": "{% confirmation_summary %} {% appointment_information %} {% payment_information %}",
+                        "cosign_subject": "Cosign submission received",
+                        "cosign_content": "{% confirmation_summary %} {% appointment_information %} {% payment_information %} {% cosign_information %}",
+                    },
+                    "nl": {
+                        "subject": "Inzending ontvangen",
+                        "content": "{% confirmation_summary %} {% appointment_information %} {% payment_information %}",
+                        "cosign_subject": "Cosign inzending ontvangen",
+                        "cosign_content": "{% confirmation_summary %} {% appointment_information %} {% payment_information %} {% cosign_information %}",
+                    },
+                }
+            }
+
         response = self.client.put(url, data=data)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -1615,6 +1684,19 @@ class FormEndpointTests(APITestCase):
 
         self.assertEqual(form.name, "Update form")
         self.assertEqual(form.slug, "update-form")
+        self.assertEqual(form.maintenance_mode, maintenance_mode)
+
+        with override_settings(LANGUAGE_CODE="nl"):
+            self.assertEqual(form.begin_text, custom_literal.strip())
+            self.assertEqual(form.previous_text, custom_literal.strip())
+            self.assertEqual(form.change_text, custom_literal.strip())
+            self.assertEqual(form.confirm_text, custom_literal.strip())
+
+        with override_settings(LANGUAGE_CODE="en"):
+            self.assertEqual(form.begin_text, f"en: {custom_literal}".strip())
+
+        # help dialog / page
+        self.assertEqual(form.help_callout_page_display, help_callout_page_display)
 
         # advanced configuration
         brp_personen_request_options = BRPPersonenRequestOptions.objects.get()
@@ -1626,6 +1708,11 @@ class FormEndpointTests(APITestCase):
         self.assertEqual(
             brp_personen_request_options.brp_personen_processing_header_value, "Bar"
         )
+
+        if set_confirmation_email_template:
+            self.assertIsNotNone(form.confirmation_email_template)
+        else:
+            self.assertEqual(form.confirmation_email_template.subject, "")
 
     def test_update_soft_deleted_form(self):
         form = FormFactory.create(
