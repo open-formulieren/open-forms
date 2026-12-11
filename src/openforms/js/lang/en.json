@@ -134,6 +134,11 @@
     "description": "Show product details on form start text",
     "originalDefault": "Whether the product details (content) will be shown on the form start page."
   },
+  "1Zx6H/": {
+    "defaultMessage": "Select from external source",
+    "description": "Producttype choices modal",
+    "originalDefault": "Select from external source"
+  },
   "1cMfAA": {
     "defaultMessage": "Product",
     "description": "Label for additionalFormConfiguration product input",
@@ -188,6 +193,11 @@
     "defaultMessage": "Content of the registration email message (as text).",
     "description": "Email registration options 'emailContentTemplateText' helpText",
     "originalDefault": "Content of the registration email message (as text)."
+  },
+  "2VyI7P": {
+    "defaultMessage": "Name",
+    "description": "Producttype list 'name' column header",
+    "originalDefault": "Name"
   },
   "2arYfH": {
     "defaultMessage": "If enabled, the selected values are sent as an array of values instead of an object with a boolean value for each option.",
@@ -724,6 +734,11 @@
     "description": "\"+\" operator description",
     "originalDefault": "plus"
   },
+  "C+1q9s": {
+    "defaultMessage": "Open Product service must be configured.",
+    "description": "Info message that informs the user can only select a producctype when OpenProduct is configured.",
+    "originalDefault": "Open Product service must be configured."
+  },
   "C+91tl": {
     "defaultMessage": "Data extraction",
     "description": "Service fetch configuration modal data extraction fieldset title",
@@ -793,6 +808,16 @@
     "defaultMessage": "Use a variable for the price",
     "description": "variable pricing mode label",
     "originalDefault": "Use a variable for the price"
+  },
+  "CnoOf6": {
+    "defaultMessage": "Clear all filters",
+    "description": "Clear filters help label",
+    "originalDefault": "Clear all filters"
+  },
+  "CsQQ6c": {
+    "defaultMessage": "By target group",
+    "description": "Filter product types based on their target group",
+    "originalDefault": "By target group"
   },
   "CtjZFq": {
     "defaultMessage": "Submission allowed",
@@ -1053,6 +1078,11 @@
     "defaultMessage": "Reset to default description",
     "description": "Reset logic expression icon title",
     "originalDefault": "Reset to default description"
+  },
+  "G7aHZH": {
+    "defaultMessage": "Select a product type",
+    "description": "Select a product type modal title",
+    "originalDefault": "Select a product type"
   },
   "G8OLZH": {
     "defaultMessage": "Visible",
@@ -2589,6 +2619,11 @@
     "description": "Copy Objects API prefill configuration from registration backend label",
     "originalDefault": "Copy configuration from registration backend"
   },
+  "fSCv5X": {
+    "defaultMessage": "Search based on product type names (case insensitive results)",
+    "description": "Search producttype title",
+    "originalDefault": "Search based on product type names (case insensitive results)"
+  },
   "fUaRWW": {
     "defaultMessage": "City Schema target",
     "description": "Objects registration variable mapping, addressNL component: 'options.city schema target' label",
@@ -3029,6 +3064,11 @@
     "description": "'Transform to list' checkbox label",
     "originalDefault": "Transform to list"
   },
+  "m3dCcL": {
+    "defaultMessage": "Filters",
+    "description": "Filters label",
+    "originalDefault": "Filters"
+  },
   "m83ECr": {
     "defaultMessage": "Copying the configuration from the registration backend will clear the existing configuration. Are you sure you want to continue?",
     "description": "Objects API prefill configuration: warning message when copying the config from registration backend",
@@ -3463,6 +3503,11 @@
     "defaultMessage": "Case properties ({count})",
     "description": "ZGW APIs registration backend options, 'case properties' tab label",
     "originalDefault": "Case properties ({count})"
+  },
+  "tQROqj": {
+    "defaultMessage": "By published",
+    "description": "Filter product types based on if they are published or not",
+    "originalDefault": "By published"
   },
   "tRCXsR": {
     "defaultMessage": "Select components and conditions using drop-downs to build a JsonLogic expression.",
