@@ -1,0 +1,65 @@
+.react-modal {
+  &__filter-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 30px;
+    min-height: 0;
+  }
+
+  &__filter-section-data {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  &__filter-section-filters {
+    flex: 0 0 240px;
+  }
+}
+
+// filter section
+
+.filter-section-title {
+  margin-top: 5px;
+  margin-left: 2px;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.filter-section-title.selected {
+  border-left: 3px solid var(--hairline-color);
+
+  &:focus,
+  &:hover {
+    color: var(--primary) !important;
+  }
+}
+
+.filter-section-list {
+  li {
+    list-style: none !important;
+  }
+
+  li.selected .filter-button-link {
+    color: var(--link-fg) !important;
+    border-left: 3px solid var(--hairline-color);
+
+    &:focus,
+    &:hover {
+      color: var(--primary) !important;
+    }
+  }
+}
+
+.filter-button-link {
+  margin-left: 0;
+  background: none;
+  border: None;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+  color: var(--body-quiet-color);
+
+  &:hover {
+    color: var(--link-fg) !important;
+  }
+}

@@ -135,6 +135,11 @@
     "description": "Show product details on form start text",
     "originalDefault": "Whether the product details (content) will be shown on the form start page."
   },
+  "1Zx6H/": {
+    "defaultMessage": "Select from external source",
+    "description": "Producttype choices modal",
+    "originalDefault": "Select from external source"
+  },
   "1cMfAA": {
     "defaultMessage": "Product",
     "description": "Label for additionalFormConfiguration product input",
@@ -190,6 +195,11 @@
     "defaultMessage": "Inhoud van de registratiemail (platte tekst).",
     "description": "Email registration options 'emailContentTemplateText' helpText",
     "originalDefault": "Content of the registration email message (as text)."
+  },
+  "2VyI7P": {
+    "defaultMessage": "Name",
+    "description": "Producttype list 'name' column header",
+    "originalDefault": "Name"
   },
   "2arYfH": {
     "defaultMessage": "Geeft aan of de geselecteerde waarden als een lijst worden verstuurd in plaats van als een object.",
@@ -733,6 +743,11 @@
     "isTranslated": true,
     "originalDefault": "plus"
   },
+  "C+1q9s": {
+    "defaultMessage": "Open Product service must be configured.",
+    "description": "Info message that informs the user can only select a producctype when OpenProduct is configured.",
+    "originalDefault": "Open Product service must be configured."
+  },
   "C+91tl": {
     "defaultMessage": "Gegevensverwerking",
     "description": "Service fetch configuration modal data extraction fieldset title",
@@ -802,6 +817,16 @@
     "defaultMessage": "Gebruik een variabele voor de prijs",
     "description": "variable pricing mode label",
     "originalDefault": "Use a variable for the price"
+  },
+  "CnoOf6": {
+    "defaultMessage": "Clear all filters",
+    "description": "Clear filters help label",
+    "originalDefault": "Clear all filters"
+  },
+  "CsQQ6c": {
+    "defaultMessage": "By target group",
+    "description": "Filter product types based on their target group",
+    "originalDefault": "By target group"
   },
   "CtjZFq": {
     "defaultMessage": "Inzenden toegestaan",
@@ -1065,6 +1090,11 @@
     "defaultMessage": "Resetten naar standaardomschrijving",
     "description": "Reset logic expression icon title",
     "originalDefault": "Reset to default description"
+  },
+  "G7aHZH": {
+    "defaultMessage": "Select a product type",
+    "description": "Select a product type modal title",
+    "originalDefault": "Select a product type"
   },
   "G8OLZH": {
     "defaultMessage": "Zichtbaar",
@@ -2612,6 +2642,11 @@
     "description": "Copy Objects API prefill configuration from registration backend label",
     "originalDefault": "Copy configuration from registration backend"
   },
+  "fSCv5X": {
+    "defaultMessage": "Search based on product type names (case insensitive results)",
+    "description": "Search producttype title",
+    "originalDefault": "Search based on product type names (case insensitive results)"
+  },
   "fUaRWW": {
     "defaultMessage": "Bestemmingspad stad/gemeente",
     "description": "Objects registration variable mapping, addressNL component: 'options.city schema target' label",
@@ -3054,6 +3089,11 @@
     "description": "'Transform to list' checkbox label",
     "originalDefault": "Transform to list"
   },
+  "m3dCcL": {
+    "defaultMessage": "Filters",
+    "description": "Filters label",
+    "originalDefault": "Filters"
+  },
   "m83ECr": {
     "defaultMessage": "Wanneer je de instellingen van een registratiepluginoptie overneemt, dan worden alle bestaande instellingen overschreven. Ben je zeker dat je door wil gaan?",
     "description": "Objects API prefill configuration: warning message when copying the config from registration backend",
@@ -3490,6 +3530,11 @@
     "defaultMessage": "Zaakeigenschappen ({count})",
     "description": "ZGW APIs registration backend options, 'case properties' tab label",
     "originalDefault": "Case properties ({count})"
+  },
+  "tQROqj": {
+    "defaultMessage": "By published",
+    "description": "Filter product types based on if they are published or not",
+    "originalDefault": "By published"
   },
   "tRCXsR": {
     "defaultMessage": "Bouw een logica-expressie door componenten en voorwaarden te selecteren in dropdowns.",

@@ -509,6 +509,12 @@
       "value": "Whether the product details (content) will be shown on the form start page."
     }
   ],
+  "1Zx6H/": [
+    {
+      "type": 0,
+      "value": "Select from external source"
+    }
+  ],
   "1cMfAA": [
     {
       "type": 0,
@@ -653,6 +659,12 @@
     {
       "type": 0,
       "value": "Ongeldig Nederlands kenteken."
+    }
+  ],
+  "2VyI7P": [
+    {
+      "type": 0,
+      "value": "Name"
     }
   ],
   "2ajYIp": [
@@ -2159,6 +2171,12 @@
       "value": "Voornaam"
     }
   ],
+  "C+1q9s": [
+    {
+      "type": 0,
+      "value": "Open Product service must be configured."
+    }
+  ],
   "C+91tl": [
     {
       "type": 0,
@@ -2353,6 +2371,18 @@
     {
       "type": 0,
       "value": "Gebruik een variabele voor de prijs"
+    }
+  ],
+  "CnoOf6": [
+    {
+      "type": 0,
+      "value": "Clear all filters"
+    }
+  ],
+  "CsQQ6c": [
+    {
+      "type": 0,
+      "value": "By target group"
     }
   ],
   "CtjZFq": [
@@ -2986,6 +3016,12 @@
     {
       "type": 0,
       "value": "Resetten naar standaardomschrijving"
+    }
+  ],
+  "G7aHZH": [
+    {
+      "type": 0,
+      "value": "Select a product type"
     }
   ],
   "G8OLZH": [
@@ -7083,6 +7119,12 @@
       "value": "Prefill"
     }
   ],
+  "fSCv5X": [
+    {
+      "type": 0,
+      "value": "Search based on product type names (case insensitive results)"
+    }
+  ],
   "fT6Gtt": [
     {
       "type": 0,
@@ -8207,6 +8249,12 @@
       "value": "(Privacy)gevoelige gegevens"
     }
   ],
+  "m3dCcL": [
+    {
+      "type": 0,
+      "value": "Filters"
+    }
+  ],
   "m83ECr": [
     {
       "type": 0,
@@ -9303,6 +9351,12 @@
     {
       "type": 0,
       "value": ")"
+    }
+  ],
+  "tQROqj": [
+    {
+      "type": 0,
+      "value": "By published"
     }
   ],
   "tRCXsR": [
