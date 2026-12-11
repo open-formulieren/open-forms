@@ -43,12 +43,19 @@ def _backfill_arraylike[T](
     *,
     until_index: int,
     value: T,  # value to use for backfilled elements
+    # for logging - bound logging context negatively affects performance, so we defer
+    # the log binding until when something actually needs to be logged
+    key: str,
+    segment: str | int,
 ) -> None:
     num_to_add = until_index + 1 - len(data_to_backfill)
     data_to_backfill.extend(copy.copy(value) for _ in range(num_to_add))
     if num_to_add > 1:
         logger.warning(
-            "sparse_sequence_backfilled", extra_elements_added=num_to_add - 1
+            "sparse_sequence_backfilled",
+            key=key,
+            segment=segment,
+            extra_elements_added=num_to_add - 1,
         )
 
 
@@ -157,10 +164,12 @@ class FormioData(UserDict):
             )
 
             match data:
-                case MutableMapping():
+                # plain dict and list checks as performance optimization - note the
+                # assertion in the ``case _:`` branch for the type-checker level checks
+                case dict():
                     data.setdefault(segment, default_if_missing)
                     child = data[segment]
-                case MutableSequence():
+                case list():
                     # if we're looking at a mutable sequence (read: list) as container,
                     # then the segment *must* be numeric and support casting to int,
                     # as other kinds of index/key access on sequences don't make sense.
@@ -181,12 +190,13 @@ class FormioData(UserDict):
                     # We stick to a consistent type here and go with a dense list, but
                     # log a warning as this is funky behaviour that should be
                     # discouraged.
-                    with structlog.contextvars.bound_contextvars(
-                        key=key, segment=segment
-                    ):
-                        _backfill_arraylike(
-                            data, until_index=index, value=default_if_missing
-                        )
+                    _backfill_arraylike(
+                        data,
+                        until_index=index,
+                        value=default_if_missing,
+                        key=key,
+                        segment=segment,
+                    )
 
                     # now the index is guaranteed to exist
                     child = data[index]
@@ -202,6 +212,7 @@ class FormioData(UserDict):
                 ):
                     raise TypeError(f"{type(data)} does not support key/index access.")
                 case _:  # pragma: no cover
+                    assert not isinstance(data, MutableMapping | MutableSequence)
                     assert_never(data)
 
             # recurse into the data structure and treat the child as parent now
@@ -210,7 +221,7 @@ class FormioData(UserDict):
         # pairwise ends at the last pair, so `next_segment` is never looked up, meaning
         # we need one last lookup/assignment for the last segment
         last_segment: str | int = segments[-1]
-        try:
+        if last_segment.isdigit():
             # NOTE there may be an edge case where selectboxes option values are numeric
             # string option values (e.g. ``"0"``), for which assignment to this string
             # key would not be possible. For selectboxes, you must assign the object
@@ -219,8 +230,6 @@ class FormioData(UserDict):
             # See https://github.com/open-formulieren/open-forms/pull/6971#discussion_r4875431933
             # for the Github review discussion.
             last_segment = int(last_segment)
-        except ValueError:
-            pass
 
         # finally, assign the value
         match last_segment:
@@ -229,12 +238,13 @@ class FormioData(UserDict):
                 # empty string. We have nothing better to guess from
                 size = len(data)
                 backfill_value = data[0] if size > 0 else ""
-                with structlog.contextvars.bound_contextvars(
-                    key=key, segment=last_segment
-                ):
-                    _backfill_arraylike(
-                        data, until_index=last_segment, value=backfill_value
-                    )
+                _backfill_arraylike(
+                    data,
+                    until_index=last_segment,
+                    value=backfill_value,
+                    key=key,
+                    segment=last_segment,
+                )
                 data[last_segment] = item
             case str() if isinstance(data, MutableMapping):
                 data[last_segment] = item
