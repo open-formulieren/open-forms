@@ -223,7 +223,18 @@ class FormioDiagnosticTests(TestCase):
 
         self.assertTrue(result)
 
-    def test_invalid_configuration(self):
+    def test_invalid_configuration_wrong_schema(self):
+        # indirectly create an invalid config, as the factory validates the config
+        # itself too
+        fd = FormDefinitionFactory.build(configuration={})
+        fd.configuration = {"components": [{"key": "missingType"}]}
+        fd.save()
+
+        result = run_formio_config_diagnostics(form_definition_id=fd.pk)
+
+        self.assertFalse(result)
+
+    def test_invalid_configuration_duplicated_key(self):
         # indirectly create an invalid config, as the factory validates the config
         # itself too
         fd = FormDefinitionFactory.build(configuration={})
