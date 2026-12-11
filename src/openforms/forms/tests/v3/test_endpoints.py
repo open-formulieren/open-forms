@@ -2457,6 +2457,40 @@ class FormEndpointTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
         self.assertEqual(Form.objects.count(), 0)
 
+    def test_can_save_form_definitions_that_do_not_pass_strict_msgspec_validation(self):
+        # we (plan to) run strict validation in the background to prepare for the switch
+        # in code to stricter definitions, but that should run in diagnostic mode and
+        # not break existing forms
+        url = reverse("api:v3:form-detail", kwargs={"uuid": uuid4()})
+        data = {
+            "slug": "create-form",
+            "steps": [
+                {
+                    "slug": "step-1",
+                    "formDefinition": {
+                        "uuid": uuid4(),
+                        "configuration": {
+                            "components": [
+                                {
+                                    "type": "textfield",
+                                    "key": "component1",
+                                    "label": "component1",
+                                    "hidden": None,  # must be bool in msgspec!
+                                    "clearOnHide": True,
+                                },
+                            ],
+                        },
+                        "translations": {"nl": {"name": "Form configuratie 1"}},
+                    },
+                },
+            ],
+            "translations": {"nl": {"name": "Create form"}},
+        }
+
+        response = self.client.put(url, data=data)
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
 
 class FormEndpointVariableTests(APITestCase):
     @classmethod
