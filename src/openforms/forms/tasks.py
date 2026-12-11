@@ -5,6 +5,7 @@ from django.db import DatabaseError, transaction
 from django.utils import timezone
 
 import structlog
+from celery_once import QueueOnce
 
 from openforms.logging import audit_logger
 
@@ -57,3 +58,7 @@ def deactivate_forms():
                 log.error("form_deactivation_failure", exc_info=exc)
             else:
                 transaction.on_commit(partial(audit_log.info, "form_deactivated"))
+
+
+@app.task(base=QueueOnce, ignore_result=True)
+def run_formio_config_diagnostics(*, form_definition_id: int) -> None: ...
