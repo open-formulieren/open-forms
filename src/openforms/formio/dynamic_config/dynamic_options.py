@@ -6,7 +6,7 @@ from django.utils.translation import gettext as _
 from glom import assign, glom
 from json_logic import jsonLogic
 
-from formio.datastructures import FormioData
+from formio import FormioData
 from openforms.api.exceptions import ServiceUnavailable
 from openforms.formio.constants import DataSrcOptions
 from openforms.logging import audit_logger

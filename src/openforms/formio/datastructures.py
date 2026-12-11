@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Collection, Iterator, Mapping, Sequence
 
-from formio.datastructures import FormioData
+from formio import FormioData
 from openforms.formio.typing.vanilla import ColumnsComponent, FieldsetComponent
 
 from .typing import Component, EditGridComponent, FormioConfiguration

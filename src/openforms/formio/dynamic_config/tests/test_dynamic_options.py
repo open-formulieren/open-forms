@@ -5,9 +5,6 @@ from pyquery import PyQuery as pq
 from rest_framework.test import APITestCase
 
 from openforms.accounts.tests.factories import SuperUserFactory
-from openforms.formio.constants import DataSrcOptions
-from openforms.formio.datastructures import FormioConfigurationWrapper, FormioData
-from openforms.formio.dynamic_config import rewrite_formio_components
 from openforms.forms.tests.factories import (
     FormDefinitionFactory,
     FormFactory,
@@ -16,6 +13,10 @@ from openforms.forms.tests.factories import (
 from openforms.logging.models import TimelineLogProxy
 from openforms.submissions.tests.factories import SubmissionFactory
 from openforms.submissions.tests.mixins import SubmissionsMixin
+
+from ...constants import DataSrcOptions
+from ...dynamic_config import rewrite_formio_components
+from ...service import FormioConfigurationWrapper, FormioData
 
 
 @override_settings(LANGUAGE_CODE="en")

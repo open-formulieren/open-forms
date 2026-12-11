@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from rest_framework.fields import DictField
 
-from formio.datastructures import FormioData
+from formio import FormioData
 
 from ..validators import variable_key_validator
 
