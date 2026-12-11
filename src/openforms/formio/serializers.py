@@ -15,7 +15,7 @@ import structlog
 from glom import assign, glom
 from rest_framework import serializers
 
-from formio.datastructures import FormioData
+from formio import FormioData
 from openforms.formio.typing.base import FormioConfiguration
 
 from .datastructures import FormioConfigurationWrapper

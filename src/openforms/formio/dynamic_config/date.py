@@ -7,7 +7,7 @@ from django.utils import timezone
 from dateutil.relativedelta import relativedelta
 from glom import assign, glom
 
-from formio.datastructures import FormioData
+from formio import FormioData
 
 from ..typing import DateComponent, DatetimeComponent
 from ..typing.dates import DateConstraintConfiguration, DateConstraintDelta

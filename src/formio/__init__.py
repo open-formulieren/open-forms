@@ -48,11 +48,18 @@ from .components import (
     TextField,
     Time,
 )
+from .datastructures import FormioConfig, FormioData
 from .templating import get_template_trace_context
+from .tree import InvalidFormioTree
 from .typing import ComponentDict
 
 # components are ordered as they are displayed in the formio builder UI
 __all__ = [  # noqa: RUF022
+    # Higher level Formio handling
+    "FormioConfig",
+    "FormioData",
+    "InvalidFormioTree",
+    # Components
     "AnyComponent",
     # General purpose functionality
     "Option",

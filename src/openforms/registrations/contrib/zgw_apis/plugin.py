@@ -34,7 +34,7 @@ from openforms.contrib.zgw.service import (
     create_report_document,
 )
 from openforms.emails.service import get_last_confirmation_email
-from openforms.formio.datastructures import FormioConfigurationWrapper
+from openforms.formio.service import FormioConfigurationWrapper
 from openforms.formio.typing import Component
 from openforms.forms.json_schema import NestedDict
 from openforms.submissions.mapping import SKIP, FieldConf, apply_data_mapping
