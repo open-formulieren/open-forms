@@ -5,10 +5,11 @@ from django.test import TestCase, override_settings
 
 import time_machine
 
+from formio import TextField, to_python
 from openforms.logging.models import TimelineLogProxy
 
-from ..tasks import activate_forms, deactivate_forms
-from .factories import FormFactory
+from ..tasks import activate_forms, deactivate_forms, run_formio_config_diagnostics
+from .factories import FormDefinitionFactory, FormFactory
 
 
 class ActivateFormsTests(TestCase):
@@ -211,3 +212,25 @@ class DeactivateFormsTests(TestCase):
             raise self.failureException("db errors should be suppressed") from exc
 
         mocked_deactivation.assert_called()
+
+
+class FormioDiagnosticTests(TestCase):
+    def test_valid_configuration(self):
+        # factory already validates that the config is valid
+        fd = FormDefinitionFactory.create()
+
+        result = run_formio_config_diagnostics(form_definition_id=fd.pk)
+
+        self.assertTrue(result)
+
+    def test_invalid_configuration(self):
+        # indirectly create an invalid config, as the factory validates the config
+        # itself too
+        fd = FormDefinitionFactory.build(configuration={})
+        textfield = to_python(TextField(key="duplicated", label="Duplicated component"))
+        fd.configuration = {"components": [textfield, textfield]}
+        fd.save()
+
+        result = run_formio_config_diagnostics(form_definition_id=fd.pk)
+
+        self.assertFalse(result)
