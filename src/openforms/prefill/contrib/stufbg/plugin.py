@@ -15,7 +15,7 @@ from stuf.stuf_bg.client import get_client
 from stuf.stuf_bg.constants import FieldChoices
 from stuf.stuf_bg.models import StufBGConfig
 
-from ...base import BasePlugin
+from ...base import BasePlugin, Options
 from ...constants import IdentifierRoles
 from ...exceptions import PrefillSkipped
 from ...registry import register
@@ -226,3 +226,7 @@ class StufBgPrefill(BasePlugin):
                 ),
             ),
         ]
+
+    def get_vendor_hints(self, options: Options) -> Collection[str]:
+        config = StufBGConfig.get_solo()
+        return [config.service.soap_service.url] if config.service else []

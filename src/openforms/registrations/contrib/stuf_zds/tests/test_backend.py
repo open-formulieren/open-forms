@@ -20,7 +20,7 @@ from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
 
-from django.test import override_settings, tag
+from django.test import SimpleTestCase, override_settings, tag
 
 import requests_mock
 import time_machine
@@ -6310,3 +6310,26 @@ class StufZDSConfirmationEmailVCRTests(OFVCRMixin, StUFZDSTestBase):
             plugin.update_registration_with_confirmation_email(
                 self.submission, self.options
             )
+
+
+class StufZDSVendorHintTests(SimpleTestCase):
+    @patch("stuf.stuf_zds.models.StufZDSConfig.get_solo")
+    def test_get_vendor_hint_uses_soap_endpoint(self, get_solo):
+        get_solo.return_value = StufZDSConfig(
+            service=StufServiceFactory.build(
+                soap_service__url="https://soap.example/zds"
+            )
+        )
+        plugin = StufZDSRegistration(PLUGIN_IDENTIFIER)
+        serializer = plugin.configuration_options(
+            data={
+                "zds_zaaktype_code": "Z01",
+                "zds_documenttype_omschrijving_inzending": "",
+            }
+        )
+        serializer.is_valid(raise_exception=True)
+
+        self.assertEqual(
+            list(plugin.get_vendor_hints(serializer.validated_data)),
+            ["https://soap.example/zds"],
+        )
