@@ -86,6 +86,14 @@ class FormioData(UserDict):
 
         Unfortunately, we cannot block ``.items()`` from being used completely, as
         serializers need to be able to iterate over the data.
+
+    .. warning::
+
+        This datastructure is used in ⚡ performance critical paths. See the github
+        discussion thread (https://github.com/open-formulieren/open-forms/pull/6971#discussion_r4875068825)
+        for a benchmark script to check code changes for potential performance
+        regressions.
+
     """
 
     data: dict[str, MutableComponentValue]
@@ -157,18 +165,23 @@ class FormioData(UserDict):
 
         for segment, next_segment in pairwise(segments):
             child: MutableComponentValue
-            # if we get index access for an array that doesn't yet exist,
-            # ensure we initialize a list
-            default_if_missing: MutableComponentValue = (
-                [] if next_segment.isnumeric() else {}
-            )
+            # ⚡ if we get index access for an array that doesn't yet exist, ensure
+            # we initialize a list, otherwise a dict. This default is created inline
+            # only where it's needed rather than upfront for every segment - this is a
+            # deliberate performance optimization, as most of the time the
+            # (intermediate) containers already exist.
 
             match data:
                 # plain dict and list checks as performance optimization - note the
                 # assertion in the ``case _:`` branch for the type-checker level checks
                 case dict():
-                    data.setdefault(segment, default_if_missing)
-                    child = data[segment]
+                    # ⚡ written as membership test + explicit assignment instead of
+                    # ``data.setdefault(...)`` for performance reasons - it avoids the
+                    # double lookup and creating a throwaway default container.
+                    if segment in data:
+                        child = data[segment]
+                    else:
+                        child = data[segment] = [] if next_segment.isdigit() else {}
                 case list():
                     # if we're looking at a mutable sequence (read: list) as container,
                     # then the segment *must* be numeric and support casting to int,
@@ -190,13 +203,22 @@ class FormioData(UserDict):
                     # We stick to a consistent type here and go with a dense list, but
                     # log a warning as this is funky behaviour that should be
                     # discouraged.
-                    _backfill_arraylike(
-                        data,
-                        until_index=index,
-                        value=default_if_missing,
-                        key=key,
-                        segment=segment,
-                    )
+                    #
+                    # ⚡ the branches below are written this way for performance
+                    # reasons. The existing-index case (most common) does no extra work,
+                    # and appending a single element (filling repeating groups in
+                    # order) uses a plain ``append`` rather than the (much slower)
+                    # generic backfill helper.
+                    if index == (size := len(data)):
+                        data.append([] if next_segment.isdigit() else {})
+                    elif index > size:
+                        _backfill_arraylike(
+                            data,
+                            until_index=index,
+                            value=[] if next_segment.isdigit() else {},
+                            key=key,
+                            segment=segment,
+                        )
 
                     # now the index is guaranteed to exist
                     child = data[index]
@@ -212,6 +234,9 @@ class FormioData(UserDict):
                 ):
                     raise TypeError(f"{type(data)} does not support key/index access.")
                 case _:  # pragma: no cover
+                    # ⚡ - case dict() and case list() matching are use for performance,
+                    # this assertion exists to catch surprises since officially we
+                    # support any mutable mapping / mutable sequence
                     assert not isinstance(data, MutableMapping | MutableSequence)
                     assert_never(data)
 
@@ -232,24 +257,38 @@ class FormioData(UserDict):
             last_segment = int(last_segment)
 
         # finally, assign the value
+        # ⚡ plain ``list``/``dict`` instance checks are used instead of the
+        # ``MutableSequence``/``MutableMapping`` ABCs for performance reasons - ABC
+        # instance checks are significantly slower and this is a hot code path.
         match last_segment:
-            case int() if isinstance(data, MutableSequence):
-                # best-effort - guess the type from the first element or fall back to
-                # empty string. We have nothing better to guess from
+            case int() if isinstance(data, list):
                 size = len(data)
-                backfill_value = data[0] if size > 0 else ""
-                _backfill_arraylike(
-                    data,
-                    until_index=last_segment,
-                    value=backfill_value,
-                    key=key,
-                    segment=last_segment,
-                )
+                # NOTE: written with an early-return ``append`` fast path for
+                # performance reasons - appending right at the end of the list is the
+                # common case and doesn't need the generic backfill helper.
+                if last_segment == size:
+                    data.append(item)
+                    return
+                if last_segment > size:
+                    # best-effort - guess the type from the first element or fall back
+                    # to empty string. We have nothing better to guess from
+                    backfill_value = data[0] if size > 0 else ""
+                    _backfill_arraylike(
+                        data,
+                        until_index=last_segment,
+                        value=backfill_value,
+                        key=key,
+                        segment=last_segment,
+                    )
                 data[last_segment] = item
-            case str() if isinstance(data, MutableMapping):
+            case str() if isinstance(data, dict):
                 data[last_segment] = item
             # it's some kind of primitive, which does not support key/index operations
             case _:
+                # ⚡ - case dict() and case list() matching are use for performance,
+                # this assertion exists to catch surprises since officially we
+                # support any mutable mapping / mutable sequence
+                assert not isinstance(data, MutableMapping | MutableSequence)
                 raise TypeError(f"{type(data)} does not support key/index access.")
 
     def __contains__(self, key: object) -> bool:
