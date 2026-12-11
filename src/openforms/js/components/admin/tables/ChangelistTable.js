@@ -56,7 +56,14 @@ TableRow.propTypes = {
   children: PropTypes.arrayOf(PropTypes.element),
 };
 
-const ChangelistTable = ({linkColumn = 0, linkProp = '', data = [], rowKey = '', children}) => {
+const ChangelistTable = ({
+  linkColumn = 0,
+  linkProp = '',
+  data = [],
+  rowKey = '',
+  onSelectRow,
+  children,
+}) => {
   const tableColumns = [];
 
   // process the configuration of the columns
@@ -91,6 +98,7 @@ const ChangelistTable = ({linkColumn = 0, linkProp = '', data = [], rowKey = '',
               linkColumn={linkColumn}
               linkProp={linkProp}
               isBool={col.isBool}
+              onSelectRow={onSelectRow}
             />
           ))}
         </tr>
@@ -107,7 +115,15 @@ ChangelistTable.propTypes = {
   children: PropTypes.node,
 };
 
-const RowColumn = ({obj, index, objProp, linkColumn = 0, linkProp = '', isBool = false}) => {
+const RowColumn = ({
+  obj,
+  index,
+  objProp,
+  linkColumn = 0,
+  linkProp = '',
+  isBool = false,
+  onSelectRow = undefined,
+}) => {
   const renderLink = linkColumn != null && Boolean(linkProp) && linkColumn === index;
   const Component = index === linkColumn ? 'th' : 'td';
   const value = obj[objProp];
@@ -127,7 +143,17 @@ const RowColumn = ({obj, index, objProp, linkColumn = 0, linkProp = '', isBool =
     );
   }
 
-  return <Component className={index === linkColumn ? 'nowrap' : ''}>{content}</Component>;
+  return (
+    <Component
+      className={index === linkColumn ? 'nowrap' : ''}
+      onClick={onSelectRow ? () => onSelectRow(obj.value, obj.label) : undefined}
+      style={{
+        ...(onSelectRow && {cursor: 'pointer'}),
+      }}
+    >
+      {content}
+    </Component>
+  );
 };
 
 RowColumn.propTypes = {
@@ -137,6 +163,7 @@ RowColumn.propTypes = {
   linkColumn: PropTypes.number,
   linkProp: PropTypes.string,
   isBool: PropTypes.bool,
+  onSelectRow: PropTypes.func,
 };
 
 export default ChangelistTable;
