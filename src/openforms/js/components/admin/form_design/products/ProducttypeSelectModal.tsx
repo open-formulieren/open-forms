@@ -135,6 +135,9 @@ const ProducttypeSelectModal: React.FC<ProducttypeSelectModalProps> = ({
                 <ErrorMessage key={`producttypes-error-${i}`}>{error}</ErrorMessage>
               ))
             ) : (
+              // TODO
+              // This can be fixed when TS conversion is done for the ChangelistTable component
+              // @ts-expect-error
               <ChangelistTable data={producttypes.results} onSelectRow={onProducttypeSelect}>
                 <ChangelistColumn objProp="label">
                   <FormattedMessage
