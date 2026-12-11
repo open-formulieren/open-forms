@@ -11,8 +11,13 @@ from openforms.submissions.models import SubmissionStep
 from openforms.submissions.rendering.base import Node
 from openforms.submissions.rendering.constants import RenderModes
 
-from ..datastructures import FormioConfigurationWrapper, FormioData
-from ..service import format_value, get_component_empty_value, holds_submission_data
+from ..service import (
+    FormioConfigurationWrapper,
+    FormioData,
+    format_value,
+    get_component_empty_value,
+    holds_submission_data,
+)
 from ..typing import Component
 from ..utils import iter_components
 from ..visibility import is_hidden

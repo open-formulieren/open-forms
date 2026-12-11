@@ -12,6 +12,7 @@ from typing import (
 
 import structlog
 
+from formio.typing import ComponentValue
 from of_datetime_utils import datetime_in_amsterdam
 from openforms.contrib.objects_api.clients import (
     DocumentenClient,
@@ -41,7 +42,6 @@ from openforms.submissions.models import (
 from openforms.submissions.models.submission_value_variable import (
     SubmissionValueVariable,
 )
-from openforms.typing import VariableValue
 from openforms.variables.constants import FormVariableSources
 from openforms.variables.utils import get_variables_for_context
 
@@ -487,7 +487,7 @@ class ObjectsAPIV2Handler(ObjectsAPIRegistrationHandler[RegistrationOptionsV2]):
                 )
                 variable = None
 
-            value: VariableValue
+            value: ComponentValue
             try:
                 value = all_values[key]
             except KeyError:

@@ -16,10 +16,12 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from opentelemetry import trace
 
-from openforms.typing import JSONObject, JSONValue, VariableValue
+from formio.datastructures import FormioData
+from formio.typing import ComponentValue
+from openforms.typing import JSONObject, JSONValue
 from openforms.variables.constants import FormVariableDataTypes
 
-from .datastructures import DuplicateKeyError, FormioConfigurationWrapper, FormioData
+from .datastructures import DuplicateKeyError, FormioConfigurationWrapper
 from .dynamic_config import (
     get_translated_custom_error_messages,
     localize_components,
@@ -167,9 +169,9 @@ def build_serializer(
 
 def as_json_data(
     component: Component,
-    value: VariableValue,
+    value: ComponentValue,
     _register: ComponentRegistry | None = None,
-) -> VariableValue:
+) -> ComponentValue:
     """
     Prepare the raw component value for output as JSON data.
 

@@ -1,8 +1,8 @@
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping, MutableMapping, MutableSequence, Sequence
 from datetime import date, datetime, time
-from typing import TypedDict
 
 from dateutil.relativedelta import relativedelta
+from typing_extensions import TypedDict
 
 type JSONPrimitive = str | int | float | bool | None
 type Value = JSONPrimitive | date | datetime | time | relativedelta
@@ -12,8 +12,14 @@ type ComponentValue = Value | Mapping[str, ComponentValue] | Sequence[ComponentV
 Values in the Python domain that may be assigned to formio components.
 """
 
+type MutableComponentValue = (
+    Value
+    | MutableMapping[str, MutableComponentValue]
+    | MutableSequence[MutableComponentValue]
+)
 
-class ComponentDict(TypedDict):
+
+class ComponentDict(TypedDict, extra_items=object):
     """
     Ultra-minimal typed-dict definition for a Formio component definition.
 
