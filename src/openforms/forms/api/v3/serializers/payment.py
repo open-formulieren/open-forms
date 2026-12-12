@@ -1,14 +1,14 @@
 from rest_framework import serializers
 
 from openforms.api.utils import get_from_serializer_data_or_instance
-from openforms.payments.registry import register as payment_register
+from openforms.payments.registry import register
 
 from ....models import Form
 from ..typing import PaymentData
 
 
 def get_payment_backend_choices():
-    return [("", "")] + payment_register.get_choices()
+    return [("", "")] + register.get_choices()
 
 
 class FormPaymentSerializer(serializers.ModelSerializer):
@@ -34,7 +34,7 @@ class FormPaymentSerializer(serializers.ModelSerializer):
         )
         if not plugin_id:
             return attrs
-        plugin = payment_register[plugin_id]
+        plugin = register[plugin_id]
         serializer = plugin.configuration_options(data=options)
         try:
             serializer.is_valid(raise_exception=True)

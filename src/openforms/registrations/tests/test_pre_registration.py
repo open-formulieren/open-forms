@@ -6,7 +6,7 @@ from django.test import TestCase, tag
 from rest_framework.exceptions import ValidationError
 
 from openforms.config.models import GlobalConfiguration
-from openforms.forms.models import FormRegistrationBackend
+from openforms.plugins.tests.utils import patch_registry
 from openforms.registrations.base import PreRegistrationResult
 from openforms.registrations.contrib.zgw_apis.tests.factories import (
     ZGWApiGroupConfigFactory,
@@ -16,17 +16,8 @@ from openforms.submissions.tasks.registration import pre_registration
 from openforms.submissions.tests.factories import SubmissionFactory
 
 from ..contrib.demo.plugin import DemoRegistration
-from ..fields import RegistrationBackendChoiceField
 from ..registry import Registry
 from ..tasks import register_submission
-from .utils import patch_registry as _patch_registry
-
-
-# TODO: make this implementation the default, project-wide
-def patch_registry(register: Registry):
-    model_field = FormRegistrationBackend._meta.get_field("backend")
-    assert isinstance(model_field, RegistrationBackendChoiceField)
-    return _patch_registry(model_field, register)
 
 
 class PreRegistrationTests(TestCase):
