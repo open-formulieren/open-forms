@@ -20,12 +20,17 @@ from rest_framework import status
 from rest_framework.test import APIRequestFactory, APITestCase
 
 from csp_post_processor.constants import NONCE_HTTP_HEADER
-from openforms.accounts.tests.factories import StaffUserFactory, UserFactory
+from openforms.accounts.tests.factories import (
+    StaffUserFactory,
+    TokenFactory,
+    UserFactory,
+)
 from openforms.config.models import GlobalConfiguration
 from openforms.emails.tests.factories import ConfirmationEmailTemplateFactory
 from openforms.products.constants import ProductSourceChoices
 from openforms.products.models import ProductConfiguration
 from openforms.products.tests.factories import OpenProductServiceFactory, ProductFactory
+from openforms.submissions.tests.factories import SubmissionFactory
 from openforms.utils.tests.vcr import OFVCRMixin
 
 from ..api.serializers import FormSerializer
@@ -721,6 +726,71 @@ class FormsAPITests(APITestCase):
                 "http://testserver/media/help-callout-page/some_image",
             )
         )
+
+
+class FormsDeleteAPITests(APITestCase):
+    def test_form_delete(self):
+        token = TokenFactory.create(
+            user__is_staff=True,
+            user__user_permissions=("forms.change_form",),
+        )
+        form = FormFactory.create()
+        submission = SubmissionFactory.create(form=form)
+        detail_url = reverse("api:form-detail", kwargs={"uuid_or_slug": form.uuid})
+
+        response = self.client.delete(
+            detail_url, headers={"Authorization": f"Token {token.key}"}
+        )
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+        form.refresh_from_db()
+        self.assertTrue(form._is_deleted)
+
+        self.client.force_authenticate(user=token.user)
+        response_retrieve = self.client.get(detail_url)
+
+        # The form is still visible for staff users from the retrieve endpoint but not from the list endpoint
+        self.assertEqual(response_retrieve.status_code, status.HTTP_200_OK)
+        form.refresh_from_db()
+        self.assertTrue(form._is_deleted)
+
+        # Submission still exists
+        submission.refresh_from_db()
+        self.assertEqual(submission.form, form)
+
+    def test_form_delete_staff_required(self):
+        token = TokenFactory.create(
+            user__is_staff=False,
+            user__user_permissions=("forms.change_form",),
+        )
+        form = FormFactory.create()
+        detail_url = reverse("api:form-detail", kwargs={"uuid_or_slug": form.uuid})
+
+        response = self.client.delete(
+            detail_url, headers={"Authorization": f"Token {token.key}"}
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+        form.refresh_from_db()
+        self.assertFalse(form._is_deleted)
+
+        response = self.client.get(detail_url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_form_delete_auth_required(self):
+        form = FormFactory.create()
+        detail_url = reverse("api:form-detail", kwargs={"uuid_or_slug": form.uuid})
+
+        response = self.client.delete(detail_url)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        form.refresh_from_db()
+        self.assertFalse(form._is_deleted)
+
+        response = self.client.get(detail_url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
 
 
 class HelpDialogFormsAPITests(APITestCase):

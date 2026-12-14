@@ -583,14 +583,22 @@ class FormSerializer(serializers.ModelSerializer):
         return instance
 
     def validate_steps(self, value: list[FormStepData]) -> list[FormStepData]:
-        # Step 1: Validate form definitions are unique across all steps.
+        # # Step 1: the first step cannot be marked not-applicable
+        if value and value[0].get("is_applicable") is False:
+            error = ErrorDetail(
+                gettext("First form step must be applicable."),
+                code="invalid",
+            )
+            raise serializers.ValidationError({"0": {"is_applicable": error}})
+
+        # Step 2: Validate form definitions are unique across all steps.
         unique_fd_uuids = {step["form_definition"]["uuid"] for step in value}
         if len(unique_fd_uuids) < len(value):
             raise serializers.ValidationError(
                 _("Non-unique form step - form definition duplicate(s) detected.")
             )
 
-        # Step 2: Validate that the form definitions don't have duplicate component keys.
+        # Step 3: Validate that the form definitions don't have duplicate component keys.
         configurations: dict[UUID, FormioConfigurationWrapper] = {
             step["form_definition"]["uuid"]: FormioConfigurationWrapper(
                 step["form_definition"]["configuration"], validate_unique_keys=True

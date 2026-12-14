@@ -7,7 +7,7 @@ validation cases.
 
 import uuid
 
-from django.test import tag
+from django.test import override_settings, tag
 from django.utils.translation import gettext as _
 
 from rest_framework import serializers, status
@@ -78,6 +78,33 @@ class FormValidationTests(ParametrizedTestCase, APITestCase):
         error = response.json()["invalidParams"][0]
         self.assertEqual(error["name"], property)
         self.assertEqual(error["code"], error_code)
+
+    @override_settings(LANGUAGE_CODE="en")
+    def test_first_step_cannot_be_marked_not_applicable(self):
+        url = reverse("api:v3:form-detail", kwargs={"uuid": uuid.uuid4()})
+        data = {
+            "slug": "create-form",
+            "steps": [
+                {
+                    "slug": "step-1",
+                    "formDefinition": {
+                        "uuid": uuid.uuid4(),
+                        "configuration": {"components": []},
+                        "translations": {"nl": {"name": "Test"}},
+                    },
+                    "isApplicable": False,
+                },
+            ],
+            "translations": {"nl": {"name": "Test form"}},
+        }
+
+        response = self.client.put(url, data=data)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        error = response.json()["invalidParams"][0]
+        self.assertEqual(error["name"], "steps.0.isApplicable")
+        self.assertEqual(error["code"], "invalid")
+        self.assertEqual(error["reason"], "First form step must be applicable.")
 
     def test_form_definition_default_language_name_is_required(self):
         url = reverse("api:v3:form-detail", kwargs={"uuid": uuid.uuid4()})
@@ -358,6 +385,18 @@ class FormValidationTests(ParametrizedTestCase, APITestCase):
                         "configuration": {"components": []},
                         "translations": {"nl": {"name": "Form definition 1"}},
                     },
+                    "translations": {
+                        "en": {
+                            "nextText": {"value": "Next"},
+                            "previousText": {"value": "Previous"},
+                            "saveText": {"value": "Save"},
+                        },
+                        "nl": {
+                            "nextText": {"value": "Volgende"},
+                            "previousText": {"value": "Vorige"},
+                            "saveText": {"value": "Opslaan"},
+                        },
+                    },
                 },
             ],
             "translations": {
@@ -445,6 +484,36 @@ class FormValidationTests(ParametrizedTestCase, APITestCase):
             },
             {
                 "name": "translations.en.previousText",
+                "code": "invalid",
+                "reason": _("Not a valid string."),
+            },
+            {
+                "name": "steps.0.translations.nl.previousText",
+                "code": "invalid",
+                "reason": _("Not a valid string."),
+            },
+            {
+                "name": "steps.0.translations.nl.saveText",
+                "code": "invalid",
+                "reason": _("Not a valid string."),
+            },
+            {
+                "name": "steps.0.translations.nl.nextText",
+                "code": "invalid",
+                "reason": _("Not a valid string."),
+            },
+            {
+                "name": "steps.0.translations.en.previousText",
+                "code": "invalid",
+                "reason": _("Not a valid string."),
+            },
+            {
+                "name": "steps.0.translations.en.saveText",
+                "code": "invalid",
+                "reason": _("Not a valid string."),
+            },
+            {
+                "name": "steps.0.translations.en.nextText",
                 "code": "invalid",
                 "reason": _("Not a valid string."),
             },

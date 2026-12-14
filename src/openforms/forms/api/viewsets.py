@@ -90,15 +90,8 @@ logger = structlog.get_logger(__name__)
 @extend_schema_view(
     list=extend_schema(summary=_("List form steps")),
     retrieve=extend_schema(summary=_("Retrieve form step details")),
-    create=extend_schema(summary=_("Create a form step")),
-    update=extend_schema(summary=_("Update all details of a form step")),
-    partial_update=extend_schema(summary=_("Update some details of a form step")),
-    destroy=extend_schema(summary=_("Delete a form step")),
 )
-class FormStepViewSet(
-    NestedViewSetMixin,
-    viewsets.ModelViewSet,
-):
+class FormStepViewSet(NestedViewSetMixin, viewsets.ReadOnlyModelViewSet):
     """
     **Warning: the response data depends on user permissions**
 
