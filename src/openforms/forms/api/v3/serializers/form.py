@@ -31,6 +31,7 @@ from openforms.forms.models.form_authentication_backend import FormAuthenticatio
 from openforms.prefill.contrib.customer_interactions.constants import (
     PLUGIN_IDENTIFIER as COMMUNICATION_PREFERENCES_PLUGIN_IDENTIFIER,
 )
+from openforms.prefill.service import default_register as prefill_register
 from openforms.products.models import Product
 from openforms.translations.api.serializers import ModelTranslationsSerializer
 from openforms.typing import StrOrPromise
@@ -640,6 +641,23 @@ class FormSerializer(serializers.ModelSerializer):
 
         return value
 
+    def validate_variables(
+        self, value: list[FormVariableData]
+    ) -> list[FormVariableData]:
+        duplicated_keys = []
+        for key, count in Counter(variable["key"] for variable in value).items():
+            if count < 2:  # no duplicates
+                continue
+            duplicated_keys.append(key)
+        if duplicated_keys:
+            raise serializers.ValidationError(
+                _("The following variable keys are not unique: {keys}").format(
+                    keys=", ".join(sorted(duplicated_keys))
+                ),
+                code="unique",
+            )
+        return value
+
     def validate_variable_profile_options(
         self,
         index: int,
@@ -719,6 +737,13 @@ class FormSerializer(serializers.ModelSerializer):
                 code="invalid",
             )
             errors[f"variables.{index}"].append(error_message)
+
+        if prefill_plugin and prefill_options:
+            plugin = prefill_register[prefill_plugin]
+            serializer = plugin.options(data=prefill_options)
+            if not serializer.is_valid():
+                for field, field_errors in serializer.errors.items():
+                    errors[f"variables.{index}.prefill_options.{field}"] = field_errors
 
     def validate_variable_data(self, attrs: FormValidatedData) -> None:
         if not (variables_data := attrs.get("formvariable_set", [])):
