@@ -104,7 +104,7 @@ class FormStepViewSet(NestedViewSetMixin, viewsets.ReadOnlyModelViewSet):
     serializer_class = FormStepSerializer
     renderer_classes = (IgnoreConfigurationFieldCamelCaseJSONRenderer,)
     queryset = FormStep.objects.all().order_by("order")
-    permission_classes = [FormAPIPermissions]
+    permission_classes = (FormAPIPermissions,)
     lookup_field = "uuid"
 
     def get_serializer_context(self):
@@ -167,7 +167,7 @@ class FormDefinitionViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = "uuid"
     # TODO: this can be locked down entirely, our SDK does not use these endpoints,
     # only our own admin interface does (in particular the list endpoint)
-    permission_classes = [FormAPIPermissions]
+    permission_classes = (FormAPIPermissions,)
     filterset_class = FormDefinitionFilter
 
     def get_serializer_class(self):
@@ -278,7 +278,7 @@ class FormViewSet(
     lookup_url_kwarg = "uuid_or_slug"
     # lookup_value_regex = "[0-9a-fA-F]{8}\-[0-9a-fA-F]{4}\-[0-9a-fA-F]{4}\-[0-9a-fA-F]{4}\-[0-9a-fA-F]{12}"
     serializer_class = FormSerializer
-    permission_classes = [FormAPIPermissions]
+    permission_classes = (FormAPIPermissions,)
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -658,7 +658,7 @@ FormViewSet.__doc__ = inspect.getdoc(FormViewSet).format(
 class FormVersionViewSet(NestedViewSetMixin, ListModelMixin, viewsets.GenericViewSet):
     serializer_class = FormVersionSerializer
     queryset = FormVersion.objects.all().order_by("-created")
-    permission_classes = [FormAPIPermissions]
+    permission_classes = (FormAPIPermissions,)
     lookup_field = "uuid"
     parent_lookup_kwargs = {"form_uuid_or_slug": "form__uuid"}
 
@@ -687,8 +687,8 @@ class FormVersionViewSet(NestedViewSetMixin, ListModelMixin, viewsets.GenericVie
 class FormsImportAPIView(views.APIView):
     serializer_class = FormAPIImportRequestSerializer
     parser_classes = (CamelCaseMultiPartParser,)  # parsers.FormParser)
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [FormAPIPermissions]
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (FormAPIPermissions,)
 
     @extend_schema(
         summary=_("Import form"),
