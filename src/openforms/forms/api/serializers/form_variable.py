@@ -1,6 +1,5 @@
 from collections import defaultdict
 
-from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from rest_framework import serializers
@@ -14,17 +13,9 @@ from openforms.prefill.contrib.customer_interactions.constants import (
 from openforms.prefill.registry import register
 from openforms.variables.api.serializers import ServiceFetchConfigurationSerializer
 from openforms.variables.constants import FormVariableSources
-from openforms.variables.models import ServiceFetchConfiguration
 from openforms.variables.service import get_static_variables
 
 from ...models import Form, FormDefinition, FormVariable
-
-
-def save_fetch_config(data):
-    if config := data.get("service_fetch_configuration"):
-        config.save()
-        data["service_fetch_configuration"] = config.instance
-    return data
 
 
 class FormVariableListSerializer(ListWithChildSerializer):
@@ -57,12 +48,11 @@ class FormVariableListSerializer(ListWithChildSerializer):
     def preprocess_validated_data(self, validated_data):
         # only process not-component variables, as those are managed via the form
         # step endpoint
-        validated_data = [
+        return [
             item
             for item in validated_data
             if (item["source"] != FormVariableSources.component)
         ]
-        return map(save_fetch_config, validated_data)
 
     def validate(self, attrs):
         static_data_keys = [item.key for item in get_static_variables()]
@@ -199,31 +189,9 @@ class FormVariableSerializer(serializers.HyperlinkedModelSerializer):
         # applying this validation on the whole collection.
         validators = []
 
-    def validate_service_fetch_configuration(self, value):
-        if value is None:
-            return value
-        config_instance = None
-        if config_id := value.get("id"):
-            try:
-                config_instance = ServiceFetchConfiguration.objects.get(id=config_id)
-            except ServiceFetchConfiguration.DoesNotExist:
-                raise ValidationError(
-                    _(
-                        "The service fetch configuration with identifier {config_id} does not exist"
-                    ).format(config_id=config_id),
-                    code="not_found",
-                )
-
-        value["service"] = reverse(
-            "api:service-detail", kwargs={"pk": value["service"].pk}
-        )
-        config = ServiceFetchConfigurationSerializer(
-            data=value, instance=config_instance
-        )
-        config.is_valid(raise_exception=True)
-        return config
-
     def validate(self, attrs):
+        # TODO: check if component variables are exported (I don't think so), and
+        # validate that the source is never set to components.
         if (form_definition := attrs.get("form_definition")) and attrs.get(
             "source"
         ) == FormVariableSources.component:

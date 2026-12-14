@@ -8,8 +8,6 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.fields import get_error_detail
 
-from .utils import get_model_serializer_instance
-
 
 class AllOrNoneTruthyFieldsValidator:
     """
@@ -79,7 +77,7 @@ class ModelValidator[MT: models.Model]:
         # functions to operate on model instances and shared logic between serializers
         # and Django model.clean() methods.
 
-        instance = get_model_serializer_instance(serializer)
+        instance: MT = serializer.Meta.model()  # pyright: ignore[reportAssignmentType]
         for key, value in attrs.items():
             if key not in model_fields:
                 continue
