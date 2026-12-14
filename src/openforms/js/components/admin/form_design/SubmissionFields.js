@@ -3,13 +3,12 @@ import {useContext} from 'react';
 import {FormattedMessage, useIntl} from 'react-intl';
 
 import {APIContext} from 'components/admin/form_design/Context';
-import {FORM_ENDPOINT} from 'components/admin/form_design/constants';
 import ActionButton from 'components/admin/forms/ActionButton';
 import Field from 'components/admin/forms/Field';
 import Fieldset from 'components/admin/forms/Fieldset';
 import FormRow from 'components/admin/forms/FormRow';
 import {NumberInput} from 'components/admin/forms/Inputs';
-import {patch} from 'utils/fetch';
+import {post} from 'utils/fetch';
 
 import useConfirm from './useConfirm';
 
@@ -27,13 +26,9 @@ export const SubmissionLimitFields = ({submissionLimit, formUuid, onChange}) => 
   };
 
   const resetCounter = async () => {
+    const endpoint = `/api/v3/forms/${formUuid}/submission-counter-reset`;
     try {
-      const resetResult = await patch(
-        `${FORM_ENDPOINT}/${formUuid}`,
-        csrftoken,
-        {submissionCounter: 0},
-        true
-      );
+      const resetResult = await post(endpoint, csrftoken, undefined, true);
       if (!resetResult.ok) {
         throw new Error('An error occurred while trying to reset the counter.');
       }

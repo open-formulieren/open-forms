@@ -7,10 +7,12 @@ from django.utils.translation import gettext_lazy as _
 
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status, viewsets
+from rest_framework.decorators import action
 from rest_framework.request import Request
 from rest_framework.response import Response
 
 from openforms.api.exceptions import Conflict
+from openforms.api.serializers import ExceptionSerializer
 
 from ...api.parsers import FormCamelCaseJSONParser
 from ...api.permissions import FormAPIPermissions
@@ -31,7 +33,7 @@ class KwargsType(TypedDict):
         tags=["forms"],
     ),
 )
-class FormViewSet(viewsets.GenericViewSet):
+class FormViewSet(viewsets.GenericViewSet[Form]):
     parser_classes = (FormCamelCaseJSONParser,)
     renderer_classes = (FormCamelCaseJSONRenderer,)
     queryset = Form.objects.all()
@@ -69,3 +71,27 @@ class FormViewSet(viewsets.GenericViewSet):
         else:
             status_code = status.HTTP_200_OK
         return Response(serializer.data, status=status_code)
+
+    @extend_schema(
+        summary=_("Reset the submission counter"),
+        tags=["forms"],
+        request=None,
+        responses={
+            status.HTTP_204_NO_CONTENT: None,
+            status.HTTP_401_UNAUTHORIZED: ExceptionSerializer,
+            status.HTTP_403_FORBIDDEN: ExceptionSerializer,
+            status.HTTP_404_NOT_FOUND: ExceptionSerializer,
+            status.HTTP_405_METHOD_NOT_ALLOWED: ExceptionSerializer,
+        },
+    )
+    @action(
+        methods=("post",),
+        detail=True,
+        url_path="submission-counter-reset",
+    )
+    @transaction.atomic()
+    def submission_counter_reset(self, request: Request, *args, **kwargs):
+        form = self.get_object()
+        form.submission_counter = 0
+        form.save(update_fields=("submission_counter",))
+        return Response(status=status.HTTP_204_NO_CONTENT)
