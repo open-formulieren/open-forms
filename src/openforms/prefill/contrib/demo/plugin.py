@@ -22,7 +22,7 @@ CALLBACKS = {
 }
 
 
-# not actually used, this is for import-export testing purposes
+# not actually used, this is for (import-export) testing purposes
 class DemoOptions(serializers.Serializer):
     foo = serializers.CharField(required=False, allow_blank=True)
 

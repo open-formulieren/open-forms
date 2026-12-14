@@ -2,7 +2,13 @@ from contextlib import contextmanager
 from typing import assert_never
 from unittest.mock import patch
 
-from openforms.forms.models import Form, FormRegistrationBackend
+from openforms.authentication.fields import BackendChoiceField as AuthBackendChoiceField
+from openforms.authentication.registry import Registry as AuthenticationRegistry
+from openforms.forms.models import (
+    Form,
+    FormAuthenticationBackend,
+    FormRegistrationBackend,
+)
 from openforms.payments.fields import PaymentBackendChoiceField
 from openforms.payments.registry import Registry as PaymentRegistry
 from openforms.plugins.validators import PluginExistsValidator
@@ -12,7 +18,7 @@ from openforms.registrations.registry import Registry as RegistrationRegistry
 
 @contextmanager
 def patch_registry(
-    register: PaymentRegistry | RegistrationRegistry,
+    register: AuthenticationRegistry | PaymentRegistry | RegistrationRegistry,
 ):
     """
     Test helper to install new registries.
@@ -22,6 +28,12 @@ def patch_registry(
     """
 
     match register:
+        case AuthenticationRegistry():
+            field = FormAuthenticationBackend._meta.get_field("backend")
+            assert isinstance(field, AuthBackendChoiceField)
+            serializer_registry_to_patch = (
+                "openforms.forms.api.serializers.form.auth_register"
+            )
         case PaymentRegistry():
             field = Form._meta.get_field("payment_backend")
             assert isinstance(field, PaymentBackendChoiceField)
