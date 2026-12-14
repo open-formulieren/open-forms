@@ -13,7 +13,7 @@ import structlog
 from djangorestframework_camel_case.parser import CamelCaseMultiPartParser
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
-from rest_framework import permissions, response, status, views, viewsets
+from rest_framework import mixins, permissions, response, status, views, viewsets
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.mixins import ListModelMixin
@@ -50,7 +50,6 @@ from .filters import FormDefinitionFilter, FormVariableFilter
 from .parsers import (
     FormCamelCaseJSONParser,
     FormJSONSchemaRenderer,
-    FormVariableJSONParser,
     FormVariableJSONRenderer,
     IgnoreConfigurationFieldCamelCaseJSONParser,
     IgnoreConfigurationFieldCamelCaseJSONRenderer,
@@ -235,17 +234,6 @@ _FORM_ADMIN_FIELDS_MARKDOWN = get_admin_fields_markdown(FormSerializer)
 
 
 @extend_schema_view(
-    list=extend_schema(
-        summary=_("List forms"),
-        description=_(
-            "List the active forms, including the pointers to the form steps. "
-            "Form steps are included in order as they should appear.\n\n"
-            "**Warning: the response data depends on user permissions**\n\n"
-            "Non-staff users receive a subset of all the documented fields. The fields "
-            "reserved for staff users are used for internal form configuration. These "
-            "are: \n\n{admin_fields}"
-        ).format(admin_fields=_FORM_ADMIN_FIELDS_MARKDOWN),
-    ),
     retrieve=extend_schema(
         summary=_("Retrieve form details"),
         parameters=[
@@ -275,15 +263,6 @@ _FORM_ADMIN_FIELDS_MARKDOWN = get_admin_fields_markdown(FormSerializer)
             "response header. Normal HTTP Content Negotiation rules apply."
         ).format(admin_fields=_FORM_ADMIN_FIELDS_MARKDOWN),
     ),
-    create=extend_schema(summary=_("Create form")),
-    update=extend_schema(
-        summary=_("Update all details of a form"),
-        parameters=[UUID_OR_SLUG_PARAMETER],
-    ),
-    partial_update=extend_schema(
-        summary=_("Update given details of a form"),
-        parameters=[UUID_OR_SLUG_PARAMETER],
-    ),
     destroy=extend_schema(
         summary=_("Mark form as deleted"),
         description=_(
@@ -291,23 +270,6 @@ _FORM_ADMIN_FIELDS_MARKDOWN = get_admin_fields_markdown(FormSerializer)
             "These deleted forms are no longer visible in the API endpoints."
         ),
         parameters=[UUID_OR_SLUG_PARAMETER],
-    ),
-    variables_bulk_update=extend_schema(
-        summary=_("Bulk configure form variables"),
-        description=_(
-            "By sending a list of FormVariables to this endpoint, all the FormVariables related to the form will be "
-            "replaced with the data sent to the endpoint."
-        ),
-        tags=["forms"],
-        request=FormVariableListSerializer,
-        responses={
-            status.HTTP_200_OK: FormVariableListSerializer,
-            status.HTTP_400_BAD_REQUEST: ValidationErrorSerializer,
-            status.HTTP_401_UNAUTHORIZED: ExceptionSerializer,
-            status.HTTP_403_FORBIDDEN: ExceptionSerializer,
-            status.HTTP_404_NOT_FOUND: ExceptionSerializer,
-            status.HTTP_405_METHOD_NOT_ALLOWED: ExceptionSerializer,
-        },
     ),
     logic_rules_bulk_update=extend_schema(
         summary=_("Bulk configure logic rules"),
@@ -327,7 +289,9 @@ _FORM_ADMIN_FIELDS_MARKDOWN = get_admin_fields_markdown(FormSerializer)
         },
     ),
 )
-class FormViewSet(viewsets.ModelViewSet):
+class FormViewSet(
+    mixins.RetrieveModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet
+):
     """
     Manage forms.
 
@@ -364,13 +328,6 @@ class FormViewSet(viewsets.ModelViewSet):
         if not self.request.user.is_staff:
             # if not staff then only show active
             queryset = queryset.filter(active=True).filter(_is_deleted=False)
-        elif self.action == "list":
-            # So that the admin can display deleted forms, but the list endpoint doesn't return them
-            queryset = (
-                queryset.filter(_is_deleted=False)
-                .select_related("confirmation_email_template")
-                .prefetch_related("category", "product")
-            )
 
         # ⚡️ - the prefetches are not required for the variables/logic bulk (update/read)
         # endpoints, so we clear prefetches and select_related calls.
@@ -506,58 +463,6 @@ class FormViewSet(viewsets.ModelViewSet):
         )
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-    @action(
-        detail=True,
-        methods=["put"],
-        url_path="variables",
-        url_name="variables",
-        parser_classes=(FormVariableJSONParser,),
-        renderer_classes=(FormVariableJSONRenderer,),
-    )
-    @transaction.atomic
-    def variables_bulk_update(self, request, *args, **kwargs):
-        form = self.get_object()
-
-        serializer = FormVariableSerializer(
-            data=request.data,
-            many=True,
-            context={
-                "request": request,
-                "form": form,
-                # context for :class:`openforms.api.fields.RelatedFieldFromContext` lookups
-                "forms": {str(form.uuid): form},
-                "form_definitions": {
-                    str(fd.uuid): fd
-                    for fd in FormDefinition.objects.filter(
-                        formstep__form=form
-                    ).distinct()
-                },
-            },
-        )
-        serializer.is_valid(raise_exception=True)
-        variables = serializer.save()
-
-        # clean up the stale variables:
-        # 1. component variables that are no longer related to the form
-        stale_component_vars = form.formvariable_set.exclude(
-            form_definition__formstep__form=form
-        ).filter(source=FormVariableSources.component)
-        stale_component_vars.delete()
-        # 2. User defined variables not present in the submitted variables
-        keys_to_keep = [variable.key for variable in variables]
-        stale_user_defined = form.formvariable_set.filter(
-            source=FormVariableSources.user_defined
-        ).exclude(key__in=keys_to_keep)
-        stale_user_defined.delete()
-
-        # Create return data
-        out_serializer = FormVariableSerializer(
-            instance=form.formvariable_set.prefetch_related("form", "form_definition"),
-            many=True,
-            context={"request": request, "form": form},
-        )
-        return Response(out_serializer.data, status=status.HTTP_200_OK)
-
     @extend_schema(
         summary=_("List form variables"),
         description=_("List all variables defined for a form."),
@@ -579,7 +484,13 @@ class FormViewSet(viewsets.ModelViewSet):
             )
         ],
     )
-    @variables_bulk_update.mapping.get
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="variables",
+        url_name="variables",
+        renderer_classes=(FormVariableJSONRenderer,),
+    )
     def variables_list(self, request, *args, **kwargs):
         form = self.get_object()
         filterset = FormVariableFilter(
