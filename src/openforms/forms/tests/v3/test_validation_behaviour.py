@@ -79,6 +79,129 @@ class FormValidationTests(ParametrizedTestCase, APITestCase):
         self.assertEqual(error["name"], property)
         self.assertEqual(error["code"], error_code)
 
+    def test_form_definition_default_language_name_is_required(self):
+        url = reverse("api:v3:form-detail", kwargs={"uuid": uuid.uuid4()})
+        data = {
+            "slug": "create-form",
+            "steps": [
+                {
+                    "slug": "step-1",
+                    "formDefinition": {
+                        "uuid": uuid.uuid4(),
+                        "configuration": {"components": []},
+                        "translations": {"nl": {"name": ""}},
+                    },
+                },
+            ],
+            "translations": {"nl": {"name": "Test form"}},
+        }
+
+        response = self.client.put(url, data=data)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        error = response.json()["invalidParams"][0]
+        self.assertEqual(error["name"], "steps.0.formDefinition.translations.nl.name")
+        self.assertEqual(error["code"], "blank")
+
+    def test_validate_template_syntax_in_component_properties(self):
+        # Assert that the supported formio component properties templates are validated.
+        # The API endpoint must validate templates that lead to syntax errors.
+        url = reverse("api:v3:form-detail", kwargs={"uuid": uuid.uuid4()})
+        data = {
+            "slug": "create-form",
+            "steps": [
+                {
+                    "slug": "step-1",
+                    "formDefinition": {
+                        "uuid": uuid.uuid4(),
+                        "configuration": {
+                            "components": [
+                                # valid component definitions
+                                {
+                                    "type": "textfield",
+                                    "key": "text1",
+                                    "label": "text1",
+                                    "description": "Simple {{ missingVariable }} print",
+                                    "placeholder": 'Placeholder with date filter {{ now|date:"d-m-Y" }}',
+                                },
+                                {
+                                    "label": "Field 1 value: {{ text1|default:'-' }}",
+                                    "type": "fieldset",
+                                    "key": "fieldset1",
+                                    "components": [
+                                        {
+                                            "type": "textfield",
+                                            "key": "text2",
+                                            "label": '{% now "jS F Y H:i" %}',
+                                        },
+                                        {
+                                            "type": "content",
+                                            "key": "content",
+                                            "html": "<p>{{ missingVariable }} hello</p>",
+                                            # syntax errors in non-supported properties should be ignored
+                                            "unvalidated": "{{ foo ",
+                                        },
+                                    ],
+                                },
+                                # syntax errors
+                                {
+                                    "type": "textfield",
+                                    "key": "text3",
+                                    "label": "text1",
+                                    "description": "Broken {{ var {{ brokenNestedVar }} }}",
+                                },
+                                {
+                                    "label": "{% load i18n %}",  # only builtins are exposed
+                                    "type": "fieldset",
+                                    "key": "fieldset2",
+                                    "components": [
+                                        {
+                                            "type": "textfield",
+                                            "key": "text4",
+                                            "label": "{% bad_tag usage %}",
+                                        },
+                                    ],
+                                },
+                            ]
+                        },
+                        "translations": {"nl": {"name": "Test"}},
+                    },
+                },
+            ],
+            "translations": {"nl": {"name": "Test form"}},
+        }
+
+        response = self.client.put(url, data=data)
+
+        self.assertEqual(status.HTTP_400_BAD_REQUEST, response.status_code)
+        errors = response.json()["invalidParams"]
+
+        self.assertEqual(len(errors), 3)
+        error_text3, error_fieldset, error_text4 = errors
+        with self.subTest("text1 error"):
+            self.assertEqual(error_text3["code"], "invalid-template-syntax")
+            self.assertEqual(
+                error_text3["name"],
+                "steps.0.formDefinition.configuration.nonFieldErrors",
+            )
+            self.assertIn("text3", error_text3["reason"])
+
+        with self.subTest("fieldset error"):
+            self.assertEqual(error_fieldset["code"], "invalid-template-syntax")
+            self.assertEqual(
+                error_fieldset["name"],
+                "steps.0.formDefinition.configuration.nonFieldErrors",
+            )
+            self.assertIn("fieldset2", error_fieldset["reason"])
+
+        with self.subTest("text2 error"):
+            self.assertEqual(error_text4["code"], "invalid-template-syntax")
+            self.assertEqual(
+                error_text4["name"],
+                "steps.0.formDefinition.configuration.nonFieldErrors",
+            )
+            self.assertIn("text4", error_text4["reason"])
+
     @parametrize(
         ("tag",),
         [

@@ -17,7 +17,6 @@ from rest_framework import mixins, permissions, response, status, views, viewset
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.mixins import ListModelMixin
-from rest_framework.request import Request
 from rest_framework.response import Response
 
 from openforms.api.pagination import PageNumberPagination
@@ -51,7 +50,6 @@ from .parsers import (
     FormCamelCaseJSONParser,
     FormJSONSchemaRenderer,
     FormVariableJSONRenderer,
-    IgnoreConfigurationFieldCamelCaseJSONParser,
     IgnoreConfigurationFieldCamelCaseJSONRenderer,
 )
 from .permissions import FormAPIPermissions
@@ -158,24 +156,8 @@ _FORMDEFINITION_ADMIN_FIELDS_MARKDOWN = get_admin_fields_markdown(
         summary=_("Retrieve form step definition details"),
         tags=["forms", "form-definitions"],
     ),
-    create=extend_schema(
-        summary=_("Create a form definition"),
-        tags=["forms", "form-definitions"],
-    ),
-    update=extend_schema(
-        summary=_("Update all details of a form definition"),
-        tags=["forms", "form-definitions"],
-    ),
-    partial_update=extend_schema(
-        summary=_("Update some details of a form definition"),
-        tags=["forms", "form-definitions"],
-    ),
-    destroy=extend_schema(
-        summary=_("Delete a form definition"),
-        tags=["forms", "form-definitions"],
-    ),
 )
-class FormDefinitionViewSet(viewsets.ModelViewSet):
+class FormDefinitionViewSet(viewsets.ReadOnlyModelViewSet):
     """
     **Warning: the response data depends on user permissions**
 
@@ -185,14 +167,13 @@ class FormDefinitionViewSet(viewsets.ModelViewSet):
     {admin_fields}
     """
 
-    parser_classes = (IgnoreConfigurationFieldCamelCaseJSONParser,)
     renderer_classes = (IgnoreConfigurationFieldCamelCaseJSONRenderer,)
     queryset = FormDefinition.objects.order_by("slug")
     serializer_class = FormDefinitionSerializer
     pagination_class = PageNumberPagination
     lookup_field = "uuid"
-    # anonymous clients must be able to get the form definitions in the browser
-    # The DRF settings apply some default throttling to mitigate abuse
+    # TODO: this can be locked down entirely, our SDK does not use these endpoints,
+    # only our own admin interface does (in particular the list endpoint)
     permission_classes = [FormAPIPermissions]
     filterset_class = FormDefinitionFilter
 
@@ -200,23 +181,6 @@ class FormDefinitionViewSet(viewsets.ModelViewSet):
         if self.action == "retrieve":
             return FormDefinitionDetailSerializer
         return super().get_serializer_class()
-
-    @extend_schema(
-        summary=_("Retrieve form definition JSON schema"),
-        tags=["forms", "form-definitions"],
-        responses=OpenApiTypes.OBJECT,
-    )
-    @action(methods=("GET",), detail=True)
-    def configuration(self, request: Request, *args, **kwargs):
-        """
-        Return the raw FormIO.js configuration definition.
-
-        This excludes all the meta-data and just returns the JSON schema blob. In
-        theory, this can be fed directly to a FormIO.js renderer, but note that there
-        may be custom field types in play.
-        """
-        definition = self.get_object()
-        return Response(data=definition.configuration, status=status.HTTP_200_OK)
 
 
 FormDefinitionViewSet.__doc__ = inspect.getdoc(FormDefinitionViewSet).format(

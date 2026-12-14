@@ -2214,7 +2214,7 @@ class FormEndpointTests(HypothesisMixin, APITestCase):
         response_data = response.json()
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        assert "invalidParams" in response_data and response_data["invalidParams"]
+        assert "invalidParams" in response_data
         errors = response_data["invalidParams"]
         self.assertEqual(len(errors), 1)
         self.assertEqual(errors[0]["code"], "invalid")
@@ -2299,7 +2299,7 @@ class FormEndpointTests(HypothesisMixin, APITestCase):
         response_data = response.json()
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        assert "invalidParams" in response_data and response_data["invalidParams"]
+        assert "invalidParams" in response_data
         errors = response_data["invalidParams"]
         self.assertEqual(len(errors), 1)
         self.assertEqual(errors[0]["code"], "invalid")
