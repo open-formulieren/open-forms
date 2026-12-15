@@ -2,8 +2,7 @@ import inspect
 from uuid import UUID
 
 from django.conf import settings
-from django.db import transaction
-from django.db.models import Prefetch, prefetch_related_objects
+from django.db.models import Prefetch
 from django.http.response import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import translation
@@ -43,7 +42,6 @@ from ..models import (
     FormVersion,
 )
 from ..products import get_product_details
-from .datastructures import FormVariableWrapper
 from .documentation import get_admin_fields_markdown
 from .filters import FormDefinitionFilter, FormVariableFilter
 from .parsers import (
@@ -227,23 +225,6 @@ _FORM_ADMIN_FIELDS_MARKDOWN = get_admin_fields_markdown(FormSerializer)
             "These deleted forms are no longer visible in the API endpoints."
         ),
         parameters=[UUID_OR_SLUG_PARAMETER],
-    ),
-    logic_rules_bulk_update=extend_schema(
-        summary=_("Bulk configure logic rules"),
-        description=_(
-            "By sending a list of LogicRules to this endpoint, all the LogicRules related to the form will be "
-            "replaced with the data sent to the endpoint."
-        ),
-        tags=["logic-rules"],
-        request=FormLogicListSerializer,
-        responses={
-            status.HTTP_200_OK: FormLogicListSerializer,
-            status.HTTP_400_BAD_REQUEST: ValidationErrorSerializer,
-            status.HTTP_401_UNAUTHORIZED: ExceptionSerializer,
-            status.HTTP_403_FORBIDDEN: ExceptionSerializer,
-            status.HTTP_404_NOT_FOUND: ExceptionSerializer,
-            status.HTTP_405_METHOD_NOT_ALLOWED: ExceptionSerializer,
-        },
     ),
 )
 class FormViewSet(
@@ -467,41 +448,6 @@ class FormViewSet(
         )
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-    @action(
-        detail=True,
-        methods=["put"],
-        url_path="logic-rules",
-        url_name="logic-rules",
-    )
-    @transaction.atomic
-    def logic_rules_bulk_update(self, request, *args, **kwargs):
-        form = self.get_object()
-        logic_rules = form.formlogic_set.all()
-        # We expect that all the logic rules associated with a form come in the request.
-        # So we can delete any existing rule because they will be replaced.
-        logic_rules.delete()
-
-        prefetch_related_objects([form], "formvariable_set")
-
-        serializer = FormLogicSerializer(
-            data=request.data,
-            many=True,
-            context={
-                "request": request,
-                "form": form,
-                # context for :class:`openforms.api.fields.RelatedFieldFromContext` lookups
-                "forms": {str(form.uuid): form},
-                "form_variables": FormVariableWrapper(form),
-                "form_steps": form.form_step_map,
-            },
-        )
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-
-        prefetch_related_objects(serializer.instance, "form_steps", "form_steps__form")
-
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
     @extend_schema(
         summary=_("List logic rules"),
         description=_("List all logic rules defined for a form."),
@@ -515,7 +461,9 @@ class FormViewSet(
             status.HTTP_405_METHOD_NOT_ALLOWED: ExceptionSerializer,
         },
     )
-    @logic_rules_bulk_update.mapping.get
+    @action(
+        detail=True, methods=["get"], url_path="logic-rules", url_name="logic-rules"
+    )
     def logic_rules_list(self, request, *args, **kwargs):
         form = self.get_object()
 

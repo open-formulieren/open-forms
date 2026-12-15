@@ -1,4 +1,5 @@
 import uuid
+from typing import ClassVar
 
 from django.utils.translation import gettext_lazy as _
 
@@ -112,7 +113,7 @@ class FormLogicSerializer(OrderedModelSerializer):
             "actions",
             "is_advanced",
         )
-        extra_kwargs = {
+        extra_kwargs: ClassVar = {
             "uuid": {"read_only": True},
             "json_logic_trigger": {
                 "help_text": _(
@@ -132,4 +133,4 @@ class FormLogicSerializer(OrderedModelSerializer):
                 ),
             },
         }
-        validators = [JsonLogicTriggerValidator("json_logic_trigger")]
+        validators: ClassVar = [JsonLogicTriggerValidator("json_logic_trigger")]

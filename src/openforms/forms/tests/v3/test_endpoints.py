@@ -58,6 +58,7 @@ from ...api.v3.serializers import FormSerializer
 from ...constants import (
     FormTypeChoices,
     HelpCalloutPageDisplayChoices,
+    LogicActionTypes,
     StatementCheckboxChoices,
     SubmissionAllowedChoices,
 )
@@ -361,7 +362,7 @@ class FormEndpointTests(HypothesisMixin, APITestCase):
                 if with_help_dialog_image
                 else "",
             },
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": {"==": [{"var": "component1"}, "foo"]},
@@ -1184,7 +1185,7 @@ class FormEndpointTests(HypothesisMixin, APITestCase):
 
         response_data = response.json()
 
-        assert "invalidParams" in response_data and response_data["invalidParams"]
+        assert "invalidParams" in response_data
         self.assertEqual(len(response_data["invalidParams"]), 1)
         self.assertEqual(response_data["invalidParams"][0]["code"], "invalid")
         self.assertEqual(
@@ -1363,6 +1364,7 @@ class FormEndpointTests(HypothesisMixin, APITestCase):
             },
             "slug": "create-form",
             "type": FormTypeChoices.regular,
+            # see also #6213 which had a crash when saving forms without steps
             "steps": [],
         }
         response = self.client.put(url, data=data)
@@ -1370,7 +1372,7 @@ class FormEndpointTests(HypothesisMixin, APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-        assert "invalidParams" in response_data and response_data["invalidParams"]
+        assert "invalidParams" in response_data
         self.assertEqual(len(response_data["invalidParams"]), 1)
         self.assertEqual(response_data["invalidParams"][0]["code"], "invalid")
         self.assertEqual(response_data["invalidParams"][0]["name"], "nonFieldErrors")
@@ -1433,7 +1435,7 @@ class FormEndpointTests(HypothesisMixin, APITestCase):
         response_data = response.json()
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        assert "invalidParams" in response_data and response_data["invalidParams"]
+        assert "invalidParams" in response_data
         self.assertEqual(len(response_data["invalidParams"]), 1)
         self.assertEqual(response_data["invalidParams"][0]["code"], "invalid")
         self.assertEqual(response_data["invalidParams"][0]["name"], "nonFieldErrors")
@@ -1460,7 +1462,7 @@ class FormEndpointTests(HypothesisMixin, APITestCase):
         response_data = response.json()
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        assert "invalidParams" in response_data and response_data["invalidParams"]
+        assert "invalidParams" in response_data
         self.assertEqual(len(response_data["invalidParams"]), 1)
         self.assertEqual(response_data["invalidParams"][0]["code"], "invalid")
         self.assertEqual(response_data["invalidParams"][0]["name"], "nonFieldErrors")
@@ -1519,7 +1521,7 @@ class FormEndpointTests(HypothesisMixin, APITestCase):
         response_data = response.json()
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        assert "invalidParams" in response_data and response_data["invalidParams"]
+        assert "invalidParams" in response_data
         self.assertEqual(len(response_data["invalidParams"]), 1)
         self.assertEqual(response_data["invalidParams"][0]["code"], "invalid")
         self.assertEqual(response_data["invalidParams"][0]["name"], "type")
@@ -2373,7 +2375,7 @@ class FormEndpointTests(HypothesisMixin, APITestCase):
         response_data = response.json()
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        assert "invalidParams" in response_data and response_data["invalidParams"]
+        assert "invalidParams" in response_data
         errors = response_data["invalidParams"]
         self.assertEqual(len(errors), 1)
         self.assertEqual(errors[0]["code"], "invalid")
@@ -2900,7 +2902,7 @@ class FormEndpointVariableTests(APITestCase):
                         },
                     },
                 ],
-                "logic_rules": [
+                "logicRules": [
                     {
                         "order": 0,
                         "jsonLogicTrigger": True,
@@ -3006,7 +3008,7 @@ class FormEndpointVariableTests(APITestCase):
                         },
                     },
                 ],
-                "logic_rules": [
+                "logicRules": [
                     {
                         "order": 0,
                         "jsonLogicTrigger": True,
@@ -3364,7 +3366,7 @@ class FormEndpointVariableTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": True,
@@ -4343,10 +4345,7 @@ class FormEndpointLogicRulesTests(APITestCase):
             kwargs={"uuid": "559812e7-9bff-4142-ab41-0cc8cf4e5e32"},
         )
         data = {
-            "translations": {
-                "nl": {"name": "Create form"},
-                "en": {"name": "Create form"},
-            },
+            "translations": {"nl": {"name": "Create form"}},
             "slug": "create-form",
             "steps": [
                 {
@@ -4369,18 +4368,44 @@ class FormEndpointLogicRulesTests(APITestCase):
                                     "hidden": False,
                                     "clearOnHide": False,
                                 },
+                                {
+                                    "type": "datetime",
+                                    "key": "dateOfBirth",
+                                    "label": "dateOfBirth",
+                                },
+                                {
+                                    "type": "number",
+                                    "key": "testNumber",
+                                    "label": "testNumber",
+                                },
+                                {
+                                    "type": "number",
+                                    "key": "age",
+                                    "label": "age",
+                                },
+                                {
+                                    "type": "number",
+                                    "key": "income",
+                                    "label": "income",
+                                },
+                                # ensure we can target dotted keys / selectboxes
+                                {
+                                    "type": "selectboxes",
+                                    "key": "foo.bar",
+                                    "label": "foo.bar",
+                                    "values": [
+                                        {"label": "Option 1", "value": "option1"},
+                                        {"label": "Option 2", "value": "option2"},
+                                    ],
+                                },
+                                {
+                                    "type": "textfield",
+                                    "key": "fuu.ber",
+                                    "label": "fuu.ber",
+                                },
                             ],
                         },
-                        "translations": {
-                            "en": {
-                                "name": "Form configuration",
-                                "internalName": "Form configuration",
-                            },
-                            "nl": {
-                                "name": "Form configuratie",
-                                "internalName": "Form configuratie",
-                            },
-                        },
+                        "translations": {"nl": {"name": "Form configuratie"}},
                     },
                 },
             ],
@@ -4390,6 +4415,18 @@ class FormEndpointLogicRulesTests(APITestCase):
                     "key": "extra_var",
                     "source": FormVariableSources.user_defined,
                     "dataType": FormVariableDataTypes.string,
+                },
+                {
+                    "name": "Can apply",
+                    "key": "canApply",
+                    "source": FormVariableSources.user_defined,
+                    "dataType": FormVariableDataTypes.boolean,
+                },
+                {
+                    "name": "A date",
+                    "key": "date_var",
+                    "source": FormVariableSources.user_defined,
+                    "dataType": FormVariableDataTypes.date,
                 },
             ],
             "registrationBackends": [
@@ -4402,7 +4439,7 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 }
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": {"==": [{"var": "checkbox"}, True]},
@@ -4424,6 +4461,81 @@ class FormEndpointLogicRulesTests(APITestCase):
                         },
                     ],
                 },
+                # assert that logic with dates can be saved
+                {
+                    "order": 1,
+                    "jsonLogicTrigger": {
+                        ">": [
+                            {"date": {"var": "dateOfBirth"}},
+                            {"-": [{"today": []}, {"rdelta": [18]}]},
+                        ]
+                    },
+                    "actions": [
+                        # checks that primitives can be assigned in the variable action
+                        {
+                            "variable": "testNumber",
+                            "action": {"type": "variable", "value": 3},
+                        },
+                        # checks that DMN actions can be saved
+                        {
+                            "action": {
+                                "type": LogicActionTypes.evaluate_dmn,
+                                "config": {
+                                    "plugin_id": "camunda7",
+                                    "decision_definition_id": "some-id",
+                                    "decision_definition_version": "1",
+                                    "input_mapping": [
+                                        {
+                                            "form_variable": "age",
+                                            "dmn_variable": "ageDMN",
+                                        },
+                                        {
+                                            "form_variable": "income",
+                                            "dmn_variable": "incomeDMN",
+                                        },
+                                    ],
+                                    "output_mapping": [
+                                        {
+                                            "form_variable": "canApply",
+                                            "dmn_variable": "canApplyDMN",
+                                        }
+                                    ],
+                                },
+                            },
+                        },
+                    ],
+                },
+                # assert that we can target dotted keys (even with selectboxes)
+                {
+                    "order": 2,
+                    "jsonLogicTrigger": {"==": [{"var": "foo.bar.option1"}, True]},
+                    "actions": [],
+                },
+                {
+                    "order": 3,
+                    "jsonLogicTrigger": {"==": [{"var": "fuu.ber"}, "test-value"]},
+                    "actions": [],
+                },
+                # asserts that user defined variables can be referenced in triggers
+                {
+                    "order": 4,
+                    "jsonLogicTrigger": {"==": [{"var": "extra_var"}, ""]},
+                    "isAdvanced": False,
+                    "actions": [
+                        # check that ISO-8601 format is accepted
+                        {
+                            "variable": "date_var",
+                            "action": {"type": "variable", "value": "2023-03-07"},
+                        },
+                    ],
+                },
+                # asserts that static variables can be referenced in triggers
+                {
+                    "order": 5,
+                    "json_logic_trigger": {"==": [{"var": "language_code"}, "en"]},
+                    "isAdvanced": False,
+                    "actions": [],
+                },
             ],
         }
         response = self.client.put(url, data=data)
@@ -4431,12 +4543,14 @@ class FormEndpointLogicRulesTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Form.objects.count(), 1)
         form = Form.objects.get()
-
-        self.assertEqual(form.formlogic_set.count(), 1)
-        rule = form.formlogic_set.get()
-        self.assertQuerySetEqual(
-            rule.form_steps.all(),
-            [form.formstep_set.get()],
+        step = form.formstep_set.get()
+        self.assertEqual(form.formlogic_set.count(), 6)
+        rule_1, rule_2, *_ = form.formlogic_set.order_by("order")
+        self.assertQuerySetEqual(rule_1.form_steps.all(), [step])
+        self.assertQuerySetEqual(rule_2.form_steps.all(), [step])
+        self.assertEqual(rule_2.actions[0]["action"]["value"], 3)
+        self.assertEqual(
+            rule_2.actions[1]["action"]["type"], LogicActionTypes.evaluate_dmn
         )
 
     def test_update_form_with_logic_rules(self):
@@ -4490,7 +4604,7 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": {"==": [{"var": "checkbox"}, True]},
@@ -4530,7 +4644,7 @@ class FormEndpointLogicRulesTests(APITestCase):
             ],
         )
 
-    def test_invalid_trigger_expression(self):
+    def test_trigger_expressions_are_validated(self):
         form = FormFactory.create()
         form_step = FormStepFactory.create(form=form, slug="step-1")
         form_definition = form_step.form_definition
@@ -4565,28 +4679,258 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": {"unknownOperator": []},
                     "is_advanced": True,
                     "actions": [],
                 },
+                # non-advanced logic rules must reference (component) variables
+                {
+                    "order": 1,
+                    "jsonLogicTrigger": {"==": [1, 1]},
+                    "is_advanced": False,
+                    "actions": [],
+                },
+                # non-advanced logic rules must reference (component) variables
+                {
+                    "order": 2,
+                    "jsonLogicTrigger": {
+                        "==": [
+                            {"date": "2022-01-12"},
+                            {"-": [{"today": []}, {"rdelta": [18]}]},
+                        ]
+                    },
+                    "is_advanced": False,
+                    "actions": [],
+                },
             ],
         }
         response = self.client.put(url, data=data)
-        response_data = response.json()
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response_data["code"], "invalid")
-        self.assertEqual(
-            response_data["invalidParams"][0],
-            {
-                "name": "logicRules.0.jsonLogicTrigger",
-                "code": "invalid",
-                "reason": "Invalid JSON logic.",
-            },
-        )
+        errors = response.json()["invalidParams"]
+        self.assertEqual(len(errors), 3)
+        error_0, error_1, error_2 = errors
+
+        with self.subTest(error=0):
+            self.assertEqual(
+                error_0,
+                {
+                    "name": "logicRules.0.jsonLogicTrigger",
+                    "code": "invalid",
+                    "reason": "Invalid JSON logic.",
+                },
+            )
+
+        with self.subTest(error=1):
+            self.assertEqual(error_1["name"], "logicRules.1.jsonLogicTrigger")
+            self.assertEqual(error_1["code"], "invalid")
+
+        with self.subTest(error=2):
+            self.assertEqual(error_2["name"], "logicRules.2.jsonLogicTrigger")
+            self.assertEqual(error_2["code"], "invalid")
+
+    def test_trigger_expressions_are_validated_against_form_configuration(self):
+        # some validations can only run during processing because it depends on form
+        # components / form variables being set up in an earlier stage
+        form = FormFactory.create()
+        form_step = FormStepFactory.create(form=form, slug="step-1")
+        form_definition = form_step.form_definition
+        url = reverse("api:v3:form-detail", kwargs={"uuid": form.uuid})
+        data = {
+            "translations": {"nl": {"name": "Update form"}},
+            "slug": "update-form",
+            "steps": [
+                {
+                    "slug": "step-1",
+                    "formDefinition": {
+                        "uuid": form_definition.uuid,
+                        "configuration": {
+                            "components": [
+                                {
+                                    "type": "datetime",
+                                    "key": "dateOfBirth",
+                                    "label": "dateOfBirth",
+                                },
+                                {
+                                    "type": "textfield",
+                                    "key": "someValue",
+                                    "label": "someValue",
+                                },
+                            ],
+                        },
+                        "translations": {"nl": {"name": "form definition 1"}},
+                    },
+                },
+            ],
+            "logicRules": [
+                {
+                    "order": 0,
+                    "jsonLogicTrigger": {
+                        ">": [
+                            {"date": {"var": "badVariableReference"}},
+                            {"var": ["someValue"]},
+                        ]
+                    },
+                    "is_advanced": False,
+                    "actions": [],
+                },
+                {
+                    "order": 1,
+                    # Empty comparison component is not allowed
+                    "jsonLogicTrigger": {"==": [{"var": "someValue"}, {"var": ""}]},
+                    "is_advanced": False,
+                    "actions": [],
+                },
+                {
+                    "order": 2,
+                    # Empty comparison component is not allowed
+                    "jsonLogicTrigger": {"==": [{"var": ""}, {"var": "someValue"}]},
+                    "is_advanced": False,
+                    "actions": [],
+                },
+            ],
+        }
+
+        response = self.client.put(url, data=data)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        errors = response.json()["invalidParams"]
+        self.assertEqual(len(errors), 3)
+
+        error_0, error_1, error_2 = errors
+        with self.subTest(error=0):
+            self.assertEqual(
+                error_0,
+                {
+                    "name": "logicRules.0.jsonLogicTrigger",
+                    "code": "invalid",
+                    "reason": "The specified variable is not related to the form",
+                },
+            )
+
+        with self.subTest(error=1):
+            self.assertEqual(
+                error_1,
+                {
+                    "name": "logicRules.1.jsonLogicTrigger",
+                    "code": "invalid",
+                    "reason": "The variable cannot be empty.",
+                },
+            )
+
+        with self.subTest(error=2):
+            self.assertEqual(
+                error_2,
+                {
+                    "name": "logicRules.2.jsonLogicTrigger",
+                    "code": "invalid",
+                    "reason": "The variable cannot be empty.",
+                },
+            )
+
+    def test_invalid_dmn_action_configuration_is_validated(self):
+        form = FormFactory.create()
+        form_step = FormStepFactory.create(form=form, slug="step-1")
+        form_definition = form_step.form_definition
+        url = reverse("api:v3:form-detail", kwargs={"uuid": form.uuid})
+        data = {
+            "translations": {"nl": {"name": "Update form"}},
+            "slug": "update-form",
+            "steps": [
+                {
+                    "slug": "step-1",
+                    "formDefinition": {
+                        "uuid": form_definition.uuid,
+                        "configuration": {"components": []},
+                        "translations": {"nl": {"name": "form definition 1"}},
+                    },
+                },
+            ],
+            "logicRules": [
+                {
+                    "order": 0,
+                    "jsonLogicTrigger": True,
+                    "is_advanced": True,
+                    "actions": [
+                        {
+                            "action": {
+                                "type": LogicActionTypes.evaluate_dmn,
+                                "config": {},
+                            },
+                        },
+                        {
+                            "action": {
+                                "type": LogicActionTypes.evaluate_dmn,
+                                "config": {
+                                    "plugin_id": "",
+                                    "decision_definition_id": "",
+                                    "decision_definition_version": "",
+                                    "input_mapping": [],
+                                    "output_mapping": [],
+                                },
+                            },
+                        },
+                        {
+                            "action": {
+                                "type": LogicActionTypes.evaluate_dmn,
+                            },
+                        },
+                    ],
+                }
+            ],
+        }
+
+        response = self.client.put(url, data=data)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        errors = response.json()["invalidParams"]
+        self.assertEqual(len(errors), 7)
+        error_0, error_1, error_2, error_3, error_4, error_5, error_6 = errors
+
+        with self.subTest(error=0):
+            self.assertEqual(
+                error_0["name"], "logicRules.0.actions.0.action.config.pluginId"
+            )
+            self.assertEqual(error_0["code"], "required")
+
+        with self.subTest(error=1):
+            self.assertEqual(
+                error_1["name"],
+                "logicRules.0.actions.0.action.config.decisionDefinitionId",
+            )
+            self.assertEqual(error_1["code"], "required")
+
+        with self.subTest(error=2):
+            self.assertEqual(
+                error_2["name"], "logicRules.0.actions.0.action.config.inputMapping"
+            )
+            self.assertEqual(error_2["code"], "required")
+
+        with self.subTest(error=3):
+            self.assertEqual(
+                error_3["name"], "logicRules.0.actions.0.action.config.outputMapping"
+            )
+            self.assertEqual(error_3["code"], "required")
+
+        with self.subTest(error=4):
+            self.assertEqual(
+                error_4["name"], "logicRules.0.actions.1.action.config.pluginId"
+            )
+            self.assertEqual(error_4["code"], "blank")
+
+        with self.subTest(error=5):
+            self.assertEqual(
+                error_5["name"],
+                "logicRules.0.actions.1.action.config.decisionDefinitionId",
+            )
+            self.assertEqual(error_5["code"], "blank")
+
+        with self.subTest(error=6):
+            self.assertEqual(error_6["name"], "logicRules.0.actions.2.action.config")
+            self.assertEqual(error_6["code"], "required")
 
     def test_component_missing_from_action_and_present_in_form(self):
         form = FormFactory.create()
@@ -4624,7 +4968,7 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": False,
@@ -4668,6 +5012,60 @@ class FormEndpointLogicRulesTests(APITestCase):
             },
         )
 
+    def test_property_action_must_have_state_set(self):
+        form = FormFactory.create()
+        form_step = FormStepFactory.create(form=form, slug="step-1")
+        form_definition = form_step.form_definition
+        url = reverse("api:v3:form-detail", kwargs={"uuid": form.uuid})
+        data = {
+            "translations": {"nl": {"name": "Update form"}},
+            "slug": "update-form",
+            "steps": [
+                {
+                    "slug": "step-1",
+                    "formDefinition": {
+                        "uuid": form_definition.uuid,
+                        "configuration": {
+                            "components": [
+                                {
+                                    "type": "textfield",
+                                    "key": "text1",
+                                    "label": "text1",
+                                },
+                            ],
+                        },
+                        "translations": {"nl": {"name": "form definition 1"}},
+                    },
+                },
+            ],
+            "logicRules": [
+                {
+                    "order": 0,
+                    "jsonLogicTrigger": True,
+                    "is_advanced": True,
+                    "actions": [
+                        {
+                            "component": "text1",
+                            "action": {
+                                "name": "Hide element",
+                                "type": "property",
+                                "property": {"value": "hidden", "type": "bool"},
+                                "state": "",  # Empty state!
+                            },
+                        }
+                    ],
+                },
+            ],
+        }
+
+        response = self.client.put(url, data=data)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        error = response.json()["invalidParams"][0]
+
+        self.assertEqual(error["name"], "logicRules.0.actions.0.action.state")
+        self.assertEqual(error["code"], "blank")
+
     def test_invalid_component_reference_is_caught_during_validation(self):
         url = reverse("api:v3:form-detail", kwargs={"uuid": uuid4()})
         data = {
@@ -4696,7 +5094,7 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": True,
@@ -4765,7 +5163,7 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": True,
@@ -4776,7 +5174,6 @@ class FormEndpointLogicRulesTests(APITestCase):
                                 "type": "variable",
                                 "property": {"type": "", "value": ""},
                                 "value": "foo",
-                                "state": "",
                             },
                             "variable": "",
                         }
@@ -4834,7 +5231,7 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": True,
@@ -4845,7 +5242,6 @@ class FormEndpointLogicRulesTests(APITestCase):
                                 "type": "variable",
                                 "property": {"type": "", "value": ""},
                                 "value": "foo",
-                                "state": "",
                             },
                             "variable": "wrong",
                         }
@@ -4903,7 +5299,7 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": True,
@@ -4914,7 +5310,6 @@ class FormEndpointLogicRulesTests(APITestCase):
                                 "type": "variable",
                                 "property": {"type": "", "value": ""},
                                 "value": "foo",
-                                "state": "",
                             },
                             "variable": "date",
                         }
@@ -4939,6 +5334,7 @@ class FormEndpointLogicRulesTests(APITestCase):
             },
         )
 
+    @tag("gh-5977")
     def test_layout_components_and_disabled(self):
         form = FormFactory.create()
         form_step = FormStepFactory.create(form=form, slug="step-1")
@@ -4974,7 +5370,7 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": True,
@@ -5045,21 +5441,23 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": True,
                     "is_advanced": True,
                     "actions": [
                         {
-                            "component": "",
                             "formStepSlug": None,
-                            "action": {
-                                "type": "disable-next",
-                                "property": {"type": "", "value": ""},
-                                "value": "",
-                                "state": "",
-                            },
+                            "action": {"type": LogicActionTypes.disable_next},
+                        },
+                        {
+                            "formStepSlug": None,
+                            "action": {"type": LogicActionTypes.step_applicable},
+                        },
+                        {
+                            "formStepSlug": None,
+                            "action": {"type": LogicActionTypes.step_not_applicable},
                         },
                     ],
                 },
@@ -5070,14 +5468,39 @@ class FormEndpointLogicRulesTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(response_data["code"], "invalid")
-        self.assertEqual(
-            response_data["invalidParams"][0],
-            {
-                "name": "logicRules.0.actions.0.formStepSlug",
-                "code": "null",
-                "reason": "This field may not be null.",
-            },
-        )
+        errors = response_data["invalidParams"]
+        self.assertEqual(len(errors), 3)
+        error_0, error_1, error_2 = errors
+
+        with self.subTest(error=0):
+            self.assertEqual(
+                error_0,
+                {
+                    "name": "logicRules.0.actions.0.formStepSlug",
+                    "code": "null",
+                    "reason": "This field may not be null.",
+                },
+            )
+
+        with self.subTest(error=1):
+            self.assertEqual(
+                error_1,
+                {
+                    "name": "logicRules.0.actions.1.formStepSlug",
+                    "code": "null",
+                    "reason": "This field may not be null.",
+                },
+            )
+
+        with self.subTest(error=2):
+            self.assertEqual(
+                error_2,
+                {
+                    "name": "logicRules.0.actions.2.formStepSlug",
+                    "code": "null",
+                    "reason": "This field may not be null.",
+                },
+            )
 
     def test_invalid_form_step_slug_in_action(self):
         form = FormFactory.create()
@@ -5114,21 +5537,23 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": True,
                     "is_advanced": True,
                     "actions": [
                         {
-                            "component": "",
                             "formStepSlug": "wrong",
-                            "action": {
-                                "type": "disable-next",
-                                "property": {"type": "", "value": ""},
-                                "value": "",
-                                "state": "",
-                            },
+                            "action": {"type": LogicActionTypes.disable_next},
+                        },
+                        {
+                            "formStepSlug": "wrong",
+                            "action": {"type": LogicActionTypes.step_applicable},
+                        },
+                        {
+                            "formStepSlug": "wrong",
+                            "action": {"type": LogicActionTypes.step_not_applicable},
                         },
                     ],
                 },
@@ -5139,14 +5564,39 @@ class FormEndpointLogicRulesTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(response_data["code"], "invalid")
-        self.assertEqual(
-            response_data["invalidParams"][0],
-            {
-                "name": "logicRules.0.actions.0.formStepSlug",
-                "code": "invalid",
-                "reason": "Could not find a step with the slug 'wrong'.",
-            },
-        )
+        errors = response_data["invalidParams"]
+        self.assertEqual(len(errors), 3)
+        error_0, error_1, error_2 = errors
+
+        with self.subTest(error=0):
+            self.assertEqual(
+                error_0,
+                {
+                    "name": "logicRules.0.actions.0.formStepSlug",
+                    "code": "invalid",
+                    "reason": "Could not find a step with the slug 'wrong'.",
+                },
+            )
+
+        with self.subTest(error=1):
+            self.assertEqual(
+                error_1,
+                {
+                    "name": "logicRules.0.actions.1.formStepSlug",
+                    "code": "invalid",
+                    "reason": "Could not find a step with the slug 'wrong'.",
+                },
+            )
+
+        with self.subTest(error=2):
+            self.assertEqual(
+                error_2,
+                {
+                    "name": "logicRules.0.actions.2.formStepSlug",
+                    "code": "invalid",
+                    "reason": "Could not find a step with the slug 'wrong'.",
+                },
+            )
 
     def test_valid_action_in_single_step_form(self):
         form = FormFactory.create()
@@ -5184,7 +5634,7 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": True,
@@ -5196,7 +5646,6 @@ class FormEndpointLogicRulesTests(APITestCase):
                                 "type": "variable",
                                 "value": "foo",
                                 "property": {"type": "", "value": ""},
-                                "state": "",
                             },
                         }
                     ],
@@ -5243,7 +5692,7 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": True,
@@ -5327,7 +5776,7 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "jsonLogicTrigger": {"==": [{"var": "self"}, ""]},
                     "description": "Set self",
@@ -5446,7 +5895,7 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": True,
@@ -5456,10 +5905,9 @@ class FormEndpointLogicRulesTests(APITestCase):
                             "component": "",
                             "formStepSlug": "",
                             "action": {
-                                "type": "disable-next",
+                                "type": LogicActionTypes.disable_next,
                                 "property": {"type": "", "value": ""},
                                 "value": "",
-                                "state": "",
                             },
                         },
                         {
@@ -5538,7 +5986,7 @@ class FormEndpointLogicRulesTests(APITestCase):
                     "serviceFetchConfiguration": None,
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": True,
@@ -5641,7 +6089,7 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [
+            "logicRules": [
                 {
                     "order": 0,
                     "jsonLogicTrigger": {"==": [0, 1]},
@@ -5726,13 +6174,52 @@ class FormEndpointLogicRulesTests(APITestCase):
                     },
                 },
             ],
-            "logic_rules": [],
+            "logicRules": [],
         }
         response = self.client.put(url, data=data)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         form.refresh_from_db()
         self.assertFalse(form.formlogic_set.exists())
+
+    def test_cannot_add_logic_rules_to_appointment_form(self):
+        config = AppointmentsConfig.get_solo()
+        config.plugin = "demo"
+        config.save()
+        self.addCleanup(AppointmentsConfig.clear_cache)
+        form = FormFactory.create(is_appointment_form=True)
+        url = reverse(
+            "api:v3:form-detail",
+            kwargs={"uuid": form.uuid},
+        )
+
+        data = {
+            "translations": {
+                "nl": {"name": "Appiontment form"},
+                "en": {"name": "Appiontment form"},
+            },
+            "slug": "appointment-form",
+            "type": FormTypeChoices.appointment,
+            "steps": [],
+            "logicRules": [
+                {
+                    "order": 0,
+                    "jsonLogicTrigger": True,
+                    "isAdvanced": True,
+                    "actions": [],
+                }
+            ],
+        }
+
+        response = self.client.put(url, data=data)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        error = response.json()["invalidParams"][0]
+        self.assertEqual(error["name"], "logicRules")
+        self.assertEqual(error["code"], "invalid")
+        self.assertEqual(
+            error["reason"], _("Appointment forms cannot have logic rules.")
+        )
 
     def test_update_appointment_form(self):
         # regression test for the gh-6723 fix
@@ -5754,7 +6241,7 @@ class FormEndpointLogicRulesTests(APITestCase):
             "slug": "appointment-form",
             "type": FormTypeChoices.appointment,
             "steps": [],
-            "logic_rules": [],
+            "logicRules": [],
         }
 
         response = self.client.put(url, data=data)
@@ -6058,7 +6545,7 @@ class FormEndpointAccessTests(APITestCase):
             "steps": [],
         }
 
-        non_staff_user = UserFactory.create(is_staff=False, user_permissions=tuple())
+        non_staff_user = UserFactory.create(is_staff=False, user_permissions=())
         self.client.force_login(non_staff_user)
         response = self.client.put(url, data=data)
 
@@ -6079,7 +6566,7 @@ class FormEndpointAccessTests(APITestCase):
             "steps": [],
         }
 
-        non_staff_user = UserFactory.create(is_staff=True, user_permissions=tuple())
+        non_staff_user = UserFactory.create(is_staff=True, user_permissions=())
         self.client.force_login(non_staff_user)
         response = self.client.put(url, data=data)
 

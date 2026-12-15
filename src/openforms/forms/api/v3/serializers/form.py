@@ -9,6 +9,7 @@ from django.utils.translation import gettext, gettext_lazy as _
 
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field, extend_schema_serializer
+from json_logic.meta import JSONLogicExpression, Operation
 from rest_framework import serializers
 from rest_framework.exceptions import ErrorDetail, ValidationError
 from rest_framework.reverse import reverse
@@ -57,7 +58,7 @@ from ....models import (
     FormStep,
     FormVariable,
 )
-from ...validators import RequireAppointmentsPlugin
+from ...validators import RequireAppointmentsPlugin, validate_trigger_values
 from ..typing import (
     FormLogicData,
     FormStepData,
@@ -300,6 +301,28 @@ class FormSerializer(serializers.ModelSerializer):
         form: Form,
         logic_rules_raw: list[FormLogicData],
     ) -> None:
+        errors: defaultdict[str, list[ErrorDetail]] = defaultdict(list)
+
+        # validate that the triggers make sense for the involved data types
+        form_variables = {var.key: var for var in form.formvariable_set.all()}
+        for index, rule in enumerate(logic_rules_raw):
+            if rule.get("is_advanced"):
+                continue
+            expression = rule["json_logic_trigger"]
+            assert isinstance(expression, dict)
+
+            trigger = JSONLogicExpression.from_expression(expression).as_tree()  # pyright: ignore[reportArgumentType]
+            assert isinstance(trigger, Operation)
+
+            try:
+                validate_trigger_values(trigger, form_variables, "json_logic_trigger")
+            except serializers.ValidationError as exc:
+                assert isinstance(exc.detail, dict)
+                for key, value in exc.detail.items():
+                    name = f"logic_rules.{index}.{key}"
+                    assert isinstance(value, ErrorDetail)
+                    errors[name].append(value)
+
         # save the rule data as-is and call the form method to perform logic analysis
         form.formlogic_set.all().delete()
         FormLogic.objects.bulk_create(
@@ -310,7 +333,6 @@ class FormSerializer(serializers.ModelSerializer):
             form.apply_logic_analysis()
         except CyclesDetected as exc:
             msg = _("Rule contains cycles through variable(s): {variables}.")
-            errors: defaultdict[str, list[ErrorDetail]] = defaultdict(list)
             for cycle in exc.cycles:
                 # Sort to get consistent order in the error message (rules of a cycle do
                 # not have a start or end, so the order in which they are processed is
@@ -322,6 +344,8 @@ class FormSerializer(serializers.ModelSerializer):
                             msg.format(variables=var_keys), code="cycles-detected"
                         )
                     )
+
+        if errors:
             raise serializers.ValidationError(errors)
 
     @transaction.atomic()
@@ -883,10 +907,19 @@ class FormSerializer(serializers.ModelSerializer):
         self.validate_auto_login_backend(attrs)
 
         # single step form type validations
-        if (
-            form_type := attrs.get("type")
-        ) and form_type == FormTypeChoices.single_step:
-            self.validate_single_step_form_type(attrs)
+        match attrs.get("type"):
+            case FormTypeChoices.appointment:
+                if attrs.get("formlogic_set"):
+                    raise serializers.ValidationError(
+                        {
+                            "logic_rules": ErrorDetail(
+                                gettext("Appointment forms cannot have logic rules."),
+                                code="invalid",
+                            )
+                        }
+                    )
+            case FormTypeChoices.single_step:
+                self.validate_single_step_form_type(attrs)
 
         return attrs
 
