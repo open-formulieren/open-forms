@@ -6,7 +6,6 @@ from rest_framework import serializers
 from openforms.translations.api.serializers import ModelTranslationsSerializer
 
 from ....models import FormStep
-from ...validators import FormStepIsApplicableIfFirstValidator
 from .form_definition import (
     FormDefinitionSerializer,
 )
@@ -28,11 +27,7 @@ class FormStepSerializer(serializers.ModelSerializer):
             "is_applicable",
             "translations",
         )
-
         extra_kwargs: ClassVar = {
-            "uuid": {  # TODO: reuse existing steps (nice to have).
-                "read_only": True,
-            },
+            "uuid": {"read_only": True},
             "slug": {"allow_blank": True},
         }
-        validators: ClassVar = [FormStepIsApplicableIfFirstValidator()]

@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from rest_framework import serializers
 from rest_framework_nested.relations import NestedHyperlinkedRelatedField
 
@@ -5,7 +7,6 @@ from openforms.api.serializers import PublicFieldsSerializerMixin
 from openforms.translations.api.serializers import ModelTranslationsSerializer
 
 from ...models import FormStep
-from ..validators import FormStepIsApplicableIfFirstValidator
 from .button_text import ButtonTextSerializer
 from .form_definition import FormDefinitionConfigurationSerializer
 
@@ -120,18 +121,14 @@ class FormStepSerializer(
             "login_required",
             "literals",
         )
-
-        extra_kwargs = {
+        extra_kwargs: ClassVar = {
             "form_definition": {
                 "view_name": "api:formdefinition-detail",
                 "lookup_field": "uuid",
             },
-            "uuid": {
-                "read_only": True,
-            },
+            "uuid": {"read_only": True},
             "slug": {"allow_blank": True},
         }
-        validators = [FormStepIsApplicableIfFirstValidator()]
 
     def create(self, validated_data):
         validated_data["form"] = self.context["form"]
