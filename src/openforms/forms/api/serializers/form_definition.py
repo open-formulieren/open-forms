@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
@@ -10,8 +12,10 @@ from openforms.formio.service import rewrite_formio_components_for_request
 from openforms.translations.api.serializers import ModelTranslationsSerializer
 
 from ...models import Form, FormDefinition
-from ...validators import validate_form_definition_is_reusable
-from ..validators import validate_template_expressions
+from ...validators import (
+    validate_form_definition_is_reusable,
+    validate_template_expressions,
+)
 
 
 class UsedInFormSerializer(serializers.HyperlinkedModelSerializer):
@@ -29,15 +33,13 @@ class UsedInFormSerializer(serializers.HyperlinkedModelSerializer):
             "active",
             "admin_url",
         )
-        extra_kwargs = {
+        extra_kwargs: ClassVar = {
             "url": {
                 "view_name": "api:form-detail",
                 "lookup_field": "uuid",
                 "lookup_url_kwarg": "uuid_or_slug",
             },
-            "name": {
-                "source": "admin_name",
-            },
+            "name": {"source": "admin_name"},
         }
 
     @extend_schema_field(OpenApiTypes.URI)
@@ -91,7 +93,7 @@ class FormDefinitionSerializer(
             "login_required",
             "is_reusable",
         )
-        extra_kwargs = {
+        extra_kwargs: ClassVar = {
             "url": {
                 "view_name": "api:formdefinition-detail",
                 "lookup_field": "uuid",

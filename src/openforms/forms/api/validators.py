@@ -9,8 +9,6 @@ from typing_extensions import deprecated
 
 from openforms.api.utils import get_from_serializer_data_or_instance
 from openforms.appointments.utils import get_plugin
-from openforms.formio.typing import FormioConfiguration
-from openforms.formio.variables import get_configuration_template_syntax_errors
 from openforms.utils.json_logic.api.validators import JsonLogicValidator
 from openforms.variables.service import get_static_variables
 
@@ -170,34 +168,3 @@ class RequireAppointmentsPlugin:
             raise serializers.ValidationError(
                 _("Appointment forms require an appointment plugin to be configured."),
             )
-
-
-def validate_template_expressions(configuration: FormioConfiguration) -> None:
-    """
-    Validate that any template expressions in supported properties are correct.
-
-    This runs syntax validation on template fragments inside Formio configuration
-    objects.
-    """
-    errors = get_configuration_template_syntax_errors(configuration)
-    if not errors:
-        return
-
-    location_error_template = _(', at location "{location}"')
-    error_template = _(
-        'The component "{label}" (with key "{key}"{location}) has a problem in '
-        'the field "{property}": there are template syntax errors in the expression.'
-    )
-    error_details: list[ErrorDetail] = []
-    for error in errors:
-        location = error.parents_representation
-        error_message = error_template.format(
-            label=error.label,
-            key=error.key,
-            location=location_error_template.format(location=location)
-            if location
-            else "",
-            property=error.property_name,
-        )
-        error_details.append(ErrorDetail(error_message, code="invalid-template-syntax"))
-    raise serializers.ValidationError({"componentErrors": error_details})
