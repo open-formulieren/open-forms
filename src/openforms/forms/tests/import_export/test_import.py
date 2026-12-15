@@ -370,7 +370,7 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
                     "uuid": "af9cbc0d-af10-47a9-9a65-4ba41f05a549",
                     "order": 0,
                     "form": "http://testserver/api/v2/forms/324cadce-a627-4e3f-b117-37ca232f16b2",
-                    "json_logic_trigger": {"!": {"var": "farFetched"}},
+                    "json_logic_trigger": False,
                     "is_advanced": True,
                     "actions": [
                         {
@@ -644,7 +644,7 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
             self.assertEqual(len(rules), 2)
             rule_1, rule_2 = rules
 
-            self.assertEqual(rule_1.json_logic_trigger, {"!": {"var": "farFetched"}})
+            self.assertFalse(rule_1.json_logic_trigger)
             # expect a new UUID to be assigned
             self.assertNotEqual(rule_1.uuid, "af9cbc0d-af10-47a9-9a65-4ba41f05a549")
             self.assertEqual(
@@ -1669,6 +1669,85 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
                 self.assertEqual(form.theme, other_theme)
             else:
                 self.assertIsNone(form.theme)
+
+    def test_import_allows_cycles_in_logic_rules(self):
+        # it's deliberate that import allows broken logic so that it can be corrected in
+        # the admin UI instead of not being able to import the form at all
+        artifact = Artifact(
+            forms=[
+                {
+                    "uuid": "324cadce-a627-4e3f-b117-37ca232f16b2",
+                    "name": "Test form",
+                    "slug": "test-form",
+                }
+            ],
+            form_definitions=[
+                {
+                    "uuid": "35bb5a63-d559-4350-b98e-f066980b8ff2",
+                    "name": "Test form definition",
+                    "slug": "test-form-definition",
+                    "configuration": {
+                        "components": [
+                            {
+                                "key": "foo",
+                                "type": "textfield",
+                                "label": "Foo",
+                            },
+                            {
+                                "key": "bar",
+                                "type": "textfield",
+                                "label": "Bar",
+                            },
+                        ],
+                    },
+                    "login_required": False,
+                }
+            ],
+            form_steps=[
+                {
+                    "uuid": "1e9ee006-cc5e-45e1-ab65-17f7fac5ce10",
+                    "index": 0,
+                    "slug": "step-1",
+                    "form_definition": (
+                        "http://testserver/api/v2/form-definitions/"
+                        "35bb5a63-d559-4350-b98e-f066980b8ff2"
+                    ),
+                }
+            ],
+            form_variables=[],
+            form_logic=[
+                {
+                    "uuid": "af9cbc0d-af10-47a9-9a65-4ba41f05a549",
+                    "order": 0,
+                    "form": "http://testserver/api/v2/forms/324cadce-a627-4e3f-b117-37ca232f16b2",
+                    "json_logic_trigger": {"==": [{"var": "foo"}, ""]},
+                    "is_advanced": True,
+                    "actions": [
+                        {
+                            "variable": "bar",
+                            "action": {"type": "variable", "value": "bar"},
+                        }
+                    ],
+                },
+                {
+                    "uuid": "e2ef49a3-4809-4806-9855-5f3d54c67c70",
+                    "order": 1,
+                    "form": "http://testserver/api/v2/forms/324cadce-a627-4e3f-b117-37ca232f16b2",
+                    "json_logic_trigger": {"==": [{"var": "bar"}, ""]},
+                    "is_advanced": False,
+                    "actions": [
+                        {
+                            "variable": "foo",
+                            "action": {"type": "variable", "value": "foo"},
+                        }
+                    ],
+                },
+            ],
+        )
+
+        form = import_form_data(artifact, import_options=FormImportOptions())
+
+        self.assertIsInstance(form, Form)
 
 
 class ComponentConversionTests(FormioMixin, TestCase):

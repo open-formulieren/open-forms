@@ -70,7 +70,6 @@ from .serializers.form import (
     FormImportResponseSerializer,
     FormJsonSchemaOptionsSerializer,
 )
-from .serializers.logic.form_logic import FormLogicListSerializer
 
 logger = structlog.get_logger(__name__)
 
@@ -451,10 +450,10 @@ class FormViewSet(
     @extend_schema(
         summary=_("List logic rules"),
         description=_("List all logic rules defined for a form."),
-        tags=["logic-rules"],
-        request=FormLogicListSerializer,
+        tags=["forms"],
+        request=FormLogicSerializer(many=True),
         responses={
-            status.HTTP_200_OK: FormLogicListSerializer,
+            status.HTTP_200_OK: FormLogicSerializer(many=True),
             status.HTTP_401_UNAUTHORIZED: ExceptionSerializer,
             status.HTTP_403_FORBIDDEN: ExceptionSerializer,
             status.HTTP_404_NOT_FOUND: ExceptionSerializer,

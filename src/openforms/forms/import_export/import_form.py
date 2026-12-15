@@ -339,6 +339,14 @@ def _import_form_logic_resources(
         },
     }
 
+    # NOTE: we deliberately do not run the list serializer validation that detects
+    # logic cycles or other invalid configurations. In a pure import (so not version
+    # restore), the form is deactivated and cannot be used, not even by staff in
+    # maintenance mode. To be able to use it, it must be activated, which requires
+    # saving the form in the admin interface, which itself triggers validation and runs
+    # cycle detection - so corrupt forms effectively cannot be activated. This gives
+    # staff users the chance to correct the problems in the logic rather than not being
+    # able to import the form at all.
     for entry in data:
         old_uuid: str | None = entry.get("uuid")
         deserialized = FormLogicImportSerializer(data=entry, context=updated_context)
