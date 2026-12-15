@@ -4,7 +4,6 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from openforms.api.fields import RelatedFieldFromContext
-from openforms.api.serializers import ListWithChildSerializer
 from openforms.prefill.registry import register
 from openforms.variables.api.serializers import ServiceFetchConfigurationSerializer
 from openforms.variables.constants import FormVariableSources
@@ -12,7 +11,7 @@ from openforms.variables.constants import FormVariableSources
 from ...models import Form, FormDefinition, FormVariable
 
 
-class FormVariableListSerializer(ListWithChildSerializer):
+class FormVariableListSerializer(serializers.ListSerializer):
     # Validations at list-serializer level is no longer done during import. After import,
     # the form must be activated by saving it in the admin UI (even to schedule future
     # activation) anyway, and that triggers the validations that used to be here:
@@ -22,40 +21,35 @@ class FormVariableListSerializer(ListWithChildSerializer):
     #    This would be odd anyway, since the UI warns about having multiple customer
     #    profile components in a form as it leads to undefined behaviour.
 
-    bulk_create_kwargs = {
-        "update_conflicts": True,
-        "update_fields": (
-            "name",
-            "key",
-            "source",
-            "service_fetch_configuration",
-            "prefill_plugin",
-            "prefill_attribute",
-            "prefill_identifier_role",
-            "prefill_options",
-            "data_type",
-            "data_format",
-            "is_sensitive_data",
-            "initial_value",
-        ),
-        "unique_fields": ("form", "key"),
-    }
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("child", FormVariableSerializer())
+        super().__init__(*args, **kwargs)
 
-    def get_child_serializer_class(self):
-        return FormVariableSerializer
-
-    def process_object(self, obj: FormVariable):
-        obj.check_data_type_and_initial_value()
-        return obj
-
-    def preprocess_validated_data(self, validated_data):
-        # only process not-component variables, as those are managed via the form
-        # step endpoint
-        return [
-            item
-            for item in validated_data
-            if (item["source"] != FormVariableSources.component)
-        ]
+    def create(self, validated_data):
+        objects_to_create = []
+        for data_dict in validated_data:
+            obj = FormVariable(**data_dict)
+            obj.check_data_type_and_initial_value()
+            objects_to_create.append(obj)
+        return FormVariable.objects.bulk_create(
+            objects_to_create,
+            update_conflicts=True,
+            update_fields=(
+                "name",
+                "key",
+                "source",
+                "service_fetch_configuration",
+                "prefill_plugin",
+                "prefill_attribute",
+                "prefill_identifier_role",
+                "prefill_options",
+                "data_type",
+                "data_format",
+                "is_sensitive_data",
+                "initial_value",
+            ),
+            unique_fields=("form", "key"),
+        )
 
 
 # TODO transform in polymorphic serializer to validate on different types of initial values?
@@ -121,10 +115,8 @@ class FormVariableSerializer(serializers.HyperlinkedModelSerializer):
         )
         # note that DRF by default generates a UniqueTogetherValidator on (form, key).
         # We removed this validator for performance reasons, as it's doing a query for
-        # every variable in the bulk update call, leading to O(n) queries with ``n``
-        # the amount of variables.
-        # The (bulk) API endpoint(s) and this ListSerializer are responsible for
-        # applying this validation on the whole collection.
+        # every variable in the list serializer, leading to O(n) queries with ``n``
+        # the amount of variables. There's a database constraint that covers oopsies.
         validators = []
 
     def validate(self, attrs):

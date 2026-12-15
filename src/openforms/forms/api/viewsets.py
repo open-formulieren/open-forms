@@ -266,14 +266,9 @@ class FormViewSet(
             # if not staff then only show active
             queryset = queryset.filter(active=True).filter(_is_deleted=False)
 
-        # ⚡️ - the prefetches are not required for the variables/logic bulk (update/read)
+        # ⚡️ - the prefetches are not required for the variables/logic bulk read
         # endpoints, so we clear prefetches and select_related calls.
-        if self.action in (
-            "variables_bulk_update",
-            "variables_list",
-            "logic_rules_bulk_update",
-            "logic_rules_list",
-        ):
+        if self.action in ("variables_list", "logic_rules_list"):
             queryset = queryset.select_related(None).prefetch_related(None)
 
         return queryset

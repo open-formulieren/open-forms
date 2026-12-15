@@ -1,6 +1,3 @@
-from typing import Any
-
-from django.utils.module_loading import import_string
 from django.utils.translation import gettext_lazy as _
 
 from rest_framework import serializers
@@ -67,38 +64,6 @@ class ExceptionSerializer(serializers.Serializer):
 
 class ValidationErrorSerializer(ExceptionSerializer):
     invalid_params = FieldValidationErrorSerializer(many=True)
-
-
-class ListWithChildSerializer(serializers.ListSerializer):
-    child_serializer_class = None  # class or dotted import path
-    bulk_create_kwargs: dict[str, Any] | None = None
-
-    def __init__(self, *args, **kwargs):
-        child_serializer_class = self.get_child_serializer_class()
-        kwargs.setdefault("child", child_serializer_class())
-        super().__init__(*args, **kwargs)
-
-    def get_child_serializer_class(self):
-        if isinstance(self.child_serializer_class, str):
-            self.child_serializer_class = import_string(self.child_serializer_class)
-        return self.child_serializer_class
-
-    def process_object(self, obj):
-        return obj
-
-    def preprocess_validated_data(self, validated_data):
-        return validated_data
-
-    def create(self, validated_data):
-        validated_data = self.preprocess_validated_data(validated_data)
-        model = self.get_child_serializer_class().Meta.model
-        objects_to_create = []
-        for data_dict in validated_data:
-            obj = model(**data_dict)
-            objects_to_create.append(self.process_object(obj))
-
-        kwargs = self.bulk_create_kwargs or {}
-        return model._default_manager.bulk_create(objects_to_create, **kwargs)
 
 
 class PublicFieldsSerializerMixin:

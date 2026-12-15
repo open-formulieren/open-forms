@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import itertools
 from collections.abc import Iterator, MutableMapping, Sequence
 from typing import Any
 
@@ -83,18 +82,14 @@ def iter_components(
             )
 
 
-def get_branch_representation(branch: Sequence[Component], *, prefix: str = "") -> str:
+def get_branch_representation(branch: Sequence[Component]) -> str:
     """
     Get a readable version of a component tree branch.
 
     For example, for a branch ``[EditGridComponent, TextField]``, it returns
     ``Repeating group label > Textfield label``.
     """
-    bits = itertools.chain(
-        [prefix] if prefix else [],
-        (node.get("label") or node["key"] for node in branch),
-    )
-    return " > ".join(bits)
+    return " > ".join(node.get("label") or node["key"] for node in branch)
 
 
 def get_component_default_value(component: Component) -> Any | None:

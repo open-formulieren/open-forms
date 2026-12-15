@@ -133,4 +133,4 @@ class FormLogicSerializer(OrderedModelSerializer):
                 ),
             },
         }
-        validators: ClassVar = [JsonLogicTriggerValidator("json_logic_trigger")]
+        validators: ClassVar = [JsonLogicTriggerValidator()]

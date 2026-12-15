@@ -90,15 +90,10 @@ class JsonLogicTriggerValidator(JsonLogicValidator):
     message = _('The first operand must be a `{"var": "<componentKey>"}` expression.')
     requires_context = True
 
-    def __init__(
-        self,
-        trigger_field: str = "json_logic_trigger",
-        form_field: str = "form",
-        is_advanced_field: str = "is_advanced",
-    ):
-        self.trigger_field = trigger_field
-        self.form_field = form_field
-        self.is_advanced_field = is_advanced_field
+    def __init__(self):
+        self.trigger_field = "json_logic_trigger"
+        self.form_field = "form"
+        self.is_advanced_field = "is_advanced"
 
     def __call__(self, data: dict, serializer: serializers.Serializer) -> None:
         expression: dict = get_from_serializer_data_or_instance(

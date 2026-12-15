@@ -85,7 +85,7 @@ class FormLogicSerializer(
                 ),
             },
         }
-        validators: ClassVar = [JsonLogicTriggerValidator("json_logic_trigger")]
+        validators: ClassVar = [JsonLogicTriggerValidator()]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

@@ -1,12 +1,10 @@
-from django.db import transaction
-
 from rest_framework import serializers
 from rest_framework_nested.relations import NestedHyperlinkedRelatedField
 
 from openforms.api.serializers import PublicFieldsSerializerMixin
 from openforms.translations.api.serializers import ModelTranslationsSerializer
 
-from ...models import FormStep, FormVariable
+from ...models import FormStep
 from ..validators import FormStepIsApplicableIfFirstValidator
 from .button_text import ButtonTextSerializer
 from .form_definition import FormDefinitionConfigurationSerializer
@@ -138,18 +136,3 @@ class FormStepSerializer(
     def create(self, validated_data):
         validated_data["form"] = self.context["form"]
         return super().create(validated_data)
-
-    @transaction.atomic()
-    def save(self, **kwargs):
-        """
-        Bandaid fix for #4824
-
-        Ensure that the FormVariables are in line with the state of the FormDefinitions
-        after saving.
-        """
-        instance = super().save(**kwargs)
-
-        # call this synchronously so that it's part of the same DB transaction.
-        FormVariable.objects.synchronize_for(instance.form_definition)
-
-        return instance

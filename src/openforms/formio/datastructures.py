@@ -1,10 +1,8 @@
 from __future__ import annotations
 
-from collections import defaultdict
-from collections.abc import Collection, Iterator, Mapping, Sequence
+from collections.abc import Iterator, Sequence
 
 from formio.datastructures import FormioData
-from openforms.formio.typing.vanilla import ColumnsComponent, FieldsetComponent
 
 from .typing import Component, EditGridComponent, FormioConfiguration
 from .utils import iter_components
@@ -197,93 +195,3 @@ class FormioConfigurationWrapper:
                 self.component_map[key], recursive=True, recurse_into_editgrid=False
             )
         }
-
-    @staticmethod
-    def get_duplicates(
-        configuration: FormioConfiguration,
-    ) -> Mapping[
-        str,  # the duplicated component key
-        Collection[Branch],  # branches where the duplicated key occurs
-    ]:
-        """
-        Given a formio configuration, return the components with non-unique keys.
-
-        The duplicated component keys are detected, and the components with their
-        ancestor components are returned in the result.
-
-        Note that this does not use any of the internal data structures because those
-        assume the configuration has been validated and does not contain any duplicated
-        keys.
-
-        .. note:: this implementation detail will be replaced with a proper
-           tree-handling library in the msgspec git branch.
-        """
-        # Local import because normally it's forbidden, but not having type checker
-        # support for this code is really hard.
-        from typing import cast  # noqa: TID251
-
-        # build up *all* the branches in the tree
-
-        def _iter_branches(components: Sequence[Component]) -> Iterator[Branch]:
-            """
-            Walk the configuration tree and yield all branches from root to leaves.
-            """
-            for component in components:
-                children: Sequence[Component] = []
-
-                match component:
-                    # columns
-                    case {"type": "columns"}:
-                        component = cast(ColumnsComponent, component)
-                        columns = component.get("columns", [])
-                        # recurse into columns
-                        children: Sequence[Component] = sum(
-                            (column["components"] for column in columns), []
-                        )
-
-                    case {"type": "fieldset" | "editgrid"}:
-                        component = cast(
-                            FieldsetComponent | EditGridComponent, component
-                        )
-                        children = component.get("components", [])
-
-                # for leaf nodes, there are no children
-                if not children:
-                    yield [component]
-                    continue
-
-                # recurse into children
-                for child in children:
-                    for nested_branch in _iter_branches([child]):
-                        yield [component, *nested_branch]
-
-        # check all branches for duplicated keys - note that the exact same node
-        # (component dict) can occur in multiple branches when it has multiple children
-        all_branches = list(_iter_branches(configuration["components"]))
-
-        # track unique components by their ``id(component)`` value
-        components_seen: set[int] = set()
-        keys_seen: set[str] = set()
-        duplicated_keys: list[str] = []
-        for branch in all_branches:
-            for component in branch:
-                if (component_id := id(component)) in components_seen:
-                    continue
-                if (
-                    key := component["key"]
-                ) in keys_seen and key not in duplicated_keys:
-                    duplicated_keys.append(key)
-                keys_seen.add(key)
-                components_seen.add(component_id)
-
-        # now we know all the keys that have been duplicated, check all the branches
-        # where they occur
-        duplicates: defaultdict[str, list[Branch]] = defaultdict(list)
-        # find the branches where a component with the duplicated key occurs, and
-        # grab the part of the branch until that duplicated key component
-        for branch in all_branches:
-            for index, component in enumerate(branch):
-                if (key := component["key"]) in duplicated_keys:
-                    duplicates[key].append(branch[: index + 1])
-
-        return duplicates
