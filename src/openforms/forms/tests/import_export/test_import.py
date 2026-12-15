@@ -228,6 +228,10 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
                         "nl": {"name": "Testformulier"},
                         "en": {"name": "Test form"},
                     },
+                    "brp_personen_request_options": {
+                        "brp_personen_purpose_limitation_header_value": "doelbinding",
+                        "brp_personen_processing_header_value": "verwerking",
+                    },
                 }
             ],
             form_definitions=[
@@ -456,6 +460,14 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
             )
             self.assertEqual(form.product.price, Decimal("10.00"))
             self.assertEqual(form.product.name, "A product")
+
+        with self.subTest(feature="brp personen request options"):
+            options = form.brp_personen_request_options
+            self.assertEqual(
+                options.brp_personen_purpose_limitation_header_value,
+                "doelbinding",
+            )
+            self.assertEqual(options.brp_personen_processing_header_value, "verwerking")
 
         with self.subTest(feature="registration"):
             # we expect exactly one backend to be imported

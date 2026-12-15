@@ -52,6 +52,7 @@ User = get_user_model()
 logger = structlog.stdlib.get_logger(__name__)
 
 if TYPE_CHECKING:
+    from openforms.contrib.haal_centraal.models import BRPPersonenRequestOptions
     from openforms.emails.models import ConfirmationEmailTemplate
 
     from . import (
@@ -472,6 +473,7 @@ class Form(models.Model):
     formlogic_set: Manager[FormLogic]
     formversion_set: Manager[FormVersion]
     confirmation_email_template: ConfirmationEmailTemplate  # may raise DoesNotExist
+    brp_personen_request_options: BRPPersonenRequestOptions  # may raise DoesNotExist
 
     get_begin_text = literal_getter("begin_text", "form_begin_text")
     get_previous_text = literal_getter("previous_text", "form_previous_text")

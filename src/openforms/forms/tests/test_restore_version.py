@@ -18,6 +18,7 @@ from openforms.config.tests.factories import (
     MapWMSTileLayerFactory,
     ThemeFactory,
 )
+from openforms.contrib.haal_centraal.models import BRPPersonenRequestOptions
 from openforms.formio.tests.assertions import FormioMixin
 from openforms.payments.contrib.worldline.tests.factories import (
     WorldlineMerchantFactory,
@@ -138,6 +139,11 @@ class RestoreVersionTest(FormioMixin, ParametrizedTestCase, TestCase):
             registration_backend="email",
             registration_backend_options={"to_emails": ["abc@xyz.com"]},
         )
+        BRPPersonenRequestOptions.objects.create(
+            form=form,
+            brp_personen_purpose_limitation_header_value="doelbinding",
+            brp_personen_processing_header_value="verwerking",
+        )
         # add a second step with reusable FD that will be deleted - this must get restored
         FormStepFactory.create(
             form=form,
@@ -241,6 +247,17 @@ class RestoreVersionTest(FormioMixin, ParametrizedTestCase, TestCase):
             self.assertEqual(Theme.objects.count(), 1)
             self.assertEqual(form_for_restore.category, category)
             self.assertEqual(Category.objects.count(), 1)
+
+        with self.subTest("brp personen request options are restored"):
+            options = form_for_restore.brp_personen_request_options
+            self.assertEqual(
+                options.brp_personen_purpose_limitation_header_value,
+                "doelbinding",
+            )
+            self.assertEqual(
+                options.brp_personen_processing_header_value,
+                "verwerking",
+            )
 
         restored_step1, restored_step2 = form_for_restore.formstep_set.order_by("order")
         with self.subTest("form steps are set to previous version"):
