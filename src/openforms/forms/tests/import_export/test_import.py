@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings, tag
 from django.utils import translation
 
 from digid_eherkenning.choices import DigiDAssuranceLevels
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import ErrorDetail, ValidationError
 from rest_framework.reverse import reverse
 from tablib import Dataset
 from unittest_parametrize import ParametrizedTestCase, parametrize
@@ -1748,6 +1748,179 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
         form = import_form_data(artifact, import_options=FormImportOptions())
 
         self.assertIsInstance(form, Form)
+
+    def test_import_validates_corrupt_prefill_configuration(self):
+        # this would otherwise throw an error at the database level
+        artifact = Artifact(
+            forms=[
+                {
+                    "uuid": "324cadce-a627-4e3f-b117-37ca232f16b2",
+                    "name": "Test form",
+                    "slug": "my-slug",
+                }
+            ],
+            form_definitions=[],
+            form_steps=[],
+            form_variables=[
+                {
+                    "form": "http://testserver/api/v2/forms/324cadce-a627-4e3f-b117-37ca232f16b2",
+                    "name": "Broken prefill 0",
+                    "key": "brokenPrefill0",
+                    "source": FormVariableSources.user_defined,
+                    "service_fetch_configuration": None,
+                    "data_type": FormVariableDataTypes.string,
+                    "is_sensitive_data": False,
+                    "initial_value": "",
+                    "prefill_plugin": "demo",
+                    "prefill_attribute": "random_string",
+                    "prefill_options": {"foo": "bar"},
+                },
+                {
+                    "form": "http://testserver/api/v2/forms/324cadce-a627-4e3f-b117-37ca232f16b2",
+                    "name": "Broken prefill 1",
+                    "key": "brokenPrefill1",
+                    "source": FormVariableSources.user_defined,
+                    "service_fetch_configuration": None,
+                    "data_type": FormVariableDataTypes.string,
+                    "is_sensitive_data": False,
+                    "initial_value": "",
+                    "prefill_plugin": "demo",
+                    # missing attribute, missing options - one of either must be provided
+                },
+                {
+                    "form": "http://testserver/api/v2/forms/324cadce-a627-4e3f-b117-37ca232f16b2",
+                    "name": "Broken prefill 2",
+                    "key": "brokenPrefill2",
+                    "source": FormVariableSources.user_defined,
+                    "service_fetch_configuration": None,
+                    "data_type": FormVariableDataTypes.string,
+                    "is_sensitive_data": False,
+                    "initial_value": "",
+                    "prefill_plugin": "demo",
+                    "prefill_attribute": "",
+                    "prefill_options": {"foo": None},
+                },
+            ],
+            form_logic=[],
+        )
+
+        with self.assertRaises(ValidationError) as exc_context:
+            import_form_data(artifact, import_options=FormImportOptions())
+
+        validation_error = exc_context.exception
+        assert isinstance(validation_error.detail, dict)
+        var_0_errors = validation_error.detail[0]  # pyright: ignore[reportArgumentType]
+        assert isinstance(var_0_errors, dict)
+        error_0 = var_0_errors["prefill_attribute"]
+        assert isinstance(error_0, list)
+        self.assertEqual(
+            error_0[0],
+            translation.gettext(
+                "Prefill plugin, attribute and options can not be specified at the "
+                "same time."
+            ),
+        )
+
+        var_1_errors = validation_error.detail[1]  # pyright: ignore[reportArgumentType]
+        assert isinstance(var_1_errors, dict)
+        error_1 = var_1_errors["non_field_errors"]
+        assert isinstance(error_1, list)
+        self.assertEqual(
+            error_1[0],
+            translation.gettext(
+                "Prefill plugin must be specified with either prefill attribute or "
+                "prefill options."
+            ),
+        )
+
+        var_2_errors = validation_error.detail[2]  # pyright: ignore[reportArgumentType]
+        assert isinstance(var_2_errors, dict)
+        error_2 = var_2_errors["prefill_options"]
+        assert isinstance(error_2, dict)
+        assert isinstance(error_2["foo"], list)
+        assert isinstance(error_2["foo"][0], ErrorDetail)
+        self.assertEqual(error_2["foo"][0].code, "null")
+
+    def test_import_validates_corrupt_logic_action_configurations(self):
+        # this would otherwise throw an error at the database level
+        artifact = Artifact(
+            forms=[
+                {
+                    "uuid": "324cadce-a627-4e3f-b117-37ca232f16b2",
+                    "name": "Test form",
+                    "slug": "my-slug",
+                }
+            ],
+            form_definitions=[],
+            form_steps=[],
+            form_variables=[],
+            form_logic=[
+                {
+                    "uuid": "af9cbc0d-af10-47a9-9a65-4ba41f05a549",
+                    "order": 0,
+                    "form": "http://testserver/api/v2/forms/324cadce-a627-4e3f-b117-37ca232f16b2",
+                    "json_logic_trigger": False,
+                    "is_advanced": True,
+                    "actions": [
+                        {
+                            "component": "",
+                            "action": {
+                                "type": "property",
+                                "property": {"value": "hidden", "type": "bool"},
+                                "state": True,
+                            },
+                        },
+                        {
+                            "variable": "",
+                            "action": {"type": "variable", "value": 42},
+                        },
+                        {
+                            "variable": "badVariableReference",
+                            "action": {"type": "variable", "value": 42},
+                        },
+                        {
+                            "form_step_uuid": "",
+                            "action": {"type": "disable-next"},
+                        },
+                    ],
+                },
+            ],
+        )
+
+        with self.assertRaises(ValidationError) as exc_context:
+            import_form_data(artifact, import_options=FormImportOptions())
+
+        validation_error = exc_context.exception
+        assert isinstance(validation_error.detail, dict)
+        action_errors = validation_error.detail["actions"]
+
+        action_0_errors = action_errors[0]  # pyright: ignore[reportArgumentType]
+        assert isinstance(action_0_errors, dict)
+        error_0 = action_0_errors["component"]
+        assert isinstance(error_0, list)
+        assert isinstance(error_0[0], ErrorDetail)
+        self.assertEqual(error_0[0].code, "blank")
+
+        action_1_errors = action_errors[1]  # pyright: ignore[reportArgumentType]
+        assert isinstance(action_1_errors, dict)
+        error_1 = action_1_errors["variable"]
+        assert isinstance(error_1, list)
+        assert isinstance(error_1[0], ErrorDetail)
+        self.assertEqual(error_1[0].code, "blank")
+
+        action_2_errors = action_errors[2]  # pyright: ignore[reportArgumentType]
+        assert isinstance(action_2_errors, dict)
+        error_2 = action_2_errors["variable"]
+        assert isinstance(error_2, list)
+        assert isinstance(error_2[0], ErrorDetail)
+        self.assertEqual(error_2[0].code, "invalid")
+
+        action_3_errors = action_errors[3]  # pyright: ignore[reportArgumentType]
+        assert isinstance(action_3_errors, dict)
+        error_3 = action_3_errors["form_step_uuid"]
+        assert isinstance(error_3, list)
+        assert isinstance(error_3[0], ErrorDetail)
+        self.assertEqual(error_3[0].code, "blank")
 
 
 class ComponentConversionTests(FormioMixin, TestCase):

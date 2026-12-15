@@ -1692,7 +1692,7 @@ paths:
         description: A unique integer value identifying this form.
         required: true
       tags:
-      - logic-rules
+      - forms
       security:
       - tokenAuth: []
       - cookieAuth: []
