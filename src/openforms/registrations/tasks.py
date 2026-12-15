@@ -19,6 +19,7 @@ from openforms.submissions.constants import (
     PostSubmissionEvents,
     RegistrationStatuses,
 )
+from openforms.submissions.form_logic import check_submission_logic
 from openforms.submissions.models import Submission
 from openforms.submissions.public_references import set_submission_reference
 
@@ -473,16 +474,24 @@ def execute_component_pre_registration(
 @app.task(bind=True, base=QueueOnce)
 def execute_component_pre_registration_group(task, submission_id: int) -> None:
     submission = Submission.objects.get(id=submission_id)
+    submission_data = submission.variables_state.get_data(include_unsaved=True)
+    configuration_wrapper = submission.total_configuration_wrapper
 
+    check_submission_logic(submission, evaluate_all_rules=True)
+
+    # Only include visible components
     task_group = group(
         execute_component_pre_registration.si(
             submission_id=submission_id, component=component
         )
-        for component in submission.total_configuration_wrapper
+        for component in configuration_wrapper
         if formio_registry.has_pre_registration_hook(component)
+        and not configuration_wrapper.is_hidden(
+            component["key"], values=submission_data
+        )
     )
 
-    return task.replace(task_group)
+    task.replace(task_group)
 
 
 @app.task(base=QueueOnce)
