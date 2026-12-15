@@ -10,10 +10,7 @@ from openforms.formio.service import rewrite_formio_components_for_request
 from openforms.translations.api.serializers import ModelTranslationsSerializer
 
 from ...models import Form, FormDefinition
-from ...validators import (
-    validate_form_definition_is_reusable,
-    validate_no_duplicate_keys,
-)
+from ...validators import validate_form_definition_is_reusable
 from ..validators import validate_template_expressions
 
 
@@ -68,10 +65,7 @@ class FormDefinitionSerializer(
     configuration = FormDefinitionConfigurationSerializer(
         label=_("Form.io configuration"),
         help_text=_("The form definition as Form.io JSON schema"),
-        validators=[
-            validate_template_expressions,
-            validate_no_duplicate_keys,
-        ],
+        validators=[validate_template_expressions],
     )
 
     class Meta:
