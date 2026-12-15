@@ -205,11 +205,7 @@ class CyclesDetected(Exception):
 type RuleWithSteps = tuple[FormLogic, Collection[FormStep]]
 
 
-def analyze_rules(
-    form: Form,
-    rules: Sequence[FormLogic] | None = None,
-    first_step: FormStep | None = None,
-) -> Sequence[RuleWithSteps]:
+def analyze_rules(form: Form) -> Sequence[RuleWithSteps]:
     """
     Determine which form steps are relevant for each logic rule in the form.
 
@@ -223,17 +219,15 @@ def analyze_rules(
       re-ordered according to their dependencies. The collection of steps specifies on
       which steps the rule must be executed.
     """
-    if rules is None:
-        rules = list(form.formlogic_set.order_by("order"))
+    rules = list(form.formlogic_set.order_by("order"))
 
     graph = create_graph(rules)
     if cycles := detect_cycles(graph):
         raise CyclesDetected(cycles)
 
-    if first_step is None:
-        form_steps: Sequence[FormStep] = list(form.formstep_set.order_by("order"))
-        assert form_steps, "Forms without any steps are not allowed."
-        first_step = form_steps[0]
+    form_steps: Sequence[FormStep] = list(form.formstep_set.order_by("order"))
+    assert form_steps, "Forms without any steps are not allowed."
+    first_step = form_steps[0]
 
     assert first_step.order == 0
     add_missing_steps(graph, first_step)
