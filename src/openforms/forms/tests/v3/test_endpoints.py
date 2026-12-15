@@ -4160,6 +4160,7 @@ class FormEndpointVariableTests(APITestCase):
             ),
         )
 
+    @tag("gh-5872")
     def test_multiple_profile_variables_same_component(self):
         customer_interactions_api = CustomerInteractionsAPIGroupConfigFactory.create()
         form_definition_uuid = uuid4()
@@ -4250,6 +4251,7 @@ class FormEndpointVariableTests(APITestCase):
             ),
         )
 
+    @tag("gh-5872")
     def test_profile_form_variable_unknown_key(self):
         customer_interactions_api = CustomerInteractionsAPIGroupConfigFactory.create()
         form_definition_uuid = uuid4()

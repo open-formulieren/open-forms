@@ -697,28 +697,35 @@ class FormSerializer(serializers.ModelSerializer):
         errors: dict[str, list[ErrorDetail]],
         existing_profile_form_vars: list[str],
     ) -> None:
-        prefill_options = variable_data.get("prefill_options", {})
+        # at this point, the shape of variables has been validated, including the
+        # prefill options serializer
+
+        prefill_plugin = variable_data.get("prefill_plugin") or ""
+        prefill_options = variable_data.get("prefill_options") or {}
+        if prefill_plugin != COMMUNICATION_PREFERENCES_PLUGIN_IDENTIFIER:
+            return
+
         if not (
-            profile_form_variable_key := prefill_options.get("profile_form_variable")
-        ):
+            variable_key := prefill_options.get("profile_form_variable")
+        ):  # pragma: no cover
             return
 
         component: Component | None = None
         for form_configuration in self.form_definition_configurations.values():
-            if profile_form_variable_key not in form_configuration:
+            if variable_key not in form_configuration:
                 continue
-            component = form_configuration[profile_form_variable_key]
+            component = form_configuration[variable_key]
             break
         else:
             error_message = ErrorDetail(
-                f"Unknown component key '{profile_form_variable_key}' specified for profile form variable",
+                f"Unknown component key '{variable_key}' specified for profile form variable",
                 code="invalid",
             )
             errors[f"variables.{index}"].append(error_message)
 
         if component and component["type"] != "customerProfile":
             error_message = ErrorDetail(
-                _(  # pyright: ignore[reportArgumentType]
+                gettext(
                     "Only variables of 'profile' components are allowed as "
                     "profile form variable."
                 ),
@@ -726,22 +733,17 @@ class FormSerializer(serializers.ModelSerializer):
             )
             errors[f"variables.{index}"].append(error_message)
 
-        prefill_plugin = variable_data.get("prefill_plugin")
-        if prefill_plugin == COMMUNICATION_PREFERENCES_PLUGIN_IDENTIFIER or any(
-            (prefill_options, profile_form_variable_key)
-        ):
-            if profile_form_variable_key:
-                if profile_form_variable_key in existing_profile_form_vars:
-                    error_message = ErrorDetail(
-                        _(  # pyright: ignore[reportArgumentType]
-                            "This profile form variable is already used in another "
-                            "communication preferences prefill plugin."
-                        ),
-                        code="unique",
-                    )
-                    errors[f"variables.{index}"].append(error_message)
+        if variable_key in existing_profile_form_vars:
+            error_message = ErrorDetail(
+                gettext(
+                    "This profile form variable is already used in another "
+                    "communication preferences prefill plugin."
+                ),
+                code="unique",
+            )
+            errors[f"variables.{index}"].append(error_message)
 
-                existing_profile_form_vars.append(profile_form_variable_key)
+        existing_profile_form_vars.append(variable_key)
 
     def validate_variable_prefill_data(
         self, index: int, attrs: FormVariableData, errors: dict[str, list[ErrorDetail]]
