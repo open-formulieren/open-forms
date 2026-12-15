@@ -234,7 +234,6 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
                 {
                     "uuid": "35bb5a63-d559-4350-b98e-f066980b8ff2",
                     "name": "Test form definition",
-                    "slug": "test-form-definition",
                     "configuration": {
                         "components": [
                             {
@@ -526,7 +525,6 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
             fd = step.form_definition
             # a new UUID gets assigned
             self.assertNotEqual(fd.uuid, "35bb5a63-d559-4350-b98e-f066980b8ff2")
-            self.assertEqual(fd.slug, "test-form-definition")
             self.assertTrue(fd.is_reusable)
             self.assertTrue(fd.login_required)
             self.assertEqual(len(components := fd.configuration["components"]), 3)
@@ -1202,7 +1200,6 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
                 {
                     "uuid": "35bb5a63-d559-4350-b98e-f066980b8ff2",
                     "name": "Test form definition",
-                    "slug": "test-form-definition",
                     "configuration": {
                         "components": [
                             {
@@ -1471,7 +1468,6 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
                 {
                     "uuid": "35bb5a63-d559-4350-b98e-f066980b8ff2",
                     "name": "Test form definition",
-                    "slug": "test-form-definition",
                     "configuration": {
                         "components": [
                             {
@@ -1685,7 +1681,6 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
                 {
                     "uuid": "35bb5a63-d559-4350-b98e-f066980b8ff2",
                     "name": "Test form definition",
-                    "slug": "test-form-definition",
                     "configuration": {
                         "components": [
                             {

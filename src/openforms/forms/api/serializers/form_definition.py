@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema_field, extend_schema_serializer
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from openforms.api.serializers import PublicFieldsSerializerMixin
@@ -59,7 +59,6 @@ class FormDefinitionConfigurationSerializer(serializers.Serializer):
     components = serializers.ListField(required=False)
 
 
-@extend_schema_serializer(deprecate_fields=["slug"])
 class FormDefinitionSerializer(
     PublicFieldsSerializerMixin, serializers.HyperlinkedModelSerializer
 ):
@@ -77,7 +76,6 @@ class FormDefinitionSerializer(
             "uuid",
             "name",
             "internal_name",
-            "slug",
             "configuration",
             "login_required",
             "is_reusable",
@@ -88,7 +86,6 @@ class FormDefinitionSerializer(
             "uuid",
             "name",
             "internal_name",
-            "slug",
             "configuration",
             "login_required",
             "is_reusable",
@@ -99,10 +96,6 @@ class FormDefinitionSerializer(
                 "lookup_field": "uuid",
             },
             "name": {"read_only": True},  # writing is done via the `translations` field
-            "slug": {
-                "required": False,
-                "allow_blank": True,
-            },
         }
 
     def to_representation(self, instance):

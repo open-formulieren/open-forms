@@ -90,7 +90,6 @@ class RestoreVersionTest(FormioMixin, ParametrizedTestCase, TestCase):
             payment_backend_options={"merchant": merchant.pspid},
             generate_minimal_setup=True,
             formstep__slug="step-1",
-            formstep__form_definition__slug="fd-1",
             formstep__form_definition__name="Originele definitie",
             formstep__form_definition__internal_name="form def 1",
             formstep__form_definition__is_reusable=True,
@@ -262,7 +261,6 @@ class RestoreVersionTest(FormioMixin, ParametrizedTestCase, TestCase):
                     restored_step1.form_definition.name, "Original definition"
                 )
             self.assertEqual(restored_step1.form_definition.internal_name, "form def 1")
-            self.assertEqual(restored_step1.form_definition.slug, "fd-1")
             self.assertTrue(restored_step1.form_definition.is_reusable)
 
             configuration = restored_step1.form_definition.configuration

@@ -7446,11 +7446,6 @@ components:
           type: string
           description: internal name for management purposes
           maxLength: 50
-        slug:
-          type: string
-          maxLength: 100
-          pattern: ^[-a-zA-Z0-9_]+$
-          deprecated: true
         configuration:
           allOf:
           - $ref: '#/components/schemas/FormDefinitionConfiguration'
@@ -7506,11 +7501,6 @@ components:
           type: string
           description: internal name for management purposes
           maxLength: 50
-        slug:
-          type: string
-          maxLength: 100
-          pattern: ^[-a-zA-Z0-9_]+$
-          deprecated: true
         configuration:
           allOf:
           - $ref: '#/components/schemas/FormDefinitionConfiguration'
