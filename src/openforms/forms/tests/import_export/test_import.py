@@ -513,11 +513,7 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
             self.assertEqual(form.payment_backend, "worldline")
             self.assertEqual(
                 form.payment_backend_options,
-                {
-                    "merchant": merchant.pspid,
-                    "variant": "",
-                    "descriptor_template": "",
-                },
+                {"merchant": merchant.pspid},
             )
 
         with self.subTest(feature="form steps"):
@@ -1928,6 +1924,30 @@ class ImportTests(FormioMixin, ParametrizedTestCase, TestCase):
         assert isinstance(error_3, list)
         assert isinstance(error_3[0], ErrorDetail)
         self.assertEqual(error_3[0].code, "blank")
+
+    def test_import_allows_broken_payment_backend_options(self):
+        # here again - the reasoning is that the broken configuration should be easily
+        # fixable in the admin UI and the v3 API endpoint validates it while activating
+        # the imported form
+        artifact = Artifact(
+            forms=[
+                {
+                    "uuid": "324cadce-a627-4e3f-b117-37ca232f16b2",
+                    "name": "Test form",
+                    "slug": "test-form",
+                    "payment_backend": "worldline",
+                    "payment_backend_options": {"merchant": None},
+                }
+            ],
+            form_definitions=[],
+            form_steps=[],
+            form_variables=[],
+            form_logic=[],
+        )
+
+        form = import_form_data(artifact, import_options=FormImportOptions())
+
+        self.assertIsInstance(form, Form)
 
 
 class ComponentConversionTests(FormioMixin, TestCase):
