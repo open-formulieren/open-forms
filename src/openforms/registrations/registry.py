@@ -40,7 +40,7 @@ class Registry(BaseRegistry[BasePlugin]):
         for backend in active_registration_backends:
             if backend.backend not in self:
                 logger.warning(
-                    "ignore_unknown_plugin",
+                    "unknown_plugin_ignored",
                     plugin_id=backend.backend,
                     form_uuid=str(backend.form.uuid),
                 )
@@ -57,13 +57,15 @@ class Registry(BaseRegistry[BasePlugin]):
                 vendor_hints = plugin.get_vendor_hints(serializer.validated_data)
             else:
                 logger.warning(
-                    "failed_retrieving_vendor_hint",
+                    "retrieving_vendor_hint_failed",
                     reason="invalid_options",
                     plugin_id=backend.backend,
                     form_uuid=str(backend.form.uuid),
                 )
                 vendor_hints = [None]
 
+            # The `[None]` is used to ensure the plugin is counted anyway if it doesn't
+            # have any vendor hints. TODO: should this be decoupled more?
             usage_counts[plugin.identifier].update(vendor_hints or [None])
 
         yield from self._build_usage_report(usage_counts)

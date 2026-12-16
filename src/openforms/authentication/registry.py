@@ -50,7 +50,7 @@ class Registry(BaseRegistry["BasePlugin"]):
         for plugin_id in _iter_plugin_ids(form, self):
             if plugin_id not in self._registry:
                 logger.warning(
-                    "ignore_unknown_plugin",
+                    "unknown_plugin_ignored",
                     plugin_id=plugin_id,
                     form_uuid=str(form.uuid) if form else None,
                 )
@@ -72,7 +72,7 @@ class Registry(BaseRegistry["BasePlugin"]):
         for auth_backend in active_auth_backends:
             if auth_backend.backend not in self:
                 logger.warning(
-                    "ignore_unknown_plugin",
+                    "unknown_plugin_ignored",
                     plugin_id=auth_backend.backend,
                     form_uuid=str(auth_backend.form.uuid),
                 )
@@ -90,7 +90,7 @@ class Registry(BaseRegistry["BasePlugin"]):
                 else:  # pragma: no cover
                     vendor_hint = None
                     logger.warning(
-                        "failed_retrieving_vendor_hint",
+                        "retrieving_vendor_hint_failed",
                         reason="invalid_options",
                         plugin_id=auth_backend.backend,
                         form_uuid=str(auth_backend.form.uuid),

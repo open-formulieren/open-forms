@@ -417,7 +417,7 @@ class MSGraphRegistrationBackendFailureTests(TestCase):
 
 
 class MSGraphVendorHintTests(SimpleTestCase):
-    def test_get_vendor_hint_uses_graph_api_root(self):
+    def test_get_vendor_hint_uses_plugin_identifier(self):
         plugin = MSGraphRegistration("microsoft-graph")
         options: MicrosoftGraphOptions = {
             "folder_path": "/open-forms/",

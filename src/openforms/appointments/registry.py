@@ -1,5 +1,4 @@
 from collections.abc import Iterable
-from typing import TYPE_CHECKING
 
 from openforms.forms.constants import FormTypeChoices
 from openforms.plugins.registry import (
@@ -8,11 +7,10 @@ from openforms.plugins.registry import (
     PluginUsageReport,
 )
 
-if TYPE_CHECKING:
-    from .base import BasePlugin  # noqa: F401
+from .base import BasePlugin
 
 
-class Registry(BaseRegistry["BasePlugin"]):
+class Registry(BaseRegistry[BasePlugin]):
     """
     A registry for appointments module plugins.
     """

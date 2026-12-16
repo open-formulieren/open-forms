@@ -57,7 +57,7 @@ class ReportPluginUsageTests(TestCase):
         self.assertNotIn("missing_auth_plugin", results)
         self.assertTrue(
             any(
-                log.get("event") == "ignore_unknown_plugin"
+                log.get("event") == "unknown_plugin_ignored"
                 and log.get("plugin_id") == "missing_auth_plugin"
                 for log in logs
             )

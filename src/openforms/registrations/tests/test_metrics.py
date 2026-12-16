@@ -60,7 +60,7 @@ class ReportPluginUsageTests(TestCase):
         self.assertNotIn("missing_registration_plugin", result)
         self.assertTrue(
             any(
-                log.get("event") == "ignore_unknown_plugin"
+                log.get("event") == "unknown_plugin_ignored"
                 and log.get("plugin_id") == "missing_registration_plugin"
                 for log in logs
             )
@@ -179,5 +179,5 @@ class ReportPluginUsageTests(TestCase):
         self.assertEqual(count, 1)
         self.assertEqual(tags, {})
         self.assertTrue(
-            any(log.get("event") == "failed_retrieving_vendor_hint" for log in logs)
+            any(log.get("event") == "retrieving_vendor_hint_failed" for log in logs)
         )

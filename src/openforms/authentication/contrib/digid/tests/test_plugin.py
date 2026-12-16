@@ -9,6 +9,7 @@ from ..plugin import DigidAuthentication
 
 class DigidAuthenticationVendorHintTests(SimpleTestCase):
     def setUp(self):
+        super().setUp()
         self.plugin = DigidAuthentication("digid")
 
     def _get_options(self):
