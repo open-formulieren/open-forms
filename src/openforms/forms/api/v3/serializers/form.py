@@ -309,7 +309,6 @@ class FormSerializer(serializers.ModelSerializer):
             if rule.get("is_advanced"):
                 continue
             expression = rule["json_logic_trigger"]
-            assert isinstance(expression, dict)
 
             trigger = JSONLogicExpression.from_expression(expression).as_tree()  # pyright: ignore[reportArgumentType]
             assert isinstance(trigger, Operation)
