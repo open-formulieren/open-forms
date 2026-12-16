@@ -76,5 +76,5 @@ class FormAPIPermissions(BasePermission):
                 # FormStep objects should also be retrievable, BUT ONLY IF the related
                 # form is a single step form.
                 return obj.form.type == FormTypeChoices.single_step  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
-            case _:  # pragma: no cover
+            case _:
                 return False
