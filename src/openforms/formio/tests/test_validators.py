@@ -1,4 +1,8 @@
+import random
+import zipfile
+from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, override_settings
@@ -260,3 +264,95 @@ class MimeTypeValidatorTests(SimpleTestCase):
         )
 
         validator(file)
+
+    def test_docx_file_with_big_entry_before_content_type(self):
+        temp = BytesIO()
+
+        with (
+            zipfile.ZipFile(f"{TEST_FILES}/test.docx") as src,
+            zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED) as dst,
+        ):
+            # populate the file with some random bytes at the beginning in order to test
+            # the mime type is correctly found even if we read the file partially (2048
+            # bytes)
+            filler = random.Random(0).randbytes(5000)
+            dst.writestr("padding/filler.bin", filler, zipfile.ZIP_STORED)
+            for info in src.infolist():
+                dst.writestr(info, src.read(info.filename))
+
+        content = temp.getvalue()
+        file = SimpleUploadedFile(
+            "test.docx",
+            content,
+            content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
+
+        validator = validators.MimeTypeValidator(
+            [
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ]
+        )
+
+        validator(file)
+
+    def test_xlsx_file_with_big_entry_before_content_type(self):
+        temp = BytesIO()
+
+        with (
+            zipfile.ZipFile(f"{TEST_FILES}/test.xlsx") as src,
+            zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED) as dst,
+        ):
+            # populate the file with some random bytes at the beginning in order to test
+            # the mime type is correctly found even if we read the file partially (2048
+            # bytes)
+            filler = random.Random(0).randbytes(5000)
+            dst.writestr("padding/filler.bin", filler, zipfile.ZIP_STORED)
+            for info in src.infolist():
+                dst.writestr(info, src.read(info.filename))
+
+        content = temp.getvalue()
+        file = SimpleUploadedFile(
+            "test.xlsx",
+            content,
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+
+        validator = validators.MimeTypeValidator(
+            [
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            ]
+        )
+
+        validator(file)
+
+    @patch("magic.from_buffer", return_value="application/zip")
+    def test_bad_zip_file(self, magic_mocked):
+        temp = BytesIO()
+
+        with zipfile.ZipFile(temp, "w") as z:
+            z.writestr("[Content_Types].xml", "<Types/>")
+            z.writestr("word/document.xml", "<doc/>")
+
+        # corrupt the initial valid zip file by modifying the zip format identity, in
+        # order to check that it's not passing the validation
+        content = temp.getvalue().replace(b"PK\x01\x02", b"wrong")
+
+        file = SimpleUploadedFile(
+            "test.docx",
+            content,
+            content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
+
+        validator = validators.MimeTypeValidator(
+            [
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ]
+        )
+
+        with self.assertRaisesMessage(
+            ValidationError,
+            "The provided file is not a valid file type.', code='invalid",
+        ):
+            validator(file)
+
+        magic_mocked.assert_called()
