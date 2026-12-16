@@ -1,4 +1,5 @@
-from collections.abc import Iterable
+import zipfile
+from collections.abc import Collection, Iterable
 from pathlib import Path
 
 from django.core.files.uploadedfile import UploadedFile
@@ -12,6 +13,9 @@ from rest_framework import serializers
 from openforms.config.models import GlobalConfiguration
 
 logger = structlog.stdlib.get_logger(__name__)
+
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def mimetype_allowed(
@@ -42,6 +46,24 @@ def mimetype_allowed(
     return any(
         mime_type.startswith(pattern[:-1]) for pattern in allowed_wildcard_mime_types
     )
+
+
+class MSOfficeProbe:
+    def __init__(self, ext: str, hint_name: str, mime_type: str):
+        self.ext = ext
+        self.mime_type = mime_type
+        self.hint_name = hint_name
+
+    def __call__(self, ext: str, namelist: Collection[str]) -> str | None:
+        if "[Content_Types].xml" not in namelist:
+            return None
+        if ext == self.ext and self.hint_name in namelist:
+            return self.mime_type
+        return None
+
+
+docx_probe = MSOfficeProbe("docx", "word/document.xml", DOCX)
+xlsx_probe = MSOfficeProbe("xlsx", "xl/workbook.xml", XLSX)
 
 
 class MimeTypeValidator:
@@ -81,6 +103,26 @@ class MimeTypeValidator:
             # Note that the ``uncompress=True`` option *might* help.
             case "image/heif":
                 detected_mime_type = "image/heic"
+            # gh #6947, #6916
+            # .docx and .xlsx are sometimes created or saved in a different way and the
+            # amount of bytes we read above is not enough to determine the real file type.
+            # The `[Content_Types].xml` may not be in the first elements of the list, so
+            # we search for it in the whole list instead of reading the whole file
+            case (
+                "application/zip"
+                | "application/x-zip-compressed"
+                | "application/octet-stream"
+            ) if provided_mime_type in (DOCX, XLSX) and zipfile.is_zipfile(value):
+                try:
+                    with zipfile.ZipFile(value) as z:
+                        names: Collection[str] = set(z.namelist())
+                except zipfile.BadZipFile:
+                    names = set()
+
+                for probe in [docx_probe, xlsx_probe]:
+                    if (mime_type := probe(ext, names)) is not None:
+                        detected_mime_type = mime_type
+                        break
 
         if not (
             self.any_allowed
