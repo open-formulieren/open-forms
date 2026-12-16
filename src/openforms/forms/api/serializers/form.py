@@ -583,38 +583,8 @@ class FormSerializer(PublicFieldsSerializerMixin, serializers.ModelSerializer[Fo
 
     def validate(self, attrs):
         super().validate(attrs)
-
-        self.validate_backend_options(
-            attrs, "payment_backend", "payment_backend_options", payment_register
-        )
         self.validate_auto_login_backend(attrs)
-
         return attrs
-
-    def validate_backend_options(self, attrs, backend_field, options_field, registry):
-        plugin_id = get_from_serializer_data_or_instance(
-            backend_field, data=attrs, serializer=self
-        )
-        options = get_from_serializer_data_or_instance(
-            options_field, data=attrs, serializer=self
-        )
-        if not plugin_id:
-            return
-        plugin = registry[plugin_id]
-        if not plugin.configuration_options:
-            return
-
-        serializer = plugin.configuration_options(data=options)
-        try:
-            serializer.is_valid(raise_exception=True)
-        except serializers.ValidationError as e:
-            # wrap detail in dict so we can attach it to the field
-            # DRF will create the .invalidParams with a dotted path to nested fields
-            # like registrationBackends.0.options.toEmails.0 if the first email was invalid
-            detail = {options_field: e.detail}
-            raise serializers.ValidationError(detail) from e
-        # serializer does some normalization, so make sure to update the data
-        attrs[options_field] = serializer.data
 
     def validate_auto_login_backend(self, attrs):
         field_name = "auto_login_authentication_backend"

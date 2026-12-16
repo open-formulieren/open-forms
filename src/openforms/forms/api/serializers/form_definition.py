@@ -1,8 +1,10 @@
+from typing import ClassVar
+
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema_field, extend_schema_serializer
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from openforms.api.serializers import PublicFieldsSerializerMixin
@@ -12,9 +14,8 @@ from openforms.translations.api.serializers import ModelTranslationsSerializer
 from ...models import Form, FormDefinition
 from ...validators import (
     validate_form_definition_is_reusable,
-    validate_no_duplicate_keys,
+    validate_template_expressions,
 )
-from ..validators import validate_template_expressions
 
 
 class UsedInFormSerializer(serializers.HyperlinkedModelSerializer):
@@ -32,15 +33,13 @@ class UsedInFormSerializer(serializers.HyperlinkedModelSerializer):
             "active",
             "admin_url",
         )
-        extra_kwargs = {
+        extra_kwargs: ClassVar = {
             "url": {
                 "view_name": "api:form-detail",
                 "lookup_field": "uuid",
                 "lookup_url_kwarg": "uuid_or_slug",
             },
-            "name": {
-                "source": "admin_name",
-            },
+            "name": {"source": "admin_name"},
         }
 
     @extend_schema_field(OpenApiTypes.URI)
@@ -60,7 +59,6 @@ class FormDefinitionConfigurationSerializer(serializers.Serializer):
     components = serializers.ListField(required=False)
 
 
-@extend_schema_serializer(deprecate_fields=["slug"])
 class FormDefinitionSerializer(
     PublicFieldsSerializerMixin, serializers.HyperlinkedModelSerializer
 ):
@@ -68,10 +66,7 @@ class FormDefinitionSerializer(
     configuration = FormDefinitionConfigurationSerializer(
         label=_("Form.io configuration"),
         help_text=_("The form definition as Form.io JSON schema"),
-        validators=[
-            validate_template_expressions,
-            validate_no_duplicate_keys,
-        ],
+        validators=[validate_template_expressions],
     )
 
     class Meta:
@@ -81,7 +76,6 @@ class FormDefinitionSerializer(
             "uuid",
             "name",
             "internal_name",
-            "slug",
             "configuration",
             "login_required",
             "is_reusable",
@@ -92,21 +86,16 @@ class FormDefinitionSerializer(
             "uuid",
             "name",
             "internal_name",
-            "slug",
             "configuration",
             "login_required",
             "is_reusable",
         )
-        extra_kwargs = {
+        extra_kwargs: ClassVar = {
             "url": {
                 "view_name": "api:formdefinition-detail",
                 "lookup_field": "uuid",
             },
             "name": {"read_only": True},  # writing is done via the `translations` field
-            "slug": {
-                "required": False,
-                "allow_blank": True,
-            },
         }
 
     def to_representation(self, instance):

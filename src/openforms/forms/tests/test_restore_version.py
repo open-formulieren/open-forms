@@ -18,6 +18,7 @@ from openforms.config.tests.factories import (
     MapWMSTileLayerFactory,
     ThemeFactory,
 )
+from openforms.contrib.haal_centraal.models import BRPPersonenRequestOptions
 from openforms.formio.tests.assertions import FormioMixin
 from openforms.payments.contrib.worldline.tests.factories import (
     WorldlineMerchantFactory,
@@ -90,7 +91,6 @@ class RestoreVersionTest(FormioMixin, ParametrizedTestCase, TestCase):
             payment_backend_options={"merchant": merchant.pspid},
             generate_minimal_setup=True,
             formstep__slug="step-1",
-            formstep__form_definition__slug="fd-1",
             formstep__form_definition__name="Originele definitie",
             formstep__form_definition__internal_name="form def 1",
             formstep__form_definition__is_reusable=True,
@@ -138,6 +138,11 @@ class RestoreVersionTest(FormioMixin, ParametrizedTestCase, TestCase):
             formstep__form_definition__name_nl="Originele definitie",
             registration_backend="email",
             registration_backend_options={"to_emails": ["abc@xyz.com"]},
+        )
+        BRPPersonenRequestOptions.objects.create(
+            form=form,
+            brp_personen_purpose_limitation_header_value="doelbinding",
+            brp_personen_processing_header_value="verwerking",
         )
         # add a second step with reusable FD that will be deleted - this must get restored
         FormStepFactory.create(
@@ -243,6 +248,17 @@ class RestoreVersionTest(FormioMixin, ParametrizedTestCase, TestCase):
             self.assertEqual(form_for_restore.category, category)
             self.assertEqual(Category.objects.count(), 1)
 
+        with self.subTest("brp personen request options are restored"):
+            options = form_for_restore.brp_personen_request_options
+            self.assertEqual(
+                options.brp_personen_purpose_limitation_header_value,
+                "doelbinding",
+            )
+            self.assertEqual(
+                options.brp_personen_processing_header_value,
+                "verwerking",
+            )
+
         restored_step1, restored_step2 = form_for_restore.formstep_set.order_by("order")
         with self.subTest("form steps are set to previous version"):
             self.assertEqual(restored_step1.slug, "step-1")
@@ -262,7 +278,6 @@ class RestoreVersionTest(FormioMixin, ParametrizedTestCase, TestCase):
                     restored_step1.form_definition.name, "Original definition"
                 )
             self.assertEqual(restored_step1.form_definition.internal_name, "form def 1")
-            self.assertEqual(restored_step1.form_definition.slug, "fd-1")
             self.assertTrue(restored_step1.form_definition.is_reusable)
 
             configuration = restored_step1.form_definition.configuration

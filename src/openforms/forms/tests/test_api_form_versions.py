@@ -122,7 +122,6 @@ class FormVersionRestoreAPITests(FormioMixin, APITestCase):
             generate_minimal_setup=True,
             slug="original-form-slug",
             formstep__slug="original-step-slug",
-            formstep__form_definition__slug="original-fd-slug",
             formstep__form_definition__configuration={
                 "components": [
                     {
@@ -167,7 +166,6 @@ class FormVersionRestoreAPITests(FormioMixin, APITestCase):
         self.assertEqual(form.slug, "original-form-slug")
         step = form.formstep_set.get()
         self.assertEqual(step.slug, "original-step-slug")
-        self.assertEqual(step.form_definition.slug, "original-fd-slug")
         self.assertFormioComponent(
             step.form_definition.configuration,
             "originalTextfield",

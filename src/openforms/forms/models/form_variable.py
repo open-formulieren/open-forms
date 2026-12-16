@@ -364,7 +364,7 @@ class FormVariable(models.Model):
         verbose_name_plural = _("Form variables")
         unique_together = ("form", "key")
 
-        constraints = [
+        constraints: ClassVar = [
             CheckConstraint(
                 check=Q(
                     (

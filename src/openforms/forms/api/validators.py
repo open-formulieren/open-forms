@@ -1,19 +1,79 @@
-from typing import Any
+from collections.abc import Mapping
 
 from django.utils.translation import gettext as _
 
 from json_logic.meta import JSONLogicExpression, Operation
 from rest_framework import serializers
 from rest_framework.exceptions import ErrorDetail, ValidationError
+from typing_extensions import deprecated
 
 from openforms.api.utils import get_from_serializer_data_or_instance
 from openforms.appointments.utils import get_plugin
-from openforms.formio.typing import FormioConfiguration
-from openforms.formio.variables import get_configuration_template_syntax_errors
 from openforms.utils.json_logic.api.validators import JsonLogicValidator
 from openforms.variables.service import get_static_variables
 
 from ..constants import FormTypeChoices
+from ..models import FormVariable
+
+
+def _is_date_or_datetime_operand(operand: object) -> bool:
+    return (
+        isinstance(operand, Operation)
+        and (operand.operator == "date" or operand.operator == "datetime")
+        and isinstance(operand.arguments[0], Operation)
+        and operand.arguments[0].operator == "var"
+    )
+
+
+def validate_trigger_values(
+    logic_test: Operation,
+    form_variables: Mapping[str, FormVariable],
+    trigger_field: str,
+) -> None:
+    for operand in logic_test.arguments:
+        if not isinstance(operand, Operation):
+            continue
+
+        if operand.operator == "var":
+            needle = operand.arguments[0]
+        elif _is_date_or_datetime_operand(operand):
+            first_arg = operand.arguments[0]
+            assert isinstance(first_arg, Operation)
+            needle = first_arg.arguments[0]
+        else:
+            continue
+
+        assert isinstance(needle, str)
+
+        if needle == "":
+            raise serializers.ValidationError(
+                {
+                    trigger_field: ErrorDetail(
+                        _("The variable cannot be empty."),
+                        code="invalid",
+                    ),
+                }
+            )
+
+        # Check if the trigger references a static variable
+        needle_bits = needle.split(".")
+        for variable in get_static_variables():
+            if needle_bits[0] == variable.key:
+                return
+
+        if (variable_related_to_form := form_variables.get(needle)) is None:
+            alternative_needle = ".".join(needle_bits[:-1])
+            variable_related_to_form = form_variables.get(alternative_needle)
+
+        if variable_related_to_form is None:
+            raise serializers.ValidationError(
+                {
+                    trigger_field: ErrorDetail(
+                        _("The specified variable is not related to the form"),
+                        code="invalid",
+                    ),
+                }
+            )
 
 
 class JsonLogicTriggerValidator(JsonLogicValidator):
@@ -28,15 +88,10 @@ class JsonLogicTriggerValidator(JsonLogicValidator):
     message = _('The first operand must be a `{"var": "<componentKey>"}` expression.')
     requires_context = True
 
-    def __init__(
-        self,
-        trigger_field: str = "json_logic_trigger",
-        form_field: str = "form",
-        is_advanced_field: str = "is_advanced",
-    ):
-        self.trigger_field = trigger_field
-        self.form_field = form_field
-        self.is_advanced_field = is_advanced_field
+    def __init__(self):
+        self.trigger_field = "json_logic_trigger"
+        self.form_field = "form"
+        self.is_advanced_field = "is_advanced"
 
     def __call__(self, data: dict, serializer: serializers.Serializer) -> None:
         expression: dict = get_from_serializer_data_or_instance(
@@ -61,7 +116,7 @@ class JsonLogicTriggerValidator(JsonLogicValidator):
 
         # Check that the first operator includes a 'var'
         first_operand = tree.arguments[0]
-        is_date_or_datetime_operand = self._is_date_or_datetime_operand(first_operand)
+        is_date_or_datetime_operand = _is_date_or_datetime_operand(first_operand)
         if not isinstance(first_operand, Operation) or (
             first_operand.operator != "var" and not is_date_or_datetime_operand
         ):
@@ -85,82 +140,21 @@ class JsonLogicTriggerValidator(JsonLogicValidator):
                 return True
         return False
 
-    def _is_date_or_datetime_operand(self, operand: Any) -> bool:
-        return (
-            isinstance(operand, Operation)
-            and (operand.operator == "date" or operand.operator == "datetime")
-            and isinstance(operand.arguments[0], Operation)
-            and operand.arguments[0].operator == "var"
-        )
-
+    @deprecated("Used only in import-export validation")
     def validate_trigger_values(self, logic_test: Operation, data, serializer):
         """
         Validate that any operand with {"var": "<component name>"} points to a valid component in the form
         """
         form = get_from_serializer_data_or_instance(self.form_field, data, serializer)
-
         # some data missing, can't perform check
         if not form:
             return
 
-        for operand in logic_test.arguments:
-            if not isinstance(operand, Operation):
-                continue
-
-            if operand.operator == "var":
-                needle = operand.arguments[0]
-            elif self._is_date_or_datetime_operand(operand):
-                first_arg = operand.arguments[0]
-                assert isinstance(first_arg, Operation)
-                needle = first_arg.arguments[0]
-            else:
-                continue
-
-            assert isinstance(needle, str)
-
-            if needle == "":
-                raise serializers.ValidationError(
-                    {
-                        self.trigger_field: ErrorDetail(
-                            _("The variable cannot be empty."),
-                            code=self.code,
-                        ),
-                    }
-                )
-
-            # Check if the trigger references a static variable
-            needle_bits = needle.split(".")
-            for variable in get_static_variables():
-                if needle_bits[0] == variable.key:
-                    return
-
-            form_variables = serializer.context["form_variables"]
-            if variable_related_to_form := form_variables.get(needle) is None:
-                alternative_needle = ".".join(needle_bits[:-1])
-                variable_related_to_form = form_variables.get(alternative_needle)
-
-            if variable_related_to_form is None:
-                raise serializers.ValidationError(
-                    {
-                        self.trigger_field: ErrorDetail(
-                            _("The specified variable is not related to the form"),
-                            code=self.code,
-                        ),
-                    }
-                )
-
-
-class FormStepIsApplicableIfFirstValidator:
-    def __call__(self, attrs: dict):
-        if not attrs.get("is_applicable", True) and attrs.get("order") == 0:
-            raise serializers.ValidationError(
-                {
-                    "is_applicable": serializers.ErrorDetail(
-                        _("First form step must be applicable."),
-                        code="invalid",
-                    ),
-                }
-            )
+        validate_trigger_values(
+            logic_test,
+            serializer.context["form_variables"],
+            self.trigger_field,
+        )
 
 
 class RequireAppointmentsPlugin:
@@ -174,34 +168,3 @@ class RequireAppointmentsPlugin:
             raise serializers.ValidationError(
                 _("Appointment forms require an appointment plugin to be configured."),
             )
-
-
-def validate_template_expressions(configuration: FormioConfiguration) -> None:
-    """
-    Validate that any template expressions in supported properties are correct.
-
-    This runs syntax validation on template fragments inside Formio configuration
-    objects.
-    """
-    errors = get_configuration_template_syntax_errors(configuration)
-    if not errors:
-        return
-
-    location_error_template = _(', at location "{location}"')
-    error_template = _(
-        'The component "{label}" (with key "{key}"{location}) has a problem in '
-        'the field "{property}": there are template syntax errors in the expression.'
-    )
-    error_details: list[ErrorDetail] = []
-    for error in errors:
-        location = error.parents_representation
-        error_message = error_template.format(
-            label=error.label,
-            key=error.key,
-            location=location_error_template.format(location=location)
-            if location
-            else "",
-            property=error.property_name,
-        )
-        error_details.append(ErrorDetail(error_message, code="invalid-template-syntax"))
-    raise serializers.ValidationError({"componentErrors": error_details})

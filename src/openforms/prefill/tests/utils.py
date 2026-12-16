@@ -21,5 +21,8 @@ def patch_prefill_registry(new_register: Registry | None = None):
         patch(
             "openforms.forms.api.serializers.form_variable.register", new=new_register
         ),
+        patch(
+            "openforms.forms.api.v3.serializers.form.prefill_register", new=new_register
+        ),
     ):
         yield

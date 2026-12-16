@@ -1,9 +1,5 @@
-from unittest.mock import patch
-
-from django.test import override_settings
 from django.urls import reverse
 from django.utils import translation
-from django.utils.translation import gettext_lazy as _
 
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -14,7 +10,6 @@ from openforms.accounts.tests.factories import (
     UserFactory,
 )
 
-from ..models import FormDefinition
 from .factories import FormDefinitionFactory, FormFactory, FormStepFactory
 
 
@@ -38,254 +33,33 @@ class FormDefinitionsAPITests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_user_without_permission_cant_update(self):
-        user = UserFactory.create()
-        self.client.force_authenticate(user=user)
-
-        definition = FormDefinitionFactory.create(
-            name="test form definition",
-            slug="test-form-definition",
-            configuration={
-                "display": "form",
-                "components": [
-                    {
-                        "type": "textfield",
-                        "key": "textfield",
-                        "label": "Existing field",
-                    }
-                ],
-            },
-        )
-
-        url = reverse("api:formdefinition-detail", kwargs={"uuid": definition.uuid})
-        data = {
-            "name": "Updated name",
-            "slug": "updated-slug",
-            "configuration": {
-                "display": "form",
-                "components": [{"label": "Existing field"}, {"label": "New field"}],
-            },
-        }
-        with self.subTest("user"):
-            response = self.client.patch(url, data=data)
-            self.assertEqual(status.HTTP_403_FORBIDDEN, response.status_code)
-
-        with self.subTest("staff"):
-            user.is_staff = True
-            user.save()
-            response = self.client.patch(url, data=data)
-            self.assertEqual(status.HTTP_403_FORBIDDEN, response.status_code)
-
-        with self.subTest("permissions"):
-            user.is_staff = True
-            user.save()
-            response = self.client.patch(url, data=data)
-            self.assertEqual(status.HTTP_403_FORBIDDEN, response.status_code)
-
-    def test_user_without_permission_cant_create(self):
-        user = UserFactory.create()
-        self.client.force_authenticate(user=user)
-        url = reverse("api:formdefinition-list")
-        data = {
-            "name": "Name",
-            "slug": "a-slug",
-            "configuration": {
-                "display": "form",
-                "components": [{"label": "New field"}],
-            },
-        }
-        with self.subTest("user"):
-            response = self.client.post(url, data=data)
-            self.assertEqual(status.HTTP_403_FORBIDDEN, response.status_code)
-
-        with self.subTest("staff"):
-            user.is_staff = True
-            user.save()
-            response = self.client.post(url, data=data)
-            self.assertEqual(status.HTTP_403_FORBIDDEN, response.status_code)
-
-    def test_user_without_permission_cant_delete(self):
-        user = UserFactory.create()
-        self.client.force_authenticate(user=user)
-        definition = FormDefinitionFactory.create(
-            name="test form definition",
-            slug="test-form-definition",
-            configuration={
-                "display": "form",
-                "components": [
-                    {
-                        "type": "textfield",
-                        "key": "textfield",
-                        "label": "Existing field",
-                    }
-                ],
-            },
-        )
-        url = reverse("api:formdefinition-detail", kwargs={"uuid": definition.uuid})
-
-        with self.subTest("user"):
-            response = self.client.delete(url)
-            self.assertEqual(status.HTTP_403_FORBIDDEN, response.status_code)
-
-        with self.subTest("staff"):
-            user.is_staff = True
-            user.save()
-            response = self.client.delete(url)
-            self.assertEqual(status.HTTP_403_FORBIDDEN, response.status_code)
-
-    def test_update(self):
-        user = StaffUserFactory.create(user_permissions=["change_form"])
-        self.client.force_authenticate(user=user)
-
-        definition = FormDefinitionFactory.create(
-            name="test form definition",
-            slug="test-form-definition",
-            login_required=False,
-            configuration={
-                "display": "form",
-                "components": [
-                    {"key": "somekey", "type": "textfield", "label": "Existing field"}
-                ],
-            },
-        )
-
-        url = reverse("api:formdefinition-detail", kwargs={"uuid": definition.uuid})
-        response = self.client.patch(
-            url,
-            data={
-                "name": "Updated name",
-                "slug": "updated-slug",
-                "configuration": {
-                    "display": "form",
-                    "components": [
-                        {
-                            "key": "somekey",
-                            "type": "textfield",
-                            "label": "Existing field",
-                        },
-                        {"key": "somekey2", "type": "textfield", "label": "New field"},
-                    ],
-                },
-                "login_required": True,
-                "translations": {
-                    "en": {"name": "Updated name"},
-                    "nl": {"name": "Bijgewerkte naam"},
-                },
-            },
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-
-        definition.refresh_from_db()
-
-        self.assertEqual("Bijgewerkte naam", definition.name)
-        self.assertEqual("Updated name", definition.name_en)
-        self.assertEqual("updated-slug", definition.slug)
-        self.assertEqual(True, definition.login_required)
-        self.assertIn(
-            {"key": "somekey2", "type": "textfield", "label": "New field"},
-            definition.configuration["components"],
-        )
-
-    def test_update_is_reusable_unsuccessful_with_multiple_forms(self):
+    def test_no_write_methods_enabled(self):
         user = SuperUserFactory.create()
         self.client.force_authenticate(user=user)
+        definition = FormDefinitionFactory.create()
+        url = reverse("api:formdefinition-detail", kwargs={"uuid": definition.uuid})
 
-        step = FormStepFactory.create(form_definition__is_reusable=True)
-        FormStepFactory.create(form_definition=step.form_definition)
+        with self.subTest(method="patch"):
+            response = self.client.patch(url)
 
-        url = reverse(
-            "api:formdefinition-detail", kwargs={"uuid": step.form_definition.uuid}
-        )
-        response = self.client.patch(
-            url,
-            data={
-                "isReusable": False,
-            },
-        )
+            self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
 
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(
-            response.json()["invalidParams"][0]["reason"],
-            _(
-                "This form definition cannot be marked as 'not-reusable' as it is used "
-                "in multiple existing forms."
-            ),
-        )
+        with self.subTest(method="put"):
+            response = self.client.put(url)
 
-    def test_create(self):
-        user = StaffUserFactory.create(user_permissions=["change_form"])
-        self.client.force_authenticate(user=user)
+            self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
 
-        url = reverse("api:formdefinition-list")
-        response = self.client.post(
-            url,
-            data={
-                "name": "Name",
-                "slug": "a-slug",
-                "configuration": {
-                    "display": "form",
-                    "components": [
-                        {
-                            "label": "New field",
-                            "key": "newField",
-                            "type": "textfield",
-                        }
-                    ],
-                },
-                "translations": {
-                    "en": {"name": "Name"},
-                    "nl": {"name": "Naam"},
-                },
-            },
-        )
+        with self.subTest(method="delete"):
+            response = self.client.delete(url)
 
-        self.assertEqual(status.HTTP_201_CREATED, response.status_code)
+            self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
 
-        definition = FormDefinition.objects.get()
+        with self.subTest(method="post", endpoint="list"):
+            url = reverse("api:formdefinition-list")
 
-        self.assertEqual("Naam", definition.name)
-        self.assertEqual("Name", definition.name_en)
-        self.assertEqual("a-slug", definition.slug)
-        self.assertEqual(
-            [
-                {
-                    "label": "New field",
-                    "key": "newField",
-                    "type": "textfield",
-                }
-            ],
-            definition.configuration["components"],
-        )
+            response = self.client.post(url)
 
-    def test_create_no_camelcase_snakecase_conversion(self):
-        user = StaffUserFactory.create(user_permissions=["change_form"])
-        self.client.force_authenticate(user=user)
-
-        url = reverse("api:formdefinition-list")
-        response = self.client.post(
-            url,
-            data={
-                "name": "Name",
-                "slug": "a-slug",
-                "configuration": {
-                    "display": "form",
-                    "components": [
-                        {
-                            "someCamelCase": "field",
-                            "key": "somekey",
-                            "label": "somekey",
-                            "type": "textfield",
-                        }
-                    ],
-                },
-            },
-        )
-
-        self.assertEqual(status.HTTP_201_CREATED, response.status_code)
-        config = FormDefinition.objects.get().configuration
-        self.assertIn("someCamelCase", config["components"][0])
-        self.assertNotIn("some_amel_case", config["components"][0])
+            self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
 
     def test_get_no_snakecase_camelcase_conversion(self):
         user = StaffUserFactory.create(user_permissions=["change_form"])
@@ -316,32 +90,6 @@ class FormDefinitionsAPITests(APITestCase):
 
         self.assertIn("time_24hr", date_component["widget"])
 
-    def test_delete(self):
-        user = StaffUserFactory.create(user_permissions=["change_form"])
-        self.client.force_authenticate(user=user)
-
-        definition = FormDefinitionFactory.create(
-            name="test form definition",
-            slug="test-form-definition",
-            configuration={
-                "display": "form",
-                "components": [
-                    {
-                        "type": "textfield",
-                        "key": "textfield",
-                        "label": "Existing field",
-                    }
-                ],
-            },
-        )
-
-        url = reverse("api:formdefinition-detail", kwargs={"uuid": definition.uuid})
-        response = self.client.delete(url)
-
-        self.assertEqual(status.HTTP_204_NO_CONTENT, response.status_code)
-
-        self.assertEqual(0, FormDefinition.objects.all().count())
-
     def test_used_in_forms_serializer_field(self):
         user = UserFactory.create()
         self.client.force_authenticate(user=user)
@@ -359,114 +107,6 @@ class FormDefinitionsAPITests(APITestCase):
         self.assertEqual(
             response_data["usedIn"][0]["url"], f"http://testserver{form_url}"
         )
-
-    def test_template_expressions_in_configuration_validation(self):
-        """
-        Assert that the supported formio component properties templates are validated.
-
-        The API endpoint must validate templates that lead to syntax errors.
-        """
-        user = StaffUserFactory.create(user_permissions=["change_form"])
-        self.client.force_authenticate(user=user)
-
-        url = reverse("api:formdefinition-list")
-
-        counter = 0
-
-        def _do_create(components: list):
-            nonlocal counter
-            counter += 1
-            return self.client.post(
-                url,
-                data={
-                    "name": "Name",
-                    "slug": f"fd-{counter}",
-                    "configuration": {
-                        "display": "form",
-                        "components": components,
-                    },
-                },
-            )
-
-        with self.subTest("valid templates"):
-            response = _do_create(
-                [
-                    {
-                        "type": "textfield",
-                        "key": "text1",
-                        "label": "text1",
-                        "description": "Simple {{ missingVariable }} print",
-                        "placeholder": 'Placeholder with date filter {{ now|date:"d-m-Y" }}',
-                    },
-                    {
-                        "label": "Field 1 value: {{ text1|default:'-' }}",
-                        "type": "fieldset",
-                        "key": "fieldset1",
-                        "components": [
-                            {
-                                "type": "textfield",
-                                "key": "text2",
-                                "label": '{% now "jS F Y H:i" %}',
-                            },
-                            {
-                                "type": "content",
-                                "key": "content",
-                                "html": "<p>{{ missingVariable }} hello</p>",
-                                # syntax errors in non-supported properties should be accepted
-                                "unvalidated": "{{ foo ",
-                            },
-                        ],
-                    },
-                ]
-            )
-
-            self.assertEqual(status.HTTP_201_CREATED, response.status_code)
-
-        with self.subTest("syntax error"):
-            response = _do_create(
-                [
-                    {
-                        "type": "textfield",
-                        "key": "text1",
-                        "label": "text1",
-                        "description": "Broken {{ var {{ brokenNestedVar }} }}",
-                    },
-                    {
-                        "label": "{% load i18n %}",  # only builtins are exposed
-                        "type": "fieldset",
-                        "key": "fieldset1",
-                        "components": [
-                            {
-                                "type": "textfield",
-                                "key": "text2",
-                                "label": "{% bad_tag usage %}",
-                            },
-                        ],
-                    },
-                ]
-            )
-
-            self.assertEqual(status.HTTP_400_BAD_REQUEST, response.status_code)
-
-            errors = response.json()["invalidParams"]
-            error_text1, error_fieldset, error_text2 = errors
-
-            with self.subTest("text1 error"):
-                self.assertEqual(error_text1["code"], "invalid-template-syntax")
-                self.assertEqual(error_text1["name"], "configuration.componentErrors")
-                self.assertIn("text1", error_text1["reason"])
-
-            with self.subTest("fieldset error"):
-                self.assertEqual(error_fieldset["code"], "invalid-template-syntax")
-                self.assertEqual(
-                    error_fieldset["name"], "configuration.componentErrors"
-                )
-                self.assertIn("fieldset1", error_fieldset["reason"])
-
-            with self.subTest("text2 error"):
-                self.assertEqual(error_text2["code"], "invalid-template-syntax")
-                self.assertEqual(error_text2["name"], "configuration.componentErrors")
-                self.assertIn("text2", error_text2["reason"])
 
     def test_filter_by_reusable(self):
         user = StaffUserFactory.create(user_permissions=["change_form"])
@@ -499,89 +139,6 @@ class FormDefinitionsAPITests(APITestCase):
         self.assertEqual(
             fd["uuid"], str(form_1.formstep_set.get().form_definition.uuid)
         )
-
-    @override_settings(LANGUAGE_CODE="en")
-    def test_duplicate_components(self):
-        user = StaffUserFactory.create(user_permissions=["change_form"])
-        self.client.force_authenticate(user=user)
-
-        url = reverse("api:formdefinition-list")
-        response = self.client.post(
-            url,
-            data={
-                "name": "Name",
-                "slug": "a-slug",
-                "configuration": {
-                    "components": [
-                        {"key": "duplicate", "label": "Duplicate", "type": "textfield"},
-                        {
-                            "key": "repeatingGroup",
-                            "label": "Repeating Group",
-                            "type": "editgrid",
-                            "groupLabel": "Item",
-                            "components": [
-                                {
-                                    "key": "duplicate",
-                                    "label": "Duplicate",
-                                    "type": "textfield",
-                                },
-                                {
-                                    "key": "notDuplicate",
-                                    "label": "Not Duplicate",
-                                    "type": "textfield",
-                                },
-                            ],
-                        },
-                        {
-                            "key": "anotherDuplicate",
-                            "label": "Another Duplicate",
-                            "type": "textfield",
-                        },
-                        {
-                            "key": "anotherDuplicate",
-                            "label": "Accidental Duplicate",
-                            "type": "textfield",
-                        },
-                    ]
-                },
-            },
-        )
-
-        self.assertEqual(status.HTTP_400_BAD_REQUEST, response.status_code)
-
-        data = response.json()
-
-        self.assertEqual(
-            data["invalidParams"][0]["reason"],
-            'Detected duplicate keys in configuration: "duplicate" (in Duplicate, '
-            'Repeating Group > Duplicate) ,  "anotherDuplicate" (in Another Duplicate, Accidental Duplicate)',
-        )
-
-    def test_templatetag_expression_is_valid(self):
-        user = StaffUserFactory.create(user_permissions=["change_form"])
-        self.client.force_authenticate(user=user)
-
-        url = reverse("api:formdefinition-list")
-
-        response = self.client.post(
-            url,
-            data={
-                "name": "Name",
-                "slug": "form-definition-with-content",
-                "configuration": {
-                    "display": "form",
-                    "components": [
-                        {
-                            "key": "htmlContent",
-                            "type": "content",
-                            "html": """Here is a value: {% get_value someVariable 'someKey' %}""",
-                        }
-                    ],
-                },
-            },
-        )
-
-        self.assertEqual(status.HTTP_201_CREATED, response.status_code)
 
 
 class FormDefinitionsAPITranslationTests(APITestCase):
@@ -631,132 +188,3 @@ class FormDefinitionsAPITranslationTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertNotIn("translations", response.data)
-
-    def test_create_with_translations(self):
-        self.client.force_authenticate(user=self.user)
-
-        url = reverse("api:formdefinition-list")
-        response = self.client.post(
-            url,
-            data={
-                "name": "Name",
-                "slug": "a-slug",
-                "configuration": {
-                    "display": "form",
-                    "components": [
-                        {
-                            "label": "New field",
-                            "key": "newField",
-                            "type": "textfield",
-                        }
-                    ],
-                },
-                "translations": {
-                    "en": {"name": "FormDefinition 1"},
-                    "nl": {"name": "Formulierdefinitie 1"},
-                },
-            },
-        )
-
-        self.assertEqual(status.HTTP_201_CREATED, response.status_code)
-
-        definition = FormDefinition.objects.get(uuid=response.data["uuid"])
-
-        self.assertEqual(definition.name_en, "FormDefinition 1")
-        self.assertEqual(definition.name_nl, "Formulierdefinitie 1")
-
-    def test_update_with_translations(self):
-        self.client.force_authenticate(user=self.user)
-
-        definition = FormDefinitionFactory.create(
-            name_en="english name",
-            name_nl="nederlandse naam",
-        )
-
-        url = reverse("api:formdefinition-detail", kwargs={"uuid": definition.uuid})
-        response = self.client.patch(
-            url,
-            data={
-                "translations": {
-                    "en": {"name": "FormDefinition 1"},
-                    "nl": {"name": "Formulierdefinitie 1"},
-                }
-            },
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-
-        definition.refresh_from_db()
-
-        self.assertEqual(definition.name_en, "FormDefinition 1")
-        self.assertEqual(definition.name_nl, "Formulierdefinitie 1")
-
-    @patch(
-        "openforms.api.exception_handling.uuid.uuid4",
-        return_value="95a55a81-d316-44e8-b090-0519dd21be5f",
-    )
-    def test_update_with_translations_validate_name(self, _mock):
-        self.client.force_authenticate(user=self.user)
-
-        definition = FormDefinitionFactory.create(
-            name_en="english name",
-            name_nl="nederlandse naam",
-        )
-
-        url = reverse("api:formdefinition-detail", kwargs={"uuid": definition.uuid})
-        response = self.client.patch(
-            url,
-            data={
-                "translations": {
-                    "en": {"name": "x" * 51},
-                    "nl": {"name": "x" * 51},
-                }
-            },
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(
-            response.json(),
-            {
-                "type": "http://testserver/fouten/ValidationError/",
-                "code": "invalid",
-                "title": _("Invalid input."),
-                "status": 400,
-                "detail": "",
-                "instance": "urn:uuid:95a55a81-d316-44e8-b090-0519dd21be5f",
-                "invalidParams": [
-                    {
-                        "name": "translations.nl.name",
-                        "code": "max_length",
-                        "reason": _(
-                            "Ensure this field has no more than {max_length} characters."
-                        ).format(max_length=50),
-                    },
-                    {
-                        "name": "translations.en.name",
-                        "code": "max_length",
-                        "reason": _(
-                            "Ensure this field has no more than {max_length} characters."
-                        ).format(max_length=50),
-                    },
-                ],
-            },
-        )
-
-    def test_default_language_name_required(self):
-        self.client.force_authenticate(user=self.user)
-        definition = FormDefinitionFactory.create(
-            name_en="english name",
-            name_nl="nederlandse naam",
-        )
-        url = reverse("api:formdefinition-detail", kwargs={"uuid": definition.uuid})
-
-        response = self.client.patch(
-            url,
-            data={"translations": {"nl": {"name": ""}}},
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        invalid_params = response.json()["invalidParams"]
-        self.assertEqual(len(invalid_params), 1)
-        self.assertEqual(invalid_params[0]["code"], "blank")

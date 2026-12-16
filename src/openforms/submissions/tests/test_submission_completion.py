@@ -32,9 +32,9 @@ from openforms.forms.tests.factories import (
     FormVariableFactory,
 )
 from openforms.logging.models import TimelineLogProxy
+from openforms.plugins.tests.utils import patch_registry
 from openforms.registrations.base import BasePlugin
 from openforms.registrations.registry import Registry
-from openforms.registrations.tests.utils import patch_registry
 from openforms.submissions.pricing import InvalidPrice
 from openforms.utils.tests.cache import clear_caches
 
@@ -1187,10 +1187,7 @@ class SetRegistrationBackendTests(SubmissionsMixin, APITestCase):
             def register_submission(self, *args, **kwargs):
                 mock_calls.append((args, kwargs))
 
-        backend_field = FormRegistrationBackendFactory._meta.model._meta.get_field(
-            "backend"
-        )
-        self.monkeypatch = patch_registry(backend_field, mock_register)
+        self.monkeypatch = patch_registry(mock_register)
 
     def test_single_backend_needs_no_logic(self):
         submission = SubmissionFactory.from_components(

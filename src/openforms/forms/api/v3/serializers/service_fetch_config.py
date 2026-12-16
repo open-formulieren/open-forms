@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from django.utils.translation import gettext_lazy as _
 
 from drf_spectacular.utils import extend_schema_serializer
@@ -50,7 +52,20 @@ class ServiceFetchConfigurationSerializer(serializers.ModelSerializer):
             "mapping_expression",
             "cache_timeout",
         )
-        validators = [
+        validators: ClassVar = [
             ModelValidator[ServiceFetchConfiguration](validate_mapping_expression),
             ModelValidator[ServiceFetchConfiguration](validate_request_body),
         ]
+
+    def validate_id(self, value: int | None) -> int | None:
+        if (
+            value is not None
+            and not ServiceFetchConfiguration.objects.filter(pk=value).exists()
+        ):
+            raise serializers.ValidationError(
+                _(
+                    "The service fetch configuration with identifier {value} does not exist"
+                ).format(value=value),
+                code="not_found",
+            )
+        return value

@@ -7,13 +7,20 @@ from openforms.contrib.customer_interactions.models import (
     CustomerInteractionsAPIGroupConfig,
 )
 from openforms.formio.api.fields import FormioVariableKeyField
-from openforms.forms.models import FormVariable
 from openforms.utils.mixins import JsonSchemaSerializerMixin
 
 
 class CommunicationPreferencesSerializer(
     JsonSchemaSerializerMixin, serializers.Serializer
 ):
+    """
+    Model the prefill options for the customer profile component.
+
+    .. note:: The validation of form variable reference & referred component type is
+        done in the v3 PUT endpoint form serializer, as that has access to the rest of
+        the form configuration before it's saved to the database.
+    """
+
     customer_interactions_api_group = SlugRelatedAsChoicesField(
         queryset=CustomerInteractionsAPIGroupConfig.objects.all(),
         slug_field="identifier",
@@ -28,36 +35,3 @@ class CommunicationPreferencesSerializer(
             "The format should comply to how Formio handles nested component keys."
         ),
     )
-
-    def validate(self, attrs):
-        profile_form_variable = attrs["profile_form_variable"]
-        form = self.context.get("form")
-
-        if form:
-            try:
-                form_variable = FormVariable.objects.get(
-                    form=form, key=profile_form_variable
-                )
-            except FormVariable.DoesNotExist:
-                raise serializers.ValidationError(
-                    {
-                        "profile_form_variable": _(
-                            "No form variable with key '{key}' exists in the form."
-                        ).format(key=profile_form_variable),
-                    }
-                )
-
-            component = form_variable.form_definition.configuration_wrapper[
-                profile_form_variable
-            ]
-            if component["type"] != "customerProfile":
-                raise serializers.ValidationError(
-                    {
-                        "profile_form_variable": _(
-                            "Only variables of 'profile' components are allowed as "
-                            "profile form variable."
-                        )
-                    }
-                )
-
-        return attrs

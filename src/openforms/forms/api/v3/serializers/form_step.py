@@ -1,10 +1,11 @@
+from typing import ClassVar
+
 from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from openforms.translations.api.serializers import ModelTranslationsSerializer
 
 from ....models import FormStep
-from ...validators import FormStepIsApplicableIfFirstValidator
 from .form_definition import (
     FormDefinitionSerializer,
 )
@@ -26,11 +27,7 @@ class FormStepSerializer(serializers.ModelSerializer):
             "is_applicable",
             "translations",
         )
-
-        extra_kwargs = {
-            "uuid": {  # TODO: reuse existing steps (nice to have).
-                "read_only": True,
-            },
+        extra_kwargs: ClassVar = {
+            "uuid": {"read_only": True},
             "slug": {"allow_blank": True},
         }
-        validators = [FormStepIsApplicableIfFirstValidator()]

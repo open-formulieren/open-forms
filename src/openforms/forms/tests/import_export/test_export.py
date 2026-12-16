@@ -107,7 +107,6 @@ class ExportTests(TestCase):
             self.assertEqual(
                 form_definition_data["internal_name"], form_definition.internal_name
             )
-            self.assertEqual(form_definition_data["slug"], form_definition.slug)
             self.assertEqual(
                 form_definition_data["configuration"],
                 form_definition.configuration,
@@ -200,7 +199,6 @@ class ExportTests(TestCase):
         self.assertEqual(exported_fd["uuid"], str(fd.uuid))
         self.assertEqual(exported_fd["name"], fd.name)
         self.assertEqual(exported_fd["internal_name"], fd.internal_name)
-        self.assertEqual(exported_fd["slug"], fd.slug)
         self.assertEqual(exported_fd["configuration"], fd.configuration)
 
     def test_resets_submission_counter(self):

@@ -15,9 +15,9 @@ from zgw_consumers.constants import APITypes, AuthTypes
 from zgw_consumers.models import Service
 
 from openforms.config.models import GlobalConfiguration
-from openforms.forms.models import FormRegistrationBackend
 from openforms.logging.models import TimelineLogProxy
 from openforms.payments.constants import PaymentStatus
+from openforms.plugins.tests.utils import patch_registry
 from openforms.submissions.constants import PostSubmissionEvents, RegistrationStatuses
 from openforms.submissions.tests.factories import SubmissionFactory
 
@@ -25,7 +25,6 @@ from ..base import BasePlugin
 from ..exceptions import RegistrationFailed
 from ..registry import Registry
 from ..tasks import register_submission
-from .utils import patch_registry
 
 
 class OptionsSerializer(serializers.Serializer):
@@ -78,8 +77,7 @@ class RegistrationHookTests(TestCase):
                 return {"result": "ok"}
 
         # call the hook for the submission, while patching the model field registry
-        model_field = FormRegistrationBackend._meta.get_field("backend")
-        with patch_registry(model_field, register):
+        with patch_registry(register):
             register_submission(self.submission.id, PostSubmissionEvents.on_completion)
 
         self.submission.refresh_from_db()
@@ -107,10 +105,9 @@ class RegistrationHookTests(TestCase):
                 raise RegistrationFailed("zerodiv") from err
 
         # call the hook for the submission, while patching the model field registry
-        model_field = FormRegistrationBackend._meta.get_field("backend")
         with (
             self.subTest("On completion - does NOT raise"),
-            patch_registry(model_field, register),
+            patch_registry(register),
         ):
             try:
                 register_submission(
@@ -130,7 +127,7 @@ class RegistrationHookTests(TestCase):
 
         with (
             self.subTest("On retry - does raise"),
-            patch_registry(model_field, register),
+            patch_registry(register),
             self.assertRaises(RegistrationFailed),
         ):
             register_submission(self.submission.id, PostSubmissionEvents.on_retry)
@@ -150,10 +147,9 @@ class RegistrationHookTests(TestCase):
                 raise ZeroDivisionError("Can't divide by zero")
 
         # call the hook for the submission, while patching the model field registry
-        model_field = FormRegistrationBackend._meta.get_field("backend")
         with (
             self.subTest("On completion - does NOT raise"),
-            patch_registry(model_field, register),
+            patch_registry(register),
         ):
             try:
                 register_submission(
@@ -173,7 +169,7 @@ class RegistrationHookTests(TestCase):
 
         with (
             self.subTest("On retry - does raise"),
-            patch_registry(model_field, register),
+            patch_registry(register),
             self.assertRaises(ZeroDivisionError),
         ):
             register_submission(self.submission.id, PostSubmissionEvents.on_retry)
@@ -193,7 +189,6 @@ class RegistrationHookTests(TestCase):
                 raise RegistrationFailed("zerodiv") from err
 
         # call the hook for the submission, while patching the model field registry
-        model_field = FormRegistrationBackend._meta.get_field("backend")
 
         last_register_date = timezone.now() - timedelta(hours=1)
         submission = SubmissionFactory.create(
@@ -206,7 +201,7 @@ class RegistrationHookTests(TestCase):
             },
         )
 
-        with patch_registry(model_field, register):
+        with patch_registry(register):
             # Assert task just returns
             self.assertIsNone(
                 register_submission(submission.id, PostSubmissionEvents.on_completion)
@@ -225,8 +220,7 @@ class RegistrationHookTests(TestCase):
         )
 
         # call the hook for the submission, while patching the model field registry
-        model_field = FormRegistrationBackend._meta.get_field("backend")
-        with patch_registry(model_field, Registry()):
+        with patch_registry(Registry()):
             register_submission(
                 submission_no_registration_backend.id,
                 PostSubmissionEvents.on_completion,
@@ -271,8 +265,7 @@ class RegistrationHookTests(TestCase):
         )
 
         # # call the hook for the submission, while patching the model field registry
-        model_field = FormRegistrationBackend._meta.get_field("backend")
-        with patch_registry(model_field, register):
+        with patch_registry(register):
             with self.subTest("on completion"):
                 register_submission(
                     self.submission.id, PostSubmissionEvents.on_completion
@@ -389,8 +382,7 @@ class NumRegistrationsTest(TestCase):
             plugin_configuration={"registrations": {"callback": {"enabled": True}}},
         )
 
-        model_field = FormRegistrationBackend._meta.get_field("backend")
-        with patch_registry(model_field, register):
+        with patch_registry(register):
             # first registration won't re-raise RegistrationFailed
             register_submission(submission.id, PostSubmissionEvents.on_completion)
 

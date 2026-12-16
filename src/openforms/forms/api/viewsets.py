@@ -2,8 +2,7 @@ import inspect
 from uuid import UUID
 
 from django.conf import settings
-from django.db import transaction
-from django.db.models import Prefetch, prefetch_related_objects
+from django.db.models import Prefetch
 from django.http.response import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import translation
@@ -13,11 +12,10 @@ import structlog
 from djangorestframework_camel_case.parser import CamelCaseMultiPartParser
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
-from rest_framework import permissions, response, status, views, viewsets
+from rest_framework import mixins, permissions, response, status, views, viewsets
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.mixins import ListModelMixin
-from rest_framework.request import Request
 from rest_framework.response import Response
 
 from openforms.api.pagination import PageNumberPagination
@@ -44,15 +42,12 @@ from ..models import (
     FormVersion,
 )
 from ..products import get_product_details
-from .datastructures import FormVariableWrapper
 from .documentation import get_admin_fields_markdown
 from .filters import FormDefinitionFilter, FormVariableFilter
 from .parsers import (
     FormCamelCaseJSONParser,
     FormJSONSchemaRenderer,
-    FormVariableJSONParser,
     FormVariableJSONRenderer,
-    IgnoreConfigurationFieldCamelCaseJSONParser,
     IgnoreConfigurationFieldCamelCaseJSONRenderer,
 )
 from .permissions import FormAPIPermissions
@@ -75,7 +70,6 @@ from .serializers.form import (
     FormImportResponseSerializer,
     FormJsonSchemaOptionsSerializer,
 )
-from .serializers.logic.form_logic import FormLogicListSerializer
 
 logger = structlog.get_logger(__name__)
 
@@ -93,15 +87,8 @@ logger = structlog.get_logger(__name__)
 @extend_schema_view(
     list=extend_schema(summary=_("List form steps")),
     retrieve=extend_schema(summary=_("Retrieve form step details")),
-    create=extend_schema(summary=_("Create a form step")),
-    update=extend_schema(summary=_("Update all details of a form step")),
-    partial_update=extend_schema(summary=_("Update some details of a form step")),
-    destroy=extend_schema(summary=_("Delete a form step")),
 )
-class FormStepViewSet(
-    NestedViewSetMixin,
-    viewsets.ModelViewSet,
-):
+class FormStepViewSet(NestedViewSetMixin, viewsets.ReadOnlyModelViewSet):
     """
     **Warning: the response data depends on user permissions**
 
@@ -114,7 +101,7 @@ class FormStepViewSet(
     serializer_class = FormStepSerializer
     renderer_classes = (IgnoreConfigurationFieldCamelCaseJSONRenderer,)
     queryset = FormStep.objects.all().order_by("order")
-    permission_classes = [FormAPIPermissions]
+    permission_classes = (FormAPIPermissions,)
     lookup_field = "uuid"
 
     def get_serializer_context(self):
@@ -159,24 +146,8 @@ _FORMDEFINITION_ADMIN_FIELDS_MARKDOWN = get_admin_fields_markdown(
         summary=_("Retrieve form step definition details"),
         tags=["forms", "form-definitions"],
     ),
-    create=extend_schema(
-        summary=_("Create a form definition"),
-        tags=["forms", "form-definitions"],
-    ),
-    update=extend_schema(
-        summary=_("Update all details of a form definition"),
-        tags=["forms", "form-definitions"],
-    ),
-    partial_update=extend_schema(
-        summary=_("Update some details of a form definition"),
-        tags=["forms", "form-definitions"],
-    ),
-    destroy=extend_schema(
-        summary=_("Delete a form definition"),
-        tags=["forms", "form-definitions"],
-    ),
 )
-class FormDefinitionViewSet(viewsets.ModelViewSet):
+class FormDefinitionViewSet(viewsets.ReadOnlyModelViewSet):
     """
     **Warning: the response data depends on user permissions**
 
@@ -186,38 +157,20 @@ class FormDefinitionViewSet(viewsets.ModelViewSet):
     {admin_fields}
     """
 
-    parser_classes = (IgnoreConfigurationFieldCamelCaseJSONParser,)
     renderer_classes = (IgnoreConfigurationFieldCamelCaseJSONRenderer,)
     queryset = FormDefinition.objects.order_by("slug")
     serializer_class = FormDefinitionSerializer
     pagination_class = PageNumberPagination
     lookup_field = "uuid"
-    # anonymous clients must be able to get the form definitions in the browser
-    # The DRF settings apply some default throttling to mitigate abuse
-    permission_classes = [FormAPIPermissions]
+    # TODO: this can be locked down entirely, our SDK does not use these endpoints,
+    # only our own admin interface does (in particular the list endpoint)
+    permission_classes = (FormAPIPermissions,)
     filterset_class = FormDefinitionFilter
 
     def get_serializer_class(self):
         if self.action == "retrieve":
             return FormDefinitionDetailSerializer
         return super().get_serializer_class()
-
-    @extend_schema(
-        summary=_("Retrieve form definition JSON schema"),
-        tags=["forms", "form-definitions"],
-        responses=OpenApiTypes.OBJECT,
-    )
-    @action(methods=("GET",), detail=True)
-    def configuration(self, request: Request, *args, **kwargs):
-        """
-        Return the raw FormIO.js configuration definition.
-
-        This excludes all the meta-data and just returns the JSON schema blob. In
-        theory, this can be fed directly to a FormIO.js renderer, but note that there
-        may be custom field types in play.
-        """
-        definition = self.get_object()
-        return Response(data=definition.configuration, status=status.HTTP_200_OK)
 
 
 FormDefinitionViewSet.__doc__ = inspect.getdoc(FormDefinitionViewSet).format(
@@ -235,17 +188,6 @@ _FORM_ADMIN_FIELDS_MARKDOWN = get_admin_fields_markdown(FormSerializer)
 
 
 @extend_schema_view(
-    list=extend_schema(
-        summary=_("List forms"),
-        description=_(
-            "List the active forms, including the pointers to the form steps. "
-            "Form steps are included in order as they should appear.\n\n"
-            "**Warning: the response data depends on user permissions**\n\n"
-            "Non-staff users receive a subset of all the documented fields. The fields "
-            "reserved for staff users are used for internal form configuration. These "
-            "are: \n\n{admin_fields}"
-        ).format(admin_fields=_FORM_ADMIN_FIELDS_MARKDOWN),
-    ),
     retrieve=extend_schema(
         summary=_("Retrieve form details"),
         parameters=[
@@ -275,15 +217,6 @@ _FORM_ADMIN_FIELDS_MARKDOWN = get_admin_fields_markdown(FormSerializer)
             "response header. Normal HTTP Content Negotiation rules apply."
         ).format(admin_fields=_FORM_ADMIN_FIELDS_MARKDOWN),
     ),
-    create=extend_schema(summary=_("Create form")),
-    update=extend_schema(
-        summary=_("Update all details of a form"),
-        parameters=[UUID_OR_SLUG_PARAMETER],
-    ),
-    partial_update=extend_schema(
-        summary=_("Update given details of a form"),
-        parameters=[UUID_OR_SLUG_PARAMETER],
-    ),
     destroy=extend_schema(
         summary=_("Mark form as deleted"),
         description=_(
@@ -292,42 +225,10 @@ _FORM_ADMIN_FIELDS_MARKDOWN = get_admin_fields_markdown(FormSerializer)
         ),
         parameters=[UUID_OR_SLUG_PARAMETER],
     ),
-    variables_bulk_update=extend_schema(
-        summary=_("Bulk configure form variables"),
-        description=_(
-            "By sending a list of FormVariables to this endpoint, all the FormVariables related to the form will be "
-            "replaced with the data sent to the endpoint."
-        ),
-        tags=["forms"],
-        request=FormVariableListSerializer,
-        responses={
-            status.HTTP_200_OK: FormVariableListSerializer,
-            status.HTTP_400_BAD_REQUEST: ValidationErrorSerializer,
-            status.HTTP_401_UNAUTHORIZED: ExceptionSerializer,
-            status.HTTP_403_FORBIDDEN: ExceptionSerializer,
-            status.HTTP_404_NOT_FOUND: ExceptionSerializer,
-            status.HTTP_405_METHOD_NOT_ALLOWED: ExceptionSerializer,
-        },
-    ),
-    logic_rules_bulk_update=extend_schema(
-        summary=_("Bulk configure logic rules"),
-        description=_(
-            "By sending a list of LogicRules to this endpoint, all the LogicRules related to the form will be "
-            "replaced with the data sent to the endpoint."
-        ),
-        tags=["logic-rules"],
-        request=FormLogicListSerializer,
-        responses={
-            status.HTTP_200_OK: FormLogicListSerializer,
-            status.HTTP_400_BAD_REQUEST: ValidationErrorSerializer,
-            status.HTTP_401_UNAUTHORIZED: ExceptionSerializer,
-            status.HTTP_403_FORBIDDEN: ExceptionSerializer,
-            status.HTTP_404_NOT_FOUND: ExceptionSerializer,
-            status.HTTP_405_METHOD_NOT_ALLOWED: ExceptionSerializer,
-        },
-    ),
 )
-class FormViewSet(viewsets.ModelViewSet):
+class FormViewSet(
+    mixins.RetrieveModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet
+):
     """
     Manage forms.
 
@@ -357,29 +258,17 @@ class FormViewSet(viewsets.ModelViewSet):
     lookup_url_kwarg = "uuid_or_slug"
     # lookup_value_regex = "[0-9a-fA-F]{8}\-[0-9a-fA-F]{4}\-[0-9a-fA-F]{4}\-[0-9a-fA-F]{4}\-[0-9a-fA-F]{12}"
     serializer_class = FormSerializer
-    permission_classes = [FormAPIPermissions]
+    permission_classes = (FormAPIPermissions,)
 
     def get_queryset(self):
         queryset = super().get_queryset()
         if not self.request.user.is_staff:
             # if not staff then only show active
             queryset = queryset.filter(active=True).filter(_is_deleted=False)
-        elif self.action == "list":
-            # So that the admin can display deleted forms, but the list endpoint doesn't return them
-            queryset = (
-                queryset.filter(_is_deleted=False)
-                .select_related("confirmation_email_template")
-                .prefetch_related("category", "product")
-            )
 
-        # ⚡️ - the prefetches are not required for the variables/logic bulk (update/read)
+        # ⚡️ - the prefetches are not required for the variables/logic bulk read
         # endpoints, so we clear prefetches and select_related calls.
-        if self.action in (
-            "variables_bulk_update",
-            "variables_list",
-            "logic_rules_bulk_update",
-            "logic_rules_list",
-        ):
+        if self.action in ("variables_list", "logic_rules_list"):
             queryset = queryset.select_related(None).prefetch_related(None)
 
         return queryset
@@ -506,58 +395,6 @@ class FormViewSet(viewsets.ModelViewSet):
         )
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-    @action(
-        detail=True,
-        methods=["put"],
-        url_path="variables",
-        url_name="variables",
-        parser_classes=(FormVariableJSONParser,),
-        renderer_classes=(FormVariableJSONRenderer,),
-    )
-    @transaction.atomic
-    def variables_bulk_update(self, request, *args, **kwargs):
-        form = self.get_object()
-
-        serializer = FormVariableSerializer(
-            data=request.data,
-            many=True,
-            context={
-                "request": request,
-                "form": form,
-                # context for :class:`openforms.api.fields.RelatedFieldFromContext` lookups
-                "forms": {str(form.uuid): form},
-                "form_definitions": {
-                    str(fd.uuid): fd
-                    for fd in FormDefinition.objects.filter(
-                        formstep__form=form
-                    ).distinct()
-                },
-            },
-        )
-        serializer.is_valid(raise_exception=True)
-        variables = serializer.save()
-
-        # clean up the stale variables:
-        # 1. component variables that are no longer related to the form
-        stale_component_vars = form.formvariable_set.exclude(
-            form_definition__formstep__form=form
-        ).filter(source=FormVariableSources.component)
-        stale_component_vars.delete()
-        # 2. User defined variables not present in the submitted variables
-        keys_to_keep = [variable.key for variable in variables]
-        stale_user_defined = form.formvariable_set.filter(
-            source=FormVariableSources.user_defined
-        ).exclude(key__in=keys_to_keep)
-        stale_user_defined.delete()
-
-        # Create return data
-        out_serializer = FormVariableSerializer(
-            instance=form.formvariable_set.prefetch_related("form", "form_definition"),
-            many=True,
-            context={"request": request, "form": form},
-        )
-        return Response(out_serializer.data, status=status.HTTP_200_OK)
-
     @extend_schema(
         summary=_("List form variables"),
         description=_("List all variables defined for a form."),
@@ -579,7 +416,13 @@ class FormViewSet(viewsets.ModelViewSet):
             )
         ],
     )
-    @variables_bulk_update.mapping.get
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="variables",
+        url_name="variables",
+        renderer_classes=(FormVariableJSONRenderer,),
+    )
     def variables_list(self, request, *args, **kwargs):
         form = self.get_object()
         filterset = FormVariableFilter(
@@ -599,55 +442,22 @@ class FormViewSet(viewsets.ModelViewSet):
         )
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-    @action(
-        detail=True,
-        methods=["put"],
-        url_path="logic-rules",
-        url_name="logic-rules",
-    )
-    @transaction.atomic
-    def logic_rules_bulk_update(self, request, *args, **kwargs):
-        form = self.get_object()
-        logic_rules = form.formlogic_set.all()
-        # We expect that all the logic rules associated with a form come in the request.
-        # So we can delete any existing rule because they will be replaced.
-        logic_rules.delete()
-
-        prefetch_related_objects([form], "formvariable_set")
-
-        serializer = FormLogicSerializer(
-            data=request.data,
-            many=True,
-            context={
-                "request": request,
-                "form": form,
-                # context for :class:`openforms.api.fields.RelatedFieldFromContext` lookups
-                "forms": {str(form.uuid): form},
-                "form_variables": FormVariableWrapper(form),
-                "form_steps": form.form_step_map,
-            },
-        )
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-
-        prefetch_related_objects(serializer.instance, "form_steps", "form_steps__form")
-
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
     @extend_schema(
         summary=_("List logic rules"),
         description=_("List all logic rules defined for a form."),
-        tags=["logic-rules"],
-        request=FormLogicListSerializer,
+        tags=["forms"],
+        request=FormLogicSerializer(many=True),
         responses={
-            status.HTTP_200_OK: FormLogicListSerializer,
+            status.HTTP_200_OK: FormLogicSerializer(many=True),
             status.HTTP_401_UNAUTHORIZED: ExceptionSerializer,
             status.HTTP_403_FORBIDDEN: ExceptionSerializer,
             status.HTTP_404_NOT_FOUND: ExceptionSerializer,
             status.HTTP_405_METHOD_NOT_ALLOWED: ExceptionSerializer,
         },
     )
-    @logic_rules_bulk_update.mapping.get
+    @action(
+        detail=True, methods=["get"], url_path="logic-rules", url_name="logic-rules"
+    )
     def logic_rules_list(self, request, *args, **kwargs):
         form = self.get_object()
 
@@ -790,7 +600,7 @@ FormViewSet.__doc__ = inspect.getdoc(FormViewSet).format(
 class FormVersionViewSet(NestedViewSetMixin, ListModelMixin, viewsets.GenericViewSet):
     serializer_class = FormVersionSerializer
     queryset = FormVersion.objects.all().order_by("-created")
-    permission_classes = [FormAPIPermissions]
+    permission_classes = (FormAPIPermissions,)
     lookup_field = "uuid"
     parent_lookup_kwargs = {"form_uuid_or_slug": "form__uuid"}
 
@@ -819,8 +629,8 @@ class FormVersionViewSet(NestedViewSetMixin, ListModelMixin, viewsets.GenericVie
 class FormsImportAPIView(views.APIView):
     serializer_class = FormAPIImportRequestSerializer
     parser_classes = (CamelCaseMultiPartParser,)  # parsers.FormParser)
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [FormAPIPermissions]
+    authentication_classes = (TokenAuthentication,)
+    permission_classes = (FormAPIPermissions,)
 
     @extend_schema(
         summary=_("Import form"),

@@ -46,6 +46,7 @@ include = [
     "src/openforms/forms/tests/test_logic_analysis.py",
     "src/openforms/forms/validators.py",
     "src/openforms/forms/tests/import_export/",
+    "src/openforms/forms/tests/v3/test_validation_behaviour.py",
     # Payments
     "src/openforms/payments/",
     # Products
