@@ -149,7 +149,7 @@ diff-match-patch==20241021
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   django-import-export
-django==5.2.19
+django==5.2.20
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -534,7 +534,7 @@ lxml==6.1.1
     #   maykin-python3-saml
     #   xmlsec
     #   zeep
-lxml-html-clean==0.4.5
+lxml-html-clean==0.4.8
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
