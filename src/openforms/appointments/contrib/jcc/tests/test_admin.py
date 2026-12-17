@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+from django.test import tag
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
@@ -21,6 +22,11 @@ from .utils import WSDL
 @disable_admin_mfa()
 @disable_logging()
 class ApointmentConfigAdminTests(WebTest):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.user = SuperUserFactory.create()
+
     def setUp(self):
         super().setUp()
 
@@ -41,13 +47,12 @@ class ApointmentConfigAdminTests(WebTest):
         config.service = SoapServiceFactory.create(url=str(WSDL))
         config.save()
 
-        superuser = SuperUserFactory.create()
         response = self.app.get(
             reverse(
                 "admin:appointments_appointmentsconfig_change",
                 args=(AppointmentsConfig.singleton_instance_id,),
             ),
-            user=superuser,
+            user=self.user,
         )
         self.assertEqual(response.status_code, 200)
 
@@ -89,13 +94,12 @@ class ApointmentConfigAdminTests(WebTest):
         config.service = SoapServiceFactory.create(url=str(WSDL))
         config.save()
 
-        superuser = SuperUserFactory.create()
         response = self.app.get(
             reverse(
                 "admin:appointments_appointmentsconfig_change",
                 args=(AppointmentsConfig.singleton_instance_id,),
             ),
-            user=superuser,
+            user=self.user,
         )
         self.assertEqual(response.status_code, 200)
 
@@ -117,3 +121,66 @@ class ApointmentConfigAdminTests(WebTest):
         form.submit()
 
         self.assertEqual(form["limit_to_location"].value, "test")
+
+    @tag("gh-6952")
+    def test_using_jcc_plugin_without_service_does_not_block_access_to_appointment_config(
+        self,
+    ):
+        # JCC config doesn't have a service
+        config = JccConfig.get_solo()
+        assert config.service is None
+
+        # Use JCC plugin for appointment config
+        appointment_config = AppointmentsConfig.get_solo()
+        appointment_config.plugin = "jcc"
+        appointment_config.save()
+
+        # Access appointment config in admin
+        admin_url = reverse(
+            "admin:appointments_appointmentsconfig_change",
+            args=(AppointmentsConfig.singleton_instance_id,),
+        )
+        response = self.app.get(admin_url, user=self.user)
+
+        self.assertEqual(response.status_code, 200)
+        form = response.forms["appointmentsconfig_form"]
+
+        self.assertEqual(form["plugin"].value, "jcc")
+        location = form["limit_to_location"]
+        self.assertEqual(location.tag, "input")
+        self.assertIn("disabled", location.attrs)
+        self.assertEqual(
+            location.attrs["placeholder"],
+            _("Missing service configuration for this plugin"),
+        )
+
+    @tag("gh-6952")
+    @requests_mock.Mocker()
+    def test_using_jcc_plugin_with_invalid_config_is_handled_gracefully(self, m):
+        config = JccConfig.get_solo()
+        config.service = SoapServiceFactory.create(url=str(WSDL))
+        config.save()
+
+        m.register_uri(
+            requests_mock.ANY, requests_mock.ANY, exc=requests.RequestException
+        )
+
+        # Use JCC plugin for appointment config
+        appointment_config = AppointmentsConfig.get_solo()
+        appointment_config.plugin = "jcc"
+        appointment_config.save()
+
+        # Access appointment config in admin
+        admin_url = reverse(
+            "admin:appointments_appointmentsconfig_change",
+            args=(AppointmentsConfig.singleton_instance_id,),
+        )
+        response = self.app.get(admin_url, user=self.user)
+
+        self.assertEqual(response.status_code, 200)
+        form = response.forms["appointmentsconfig_form"]
+
+        self.assertEqual(form["plugin"].value, "jcc")
+        location = form["limit_to_location"]
+        self.assertEqual(location.tag, "input")
+        self.assertNotIn("disabled", location.attrs)  # input is not disabled

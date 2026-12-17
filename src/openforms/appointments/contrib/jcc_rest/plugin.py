@@ -33,7 +33,7 @@ from ...exceptions import (
 )
 from ...registry import register
 from ...utils import create_base64_qrcode
-from .client import JccRestClient, NoServiceConfigured
+from .client import JccRestClient
 from .constants import CustomerFields, FieldState, GenderType
 from .exceptions import GracefulJccRestException, JccRestException
 from .models import JccRestConfig
@@ -543,20 +543,13 @@ class JccRestPlugin(BasePlugin):
             return result
 
     def check_config(self) -> None:
+        client = JccRestClient()
         try:
-            client = JccRestClient()
-        except NoServiceConfigured as exc:
+            client.get_version()
+        except JccRestException as exc:
             raise InvalidPluginConfiguration(
-                _("No JCC REST service configured.")
-            ) from exc
-
-        with client:
-            try:
-                client.get_version()
-            except JccRestException as exc:
-                raise InvalidPluginConfiguration(
-                    _("Invalid plugin configuration: {exc}").format(exc=exc)
-                )
+                _("Invalid plugin configuration: {exc}").format(exc=exc)
+            )
 
     def get_config_actions(self) -> list[tuple]:
         return [

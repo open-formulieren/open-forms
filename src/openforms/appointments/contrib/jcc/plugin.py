@@ -47,7 +47,7 @@ def squash_ids(products: list[Product]):
 def log_soap_errors(event: str):
     try:
         yield
-    except (ZeepError, RequestException) as exc:
+    except (JCCError, ZeepError, RequestException) as exc:
         logger.exception(event, exc_info=exc)
         raise GracefulJCCError("SOAP call failed") from exc
     except Exception as exc:

@@ -1,4 +1,8 @@
-from ...exceptions import AppointmentException
+from ...exceptions import AppointmentException, NoServiceConfiguredException
+
+
+class NoJCCServiceConfigured(NoServiceConfiguredException):
+    pass
 
 
 class JCCError(AppointmentException):

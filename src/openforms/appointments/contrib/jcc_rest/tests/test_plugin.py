@@ -17,7 +17,11 @@ from ....base import AppointmentDetails, CustomerDetails, Location, Product
 from ....exceptions import AppointmentCreateFailed, AppointmentDeleteFailed
 from ..client import Location as RawLocation
 from ..constants import CustomerFields
-from ..exceptions import GracefulJccRestException, JccRestException
+from ..exceptions import (
+    GracefulJccRestException,
+    JccRestException,
+    NoJccRestServiceConfigured,
+)
 from ..models import JccRestConfig, get_default_components
 from ..plugin import JccRestPlugin
 
@@ -1159,7 +1163,7 @@ class FailedConfigCheckTests(TestCase):
     def test_check_config_no_service_configured(self):
         plugin = JccRestPlugin("jcc")
 
-        with self.assertRaises(InvalidPluginConfiguration):
+        with self.assertRaises(NoJccRestServiceConfigured):
             plugin.check_config()
 
     @patch("openforms.appointments.contrib.jcc_rest.plugin.JccRestClient")
