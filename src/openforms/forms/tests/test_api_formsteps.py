@@ -1,4 +1,5 @@
 from django.contrib.auth.models import Permission
+from django.test import tag
 from django.urls import reverse
 from django.utils import translation
 
@@ -6,6 +7,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from openforms.accounts.tests.factories import StaffUserFactory, UserFactory
+from openforms.forms.constants import FormTypeChoices
 
 from .factories import FormDefinitionFactory, FormFactory, FormStepFactory
 
@@ -38,6 +40,25 @@ class FormsStepsAPITests(APITestCase):
             response = self.client.get(url, format="json")
 
             self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+
+class FormStepsAPIAccessControlTests(APITestCase):
+    @tag("gh-6998")
+    def test_detail_anonymous_user_can_access_detail_endpoint_of_single_step_form(self):
+        single_page_form = FormFactory.create(
+            generate_minimal_setup=True, type=FormTypeChoices.single_step
+        )
+
+        url = reverse(
+            "api:form-steps-detail",
+            kwargs={
+                "form_uuid_or_slug": single_page_form.uuid,
+                "uuid": single_page_form.formstep_set.get().uuid,
+            },
+        )
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
 
 
 class FormStepsAPITranslationTests(APITestCase):
