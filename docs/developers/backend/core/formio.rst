@@ -142,7 +142,7 @@ for example updating an external service using the submission data.
 
 This logic can be implemented in the :meth:`openforms.formio.registry.BasePlugin.pre_registration_hook`.
 
-This method is called for all components during the
+This method is called for all visible components during the
 :meth:`openforms.submissions.tasks.on_post_submission_event` process, between the pre-pregistration
 and registration steps, so the submission reference ID is already generated and can be used.
 
