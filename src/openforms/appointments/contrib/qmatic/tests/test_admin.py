@@ -1,3 +1,4 @@
+from django.test import tag
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
@@ -7,12 +8,12 @@ from django_webtest import WebTest
 from maykin_2fa.test import disable_admin_mfa
 
 from openforms.accounts.tests.factories import SuperUserFactory
-from openforms.appointments.contrib.qmatic.models import QmaticConfig
 from openforms.appointments.models import AppointmentsConfig
 from openforms.utils.tests.cache import clear_caches
 from openforms.utils.tests.logging import disable_logging
 
 from ..constants import CustomerFields
+from ..models import QmaticConfig
 from .factories import ServiceFactory
 
 
@@ -40,6 +41,11 @@ class QmaticConfigAdminTests(WebTest):
 @disable_admin_mfa()
 @disable_logging()
 class ApointmentConfigAdminTests(WebTest):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.user = SuperUserFactory.create()
+
     def setUp(self):
         super().setUp()
 
@@ -58,13 +64,12 @@ class ApointmentConfigAdminTests(WebTest):
 
         m.get(requests_mock.ANY, exc=requests.RequestException)
 
-        superuser = SuperUserFactory.create()
         response = self.app.get(
             reverse(
                 "admin:appointments_appointmentsconfig_change",
                 args=(AppointmentsConfig.singleton_instance_id,),
             ),
-            user=superuser,
+            user=self.user,
         )
         self.assertEqual(response.status_code, 200)
 
@@ -86,3 +91,35 @@ class ApointmentConfigAdminTests(WebTest):
         form.submit()
 
         self.assertEqual(form["limit_to_location"].value, "test")
+
+    @tag("gh-6952")
+    def test_using_qmatic_plugin_without_service_does_not_block_access_to_appointment_config(
+        self,
+    ):
+        # Qmatic config doesn't have a service
+        config = QmaticConfig.get_solo()
+        assert config.service is None
+
+        # Use Qmatic plugin for appointment config
+        appointment_config = AppointmentsConfig.get_solo()
+        appointment_config.plugin = "qmatic"
+        appointment_config.save()
+
+        # Access appointment config in admin
+        admin_url = reverse(
+            "admin:appointments_appointmentsconfig_change",
+            args=(AppointmentsConfig.singleton_instance_id,),
+        )
+        response = self.app.get(admin_url, user=self.user)
+
+        self.assertEqual(response.status_code, 200)
+        form = response.forms["appointmentsconfig_form"]
+
+        self.assertEqual(form["plugin"].value, "qmatic")
+        location = form["limit_to_location"]
+        self.assertEqual(location.tag, "input")
+        self.assertIn("disabled", location.attrs)
+        self.assertEqual(
+            location.attrs["placeholder"],
+            _("Missing service configuration for this plugin"),
+        )

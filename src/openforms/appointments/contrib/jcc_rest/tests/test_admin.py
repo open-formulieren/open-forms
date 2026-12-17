@@ -1,6 +1,7 @@
 import json
 from unittest.mock import patch
 
+from django.test import tag
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
@@ -8,22 +9,28 @@ from django_webtest import WebTest
 from maykin_2fa.test import disable_admin_mfa
 
 from openforms.accounts.tests.factories import SuperUserFactory
+from openforms.appointments.models import AppointmentsConfig
 from openforms.utils.tests.cache import clear_caches
 
 from ..constants import FIELD_TO_FORMIO_COMPONENT
+from ..models import JccRestConfig
 
 
 @disable_admin_mfa()
 class JccRestAdminTests(WebTest):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.user = SuperUserFactory.create()
+
     def setUp(self):
         super().setUp()
 
         self.addCleanup(clear_caches)
 
     def test_form_has_configuration_components_populated(self):
-        user = SuperUserFactory.create()
         endpoint = reverse("admin:jcc_rest_jccrestconfig_change")
-        response = self.app.get(endpoint, user=user)
+        response = self.app.get(endpoint, user=self.user)
         form = response.forms["jccrestconfig_form"]
         configuration_value = form.fields["configuration"][0].value
 
@@ -38,9 +45,8 @@ class JccRestAdminTests(WebTest):
     def test_form_validation_with_missing_keys(self, m):
         m.values = ["initial", "another"]
 
-        user = SuperUserFactory.create()
         endpoint = reverse("admin:jcc_rest_jccrestconfig_change")
-        response = self.app.get(endpoint, user=user)
+        response = self.app.get(endpoint, user=self.user)
         form = response.forms["jccrestconfig_form"]
 
         form["configuration"].value = json.dumps(
@@ -62,9 +68,8 @@ class JccRestAdminTests(WebTest):
     def test_form_validation_with_modified_keys(self, m):
         m.values = ["initial"]
 
-        user = SuperUserFactory.create()
         endpoint = reverse("admin:jcc_rest_jccrestconfig_change")
-        response = self.app.get(endpoint, user=user)
+        response = self.app.get(endpoint, user=self.user)
         form = response.forms["jccrestconfig_form"]
 
         form["configuration"].value = json.dumps(
@@ -84,4 +89,36 @@ class JccRestAdminTests(WebTest):
         self.assertEqual(
             error_texts[2],
             _("Required keys are missing: {keys}.").format(keys="initial"),
+        )
+
+    @tag("gh-6952")
+    def test_using_jcc_rest_plugin_without_service_does_not_block_access_to_appointment_config(
+        self,
+    ):
+        # JCC config doesn't have a service
+        config = JccRestConfig.get_solo()
+        assert config.service is None
+
+        # Use JCC plugin for appointment config
+        appointment_config = AppointmentsConfig.get_solo()
+        appointment_config.plugin = "jcc_rest"
+        appointment_config.save()
+
+        # Access appointment config in admin
+        admin_url = reverse(
+            "admin:appointments_appointmentsconfig_change",
+            args=(AppointmentsConfig.singleton_instance_id,),
+        )
+        response = self.app.get(admin_url, user=self.user)
+
+        self.assertEqual(response.status_code, 200)
+        form = response.forms["appointmentsconfig_form"]
+
+        self.assertEqual(form["plugin"].value, "jcc_rest")
+        location = form["limit_to_location"]
+        self.assertEqual(location.tag, "input")
+        self.assertIn("disabled", location.attrs)
+        self.assertEqual(
+            location.attrs["placeholder"],
+            _("Missing service configuration for this plugin"),
         )
