@@ -361,10 +361,14 @@ class ComponentRegistry(BaseRegistry[BasePlugin]):
 
         for index, faq_item in enumerate(component.get("faqItems", [])):
             assert "faqItems" in component
-            if "openForms" not in faq_item:
+            if not (
+                faq_translations := faq_item.get("openForms", {}).get(
+                    "translations", {}
+                )
+            ):
                 continue
 
-            faq_translations = faq_item["openForms"]["translations"]
+            assert "openForms" in faq_item
             if language_code not in faq_translations:
                 del faq_item["openForms"]["translations"]
                 continue
