@@ -4,7 +4,7 @@ import uuid
 import factory.fuzzy
 import msgspec
 
-from formio import convert_components
+from formio import FormioConfig, InvalidFormioTree
 from openforms.authentication.registry import register as authentication_registry
 from openforms.products.tests.factories import ProductFactory
 from openforms.registrations.registry import register as registration_registry
@@ -233,11 +233,16 @@ class FormDefinitionFactory(factory.django.DjangoModelFactory[FormDefinition]):
     @classmethod
     def _verify_formio_configuration(cls, instance: FormDefinition) -> None:
         components = instance.configuration.get("components", [])
+        config = FormioConfig(name="<tests>", components=components)
         try:
-            convert_components(components)
+            config.tree
         except msgspec.ValidationError as exc:
             raise ValueError(
                 "One or more component definitions don't pass msgspec validation."
+            ) from exc
+        except InvalidFormioTree as exc:
+            raise ValueError(
+                "The formio configuration produces an invalid component tree."
             ) from exc
 
 

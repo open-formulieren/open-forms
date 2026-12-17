@@ -5,7 +5,7 @@ from django.template import TemplateSyntaxError
 
 import structlog
 
-from formio.datastructures import FormioData
+from formio import FormioData
 from openforms.formio.typing import FormioConfiguration
 from openforms.template import extract_variables_used, parse, render_from_string
 from openforms.typing import JSONValue

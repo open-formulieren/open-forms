@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 
-from formio.datastructures import FormioData
+from formio import FormioData
 
 from .typing import Component, EditGridComponent, FormioConfiguration
 from .utils import iter_components
