@@ -474,10 +474,13 @@ def execute_component_pre_registration(
 @app.task(bind=True, base=QueueOnce)
 def execute_component_pre_registration_group(task, submission_id: int) -> None:
     submission = Submission.objects.get(id=submission_id)
-    submission_data = submission.variables_state.get_data(include_unsaved=True)
-    configuration_wrapper = submission.total_configuration_wrapper
 
     check_submission_logic(submission, evaluate_all_rules=True)
+
+    # We need to access the configuration and submission variables after running
+    # check_submission_logic, as check_submission_logic mutates them.
+    configuration_wrapper = submission.total_configuration_wrapper
+    submission_data = submission.variables_state.get_data(include_unsaved=True)
 
     # Only include visible components
     task_group = group(

@@ -1489,6 +1489,66 @@ class TaskOrchestrationPostSubmissionEventTests(ParametrizedTestCase, TestCase):
         self.assertEqual(submission.registration_status, RegistrationStatuses.success)
 
     @tag("gh-6961")
+    def test_conditionally_hidden_with_logic_profile_component_should_not_break_submission_completion(
+        self,
+    ):
+        submission = SubmissionFactory.from_components(
+            components_list=[
+                {
+                    "key": "profile",
+                    "label": "Profile",
+                    "type": "customerProfile",
+                    "digitalAddressTypes": ["email", "phoneNumber"],
+                    "shouldUpdateCustomerData": False,
+                    "conditional": {
+                        "show": False,
+                        "when": "textfield",
+                        "eq": "foo",
+                    },
+                },
+                {
+                    "key": "textfield",
+                    "type": "textfield",
+                    "label": "Textfield",
+                },
+            ],
+            submitted_data={"textfield": "bar"},
+            language_code="en",
+            completed_not_preregistered=True,
+        )
+        # Logic that changes the value of `textfield`, which in turn makes the `profile`
+        # component hidden.
+        FormLogicFactory.create(
+            form=submission.form,
+            json_logic_trigger=True,
+            actions=[
+                {
+                    "variable": "textfield",
+                    "action": {
+                        "type": LogicActionTypes.variable,
+                        "value": "foo",
+                    },
+                },
+            ],
+        )
+        submission.form.apply_logic_analysis()
+
+        with (
+            patch(
+                "openforms.formio.components.custom.CustomerProfile.pre_registration_hook",
+                return_value={},
+            ) as mock_profile_pre_registration_hook,
+        ):
+            on_post_submission_event(submission.id, PostSubmissionEvents.on_completion)
+
+        # The profile component should not be included in the pre-registration hook
+        mock_profile_pre_registration_hook.assert_not_called()
+
+        submission.refresh_from_db()
+        assert SubmissionReport.objects.filter(submission=submission).exists()
+        self.assertEqual(submission.registration_status, RegistrationStatuses.success)
+
+    @tag("gh-6961")
     def test_logically_hidden_profile_component_should_not_break_submission_completion(
         self,
     ):
