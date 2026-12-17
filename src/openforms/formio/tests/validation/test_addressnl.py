@@ -84,6 +84,50 @@ class AddressNLValidationTests(SimpleTestCase):
 
         self.assertTrue(is_valid)
 
+    @given(
+        house_number=st.sampled_from(["", "12"]),
+        postcode=st.sampled_from(["", "1234AB"]),
+        required=...,
+    )
+    @tag("gh-7010")
+    def test_addressNL_field_postcode_and_house_number_validation(
+        self, house_number: str, postcode: str, required: bool
+    ):
+        component: AddressNLComponent = {
+            "key": "addressNl",
+            "type": "addressNL",
+            "label": "AddressNL",
+            "deriveAddress": False,
+            "validate": {"required": required},
+        }
+
+        is_valid, _ = validate_formio_data(
+            component,
+            {
+                "addressNl": {
+                    "autoPopulated": False,
+                    "postcode": postcode,
+                    "houseNumber": house_number,
+                    "houseLetter": "",
+                    "houseNumberAddition": "",
+                    "streetName": "",
+                    "city": "",
+                    "secretStreetCity": "",
+                },
+            },
+        )
+
+        # Both postcode and house number need to be filled in, in order to pinpoint a
+        # Dutch address.
+        if postcode and house_number:
+            self.assertTrue(is_valid)
+        elif not required and not postcode and not house_number:
+            # For optional AddressNL components it's allowed to leave both postcode and
+            # house number empty.
+            self.assertTrue(is_valid)
+        else:
+            self.assertFalse(is_valid)
+
     def test_addressNL_field_regex_pattern_failure(self):
         component: AddressNLComponent = {
             "key": "addressNl",

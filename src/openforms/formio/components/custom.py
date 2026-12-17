@@ -694,6 +694,12 @@ class AddressValueSerializer(serializers.Serializer):
         postcode = attrs.get("postcode", "")
         number = attrs.get("houseNumber", "")
 
+        if bool(postcode) != bool(number):
+            raise serializers.ValidationError(
+                _("Both postal code and house number need to be filled in"),
+                code="invalid",
+            )
+
         if self.derive_address and postcode and number:
             existing_hmac = attrs.get("secretStreetCity", "")
 
