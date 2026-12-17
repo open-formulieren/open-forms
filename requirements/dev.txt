@@ -67,7 +67,7 @@ boltons==25.0.0
     #   -r requirements/ci.txt
     #   face
     #   glom
-bracex==2.6
+bracex==3.3
     # via wcmatch
 brotli==1.2.1
     # via
@@ -179,7 +179,7 @@ diff-match-patch==20241021
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
     #   django-import-export
-django==5.2.19
+django==5.2.20
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
@@ -628,7 +628,7 @@ lxml==6.1.1
     #   pyquery
     #   xmlsec
     #   zeep
-lxml-html-clean==0.4.5
+lxml-html-clean==0.4.8
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
@@ -1386,7 +1386,7 @@ waitress==3.0.2
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
     #   webtest
-wcmatch==10.1
+wcmatch==13.0.1
     # via bump-my-version
 wcwidth==0.8.2
     # via
