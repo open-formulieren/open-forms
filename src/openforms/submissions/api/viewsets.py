@@ -58,9 +58,9 @@ from ..utils import (
 from .mixins import SubmissionCompletionMixin
 from .permissions import (
     ActiveSubmissionPermission,
-    CanNavigateBetweenSubmissionStepsPermission,
     FormAuthenticationPermission,
     SubmissionStatusPermission,
+    SubmissionStepPermission,
 )
 from .serializers import (
     CosignValidationSerializer,
@@ -563,7 +563,7 @@ class SubmissionStepViewSet(
     permission_classes = [
         ActiveSubmissionPermission,
         FormAuthenticationPermission,
-        CanNavigateBetweenSubmissionStepsPermission,
+        SubmissionStepPermission,
     ]
     lookup_url_kwarg = "step_uuid"
     submission_url_kwarg = "submission_uuid"
