@@ -374,6 +374,7 @@ class GetSubmissionStepTests(SubmissionsMixin, APITestCase):
 
         self.assertEqual(status.HTTP_200_OK, response.status_code)
 
+    @tag("gh-6225")
     def test_step_retrieved_if_previous_steps_completed_with_not_applicable_steps(self):
         form = FormFactory.create()
         form_step1 = FormStepFactory.create(
@@ -415,20 +416,33 @@ class GetSubmissionStepTests(SubmissionsMixin, APITestCase):
             submission=submission,
             data={"field1": "trigger-value"},
         )
-
-        # Step 2 is not applicable with the submitted data, so retrieving step 3 should succeed
-        url = reverse(
-            "api:submission-steps-detail",
-            kwargs={
-                "submission_uuid": submission.uuid,
-                "step_uuid": form_step3.uuid,
-            },
-        )
-
         self._add_submission_to_session(submission)
-        response = self.client.get(url)
 
-        self.assertEqual(status.HTTP_200_OK, response.status_code)
+        with self.subTest("retrieving step 2 should not be possible"):
+            # Step 2 is not applicable with the submitted data, so retrieving it should
+            # not be possible.
+            url = reverse(
+                "api:submission-steps-detail",
+                kwargs={
+                    "submission_uuid": submission.uuid,
+                    "step_uuid": form_step2.uuid,
+                },
+            )
+            response = self.client.get(url)
+            self.assertEqual(status.HTTP_403_FORBIDDEN, response.status_code)
+
+        with self.subTest("retrieving step 3 should be possible"):
+            # Step 2 is not applicable with the submitted data, so retrieving step 3
+            # should succeed
+            url = reverse(
+                "api:submission-steps-detail",
+                kwargs={
+                    "submission_uuid": submission.uuid,
+                    "step_uuid": form_step3.uuid,
+                },
+            )
+            response = self.client.get(url)
+            self.assertEqual(status.HTTP_200_OK, response.status_code)
 
 
 class IntegrationTests(SubmissionsMixin, APITestCase, HypothesisTestCase):  # pyright: ignore[reportIncompatibleVariableOverride]
