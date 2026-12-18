@@ -117,6 +117,10 @@ urlpatterns = [
                     "appointments/",
                     include("openforms.appointments.api.urls"),
                 ),
+                path(
+                    "products/",
+                    include("openforms.products.api.urls"),
+                ),
                 path("formio/", include("openforms.formio.api.urls")),
                 path("geo/", include("openforms.contrib.kadaster.api.urls")),
                 path("i18n/", include("openforms.translations.api.urls")),

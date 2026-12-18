@@ -1579,6 +1579,12 @@
       "value": "Whether to display the short progress summary, indicating the current step number and total amount of steps."
     }
   ],
+  "8gqbo2": [
+    {
+      "type": 0,
+      "value": "Reset form fields"
+    }
+  ],
   "8hSjw4": [
     {
       "type": 0,
@@ -2411,6 +2417,18 @@
       "value": "Use a variable for the price"
     }
   ],
+  "CnoOf6": [
+    {
+      "type": 0,
+      "value": "Clear all filters"
+    }
+  ],
+  "CsQQ6c": [
+    {
+      "type": 0,
+      "value": "By target group"
+    }
+  ],
   "CtjZFq": [
     {
       "type": 0,
@@ -3021,6 +3039,12 @@
     {
       "type": 0,
       "value": "Reset to default description"
+    }
+  ],
+  "G7aHZH": [
+    {
+      "type": 0,
+      "value": "Select a product type"
     }
   ],
   "G8OLZH": [
@@ -4125,6 +4149,12 @@
       "value": "Content"
     }
   ],
+  "NSJl3S": [
+    {
+      "type": 0,
+      "value": "Select from external source"
+    }
+  ],
   "NY6h3i": [
     {
       "type": 0,
@@ -5049,6 +5079,12 @@
       "value": "You can (optionally) configure an introduction page shown before the form start page. Leave the content field blank to disable this page - users will then immediately go to the start page."
     }
   ],
+  "SrN393": [
+    {
+      "type": 0,
+      "value": "Select from external source if service configured"
+    }
+  ],
   "Su4nqf": [
     {
       "type": 0,
@@ -5829,6 +5865,12 @@
     {
       "type": 0,
       "value": "Digital address types a user can be contacted on."
+    }
+  ],
+  "Y3OisO": [
+    {
+      "type": 0,
+      "value": "Open Product service must be configured."
     }
   ],
   "Y3jHZm": [
@@ -7089,6 +7131,12 @@
       "value": "Display options to fill in the field, based on earlier typed values."
     }
   ],
+  "ewRnr+": [
+    {
+      "type": 0,
+      "value": "Search based on product type names (case insensitive results)"
+    }
+  ],
   "ewzHfR": [
     {
       "type": 0,
@@ -8281,6 +8329,12 @@
       "value": "Is sensitive data"
     }
   ],
+  "m3dCcL": [
+    {
+      "type": 0,
+      "value": "Filters"
+    }
+  ],
   "m83ECr": [
     {
       "type": 0,
@@ -9383,6 +9437,12 @@
       "value": ")"
     }
   ],
+  "tQROqj": [
+    {
+      "type": 0,
+      "value": "By published"
+    }
+  ],
   "tRCXsR": [
     {
       "type": 0,
@@ -9617,6 +9677,12 @@
     {
       "type": 0,
       "value": "Value"
+    }
+  ],
+  "vSCv0k": [
+    {
+      "type": 0,
+      "value": "Name"
     }
   ],
   "vaO0I+": [

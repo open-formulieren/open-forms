@@ -1,0 +1,54 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - application/json
+      Accept-Encoding:
+      - gzip, deflate, br
+      Accept-Language:
+      - en
+      Connection:
+      - keep-alive
+      User-Agent:
+      - OpenProductClient/0.1.1
+    method: GET
+    uri: http://localhost:8006/producttypen/api/v1/producttypen/9903945d-b639-49da-85ed-7305817f47ad
+  response:
+    body:
+      string: '{"type":"http://localhost:8006/ref/fouten/NotAuthenticated/","code":"not_authenticated","title":"Authentication
+        credentials were not provided.","status":401,"detail":"Authentication credentials
+        were not provided.","instance":"urn:uuid:383897d2-3cb9-4722-8474-643657f5567d"}'
+    headers:
+      API-version:
+      - 1.8.0
+      Allow:
+      - GET, PUT, PATCH, DELETE, HEAD, OPTIONS
+      Content-Language:
+      - en
+      Content-Length:
+      - '273'
+      Content-Security-Policy:
+      - 'worker-src ''self'' blob:; img-src ''self'' data: cdn.redoc.ly; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-src ''self''; object-src
+        ''none''; script-src ''self'' ''unsafe-inline''; base-uri ''self''; form-action
+        ''self''; frame-ancestors ''none''; default-src ''self''; font-src ''self''
+        fonts.gstatic.com'
+      Content-Type:
+      - application/json
+      Cross-Origin-Opener-Policy:
+      - same-origin
+      Referrer-Policy:
+      - same-origin
+      Vary:
+      - Accept-Language, origin
+      WWW-Authenticate:
+      - Bearer realm="api"
+      X-Content-Type-Options:
+      - nosniff
+      X-Frame-Options:
+      - DENY
+    status:
+      code: 401
+      message: Unauthorized
+version: 1

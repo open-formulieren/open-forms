@@ -1,8 +1,6 @@
 import uuid as _uuid
-from collections import defaultdict
 from decimal import Decimal
 
-from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -10,7 +8,6 @@ from django.utils.translation import gettext_lazy as _
 from tinymce.models import HTMLField
 
 from csp_post_processor.fields import CSPPostProcessedWYSIWYGField
-from openforms.typing import StrOrPromise
 
 from ..constants import ProductSourceChoices
 
@@ -101,11 +98,3 @@ class Product(models.Model):
             self.uuid = self.producttype_uuid
 
         return super().save(**kwargs)
-
-    def clean(self) -> None:
-        errors: dict[str, list[StrOrPromise]] = defaultdict(list)
-        if self.product_source == ProductSourceChoices.local and not self.price:
-            errors["price"].append(_("Price is required for local products."))
-
-        if errors:
-            raise ValidationError(errors)

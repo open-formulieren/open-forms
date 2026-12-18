@@ -9,6 +9,7 @@ import './design_token_values';
 import setE2EMarker from './e2e-marker';
 import './form-category';
 import {FormCreationForm} from './form_design/form-creation-form';
+import {ProductTypeField} from './form_design/products/ProductTypeField';
 import FormVersionsTable from './form_versions/FormVersionsTable';
 import './plugin_configuration';
 
@@ -68,11 +69,41 @@ const mountSessionStatus = wrapperProps => {
   }
 };
 
+const mountProductTypeSelectField = wrapperProps => {
+  const productTypeSelectNodes = document.querySelectorAll(
+    '.flex-container .product-type-select-widget'
+  );
+  if (!productTypeSelectNodes.length) return;
+
+  for (const productTypeSelectNode of productTypeSelectNodes) {
+    const {name, value, externalProductDisabled, apiUrl} = productTypeSelectNode.dataset;
+    const root = createRoot(productTypeSelectNode);
+
+    ReactModal.setAppElement(productTypeSelectNode);
+
+    root.render(
+      <AppWrapper {...wrapperProps}>
+        <ProductTypeField
+          name={name}
+          value={value}
+          externalProductDisabled={
+            typeof externalProductDisabled === 'string'
+              ? String(externalProductDisabled).trim().toLowerCase() === 'true'
+              : true
+          }
+          productTypeApiUrl={apiUrl}
+        />
+      </AppWrapper>
+    );
+  }
+};
+
 const bootstrapApplication = async () => {
   const wrapperProps = await getWrapperProps();
   mountSessionStatus(wrapperProps);
   mountForm(wrapperProps);
   mountFormVersions(wrapperProps);
+  mountProductTypeSelectField(wrapperProps);
 };
 
 bootstrapApplication();

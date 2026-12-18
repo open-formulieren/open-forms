@@ -13,27 +13,27 @@ interactions:
       User-Agent:
       - OpenProductClient/0.1.1
     method: GET
-    uri: http://localhost:8006/producttypen/api/v1/producttypen/5d42a943-065a-46e7-8f17-54a5edbc88eb
+    uri: http://localhost:8006/producttypen/api/v1/producttypen
   response:
     body:
       string: '{"type":"http://localhost:8006/ref/fouten/NotAuthenticated/","code":"not_authenticated","title":"Authenticatiegegevens
         zijn niet opgegeven.","status":401,"detail":"Authenticatiegegevens zijn niet
-        opgegeven.","instance":"urn:uuid:bdb5ac4c-6f15-4701-9a74-e21996b9472a"}'
+        opgegeven.","instance":"urn:uuid:326687a0-66e4-4bdd-9f7f-c9ffe98c9b19"}'
     headers:
       API-version:
       - 1.8.0
       Allow:
-      - GET, PUT, PATCH, DELETE, HEAD, OPTIONS
+      - GET, POST, HEAD, OPTIONS
       Content-Language:
       - nl
       Content-Length:
       - '267'
       Content-Security-Policy:
-      - 'frame-src ''self''; font-src ''self'' fonts.gstatic.com; script-src ''self''
-        ''unsafe-inline''; img-src ''self'' data: cdn.redoc.ly; worker-src ''self''
-        blob:; base-uri ''self''; form-action ''self''; default-src ''self''; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-ancestors ''none'';
-        object-src ''none'''
+      - 'worker-src ''self'' blob:; img-src ''self'' data: cdn.redoc.ly; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-src ''self''; object-src
+        ''none''; script-src ''self'' ''unsafe-inline''; base-uri ''self''; form-action
+        ''self''; frame-ancestors ''none''; default-src ''self''; font-src ''self''
+        fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
