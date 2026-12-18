@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Collection
 from functools import partial
 from typing import TYPE_CHECKING, Any, override
 
@@ -290,3 +291,11 @@ class ObjectsAPIRegistration(BasePlugin[RegistrationOptions]):
                     )
             case _:
                 pass
+
+    def get_vendor_hints(self, options: RegistrationOptions) -> Collection[str]:
+        return {
+            options["objects_api_group"].objects_service.api_root,
+            options["objects_api_group"].objecttypes_service.api_root,
+            options["objects_api_group"].drc_service.api_root,
+            options["objects_api_group"].catalogi_service.api_root,
+        }

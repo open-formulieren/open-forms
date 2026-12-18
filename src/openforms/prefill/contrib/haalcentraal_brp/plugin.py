@@ -17,7 +17,7 @@ from openforms.contrib.haal_centraal.models import HaalCentraalConfig
 from openforms.submissions.models import Submission
 from openforms.typing import StrOrPromise
 
-from ...base import BasePlugin
+from ...base import BasePlugin, Options
 from ...constants import IdentifierRoles
 from ...exceptions import PrefillSkipped
 from ...registry import register
@@ -178,3 +178,11 @@ class HaalCentraalPrefill(BasePlugin):
                 ),
             ),
         ]
+
+    def get_vendor_hints(self, options: Options) -> Collection[str]:
+        config = HaalCentraalConfig.get_solo()
+        return (
+            [config.brp_personen_service.api_root]
+            if config.brp_personen_service
+            else []
+        )

@@ -6,7 +6,7 @@ from unittest import expectedFailure
 from unittest.mock import patch
 from uuid import uuid4
 
-from django.test import TestCase, override_settings, tag
+from django.test import SimpleTestCase, TestCase, override_settings, tag
 
 from glom import glom
 from privates.test import temp_private_root
@@ -3867,4 +3867,40 @@ class CaseObjectsTests(BaseRegistrationTestCase):
                     },
                 },
             ],
+        )
+
+
+class ZGWVendorHintTests(SimpleTestCase):
+    def test_get_vendor_hint_uses_zaken_service_api_root(self):
+        group = ZGWApiGroupConfigFactory.build(
+            zrc_service__api_root="https://zrc.example/api/",
+            drc_service__api_root="https://drc.example/api/",
+            ztc_service__api_root="https://ztc.example/api/",
+        )
+        plugin = ZGWRegistration("zgw")
+        options: RegistrationOptions = {
+            "zgw_api_group": group,
+            "catalogue": {
+                "domain": "TEST",
+                "rsin": "000000000",
+            },
+            "case_type_identification": "ZT-001",
+            "document_type_description": "Attachment Informatieobjecttype",
+            "product_url": "",
+            "objects_api_group": None,
+            "property_mappings": [],
+            "partners_roltype": "",
+            "partners_description": "",
+            "children_roltype": "",
+            "children_description": "",
+            "summary_documents": [],
+        }
+
+        self.assertEqual(
+            set(plugin.get_vendor_hints(options)),
+            {
+                "https://zrc.example/api/",
+                "https://drc.example/api/",
+                "https://ztc.example/api/",
+            },
         )

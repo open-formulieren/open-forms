@@ -1,4 +1,4 @@
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from typing import Any, assert_never
 
 from django.urls import reverse
@@ -26,7 +26,7 @@ from openforms.plugins.exceptions import InvalidPluginConfiguration
 from openforms.submissions.models import Submission
 from openforms.typing import StrOrPromise
 
-from ...base import BasePlugin
+from ...base import BasePlugin, Options
 from ...constants import IdentifierRoles
 from ...exceptions import PrefillSkipped
 from ...registry import register
@@ -167,3 +167,12 @@ class KVK_KVKNumberPrefill(BasePlugin):
                 ),
             ),
         ]
+
+    def get_vendor_hints(self, options: Options) -> Collection[str]:
+        config = KVKConfig.get_solo()
+        services = (
+            config.profile_service,
+            config.branch_profile_service,
+            config.search_service,
+        )
+        return {service.api_root for service in services if service is not None}

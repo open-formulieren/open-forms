@@ -132,3 +132,15 @@ class OIDCAuthentication[T, OptionsT: BaseOptions](BasePlugin[OptionsT]):
 
     def get_error_codes(self) -> OIDCErrors:
         raise NotImplementedError("Subclasses must implement 'get_error_codes'")
+
+    def get_vendor_hint(self, options: OptionsT) -> str | None:
+        oidc_plugin = oidc_registry[self.oidc_plugin_identifier]
+        config = oidc_plugin.get_config()
+        # Avoid spamming our error monitoring if there is no OIDC provider configured.
+        # Note that this shouldn't happen in practice, but might be the case on testing
+        # envs.
+        return (
+            None
+            if config.oidc_provider is None
+            else config.oidc_provider.oidc_op_authorization_endpoint or None
+        )

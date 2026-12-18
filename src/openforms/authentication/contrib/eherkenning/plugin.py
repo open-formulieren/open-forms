@@ -12,7 +12,7 @@ from openforms.contrib.digid_eherkenning.utils import (
 )
 from openforms.forms.models import Form
 
-from ...base import BasePlugin, CosignSlice, LoginLogo
+from ...base import BasePlugin, CosignSlice, LoginLogo, Options
 from ...constants import (
     CO_SIGN_PARAMETER,
     FORM_AUTH_SESSION_KEY,
@@ -116,6 +116,10 @@ class AuthenticationBasePlugin(BasePlugin):
     def logout(self, request: HttpRequest):
         if self.session_key in request.session:
             del request.session[self.session_key]
+
+    def get_vendor_hint(self, options: Options) -> str | None:
+        config = EherkenningConfiguration.get_solo()
+        return config.metadata_file_source or None
 
 
 @register("eherkenning")

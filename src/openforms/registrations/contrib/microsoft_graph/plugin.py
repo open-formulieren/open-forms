@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from pathlib import PurePosixPath
 
 from django.urls import reverse
@@ -26,8 +26,10 @@ from ...exceptions import RegistrationFailed
 from ...registry import register
 from .config import MicrosoftGraphOptions, MicrosoftGraphOptionsSerializer
 
+PLUGIN_IDENTIFIER = "microsoft-graph"
 
-@register("microsoft-graph")
+
+@register(PLUGIN_IDENTIFIER)
 class MSGraphRegistration(BasePlugin[MicrosoftGraphOptions]):
     verbose_name = _("Microsoft Graph (OneDrive/SharePoint)")
     configuration_options = MicrosoftGraphOptionsSerializer
@@ -134,3 +136,8 @@ class MSGraphRegistration(BasePlugin[MicrosoftGraphOptions]):
                 ),
             ),
         ]
+
+    def get_vendor_hints(self, options: MicrosoftGraphOptions) -> Collection[str]:
+        # This plugin has no configurable service, so we just return the plugin
+        # identifier
+        return [PLUGIN_IDENTIFIER]

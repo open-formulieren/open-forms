@@ -3,6 +3,7 @@ from django.utils.translation import gettext_lazy as _
 
 from solo.models import SingletonModel
 from zgw_consumers.constants import APITypes
+from zgw_consumers.models import Service
 
 
 class KVKConfigManager(models.Manager):
@@ -26,7 +27,7 @@ class KVKConfig(SingletonModel):
     Global configuration and defaults.
     """
 
-    profile_service = models.OneToOneField(
+    profile_service = models.OneToOneField[Service | None](
         "zgw_consumers.Service",
         verbose_name=_("KvK API Basisprofiel"),
         help_text=_("Service for API used to retrieve basis profielen."),
@@ -35,7 +36,7 @@ class KVKConfig(SingletonModel):
         related_name="+",
         null=True,
     )
-    branch_profile_service = models.OneToOneField(
+    branch_profile_service = models.OneToOneField[Service | None](
         "zgw_consumers.Service",
         verbose_name=_("KvK API Vestigingsprofiel"),
         help_text=_("Service for API used to retrieve vestingings profielen."),
@@ -44,7 +45,7 @@ class KVKConfig(SingletonModel):
         related_name="+",
         null=True,
     )
-    search_service = models.OneToOneField(
+    search_service = models.OneToOneField[Service | None](
         "zgw_consumers.Service",
         verbose_name=_("KvK API Zoeken"),
         help_text=_(

@@ -1,6 +1,6 @@
 import base64
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from functools import partial
 from typing import cast  # noqa: TID251
 
@@ -200,6 +200,9 @@ class GenericJSONRegistration(BasePlugin):
 
             case _:
                 pass
+
+    def get_vendor_hints(self, options: GenericJSONOptions) -> Collection[str]:
+        return [options["service"].api_root]
 
 
 def build_post_process_component_hook(
