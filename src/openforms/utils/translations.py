@@ -1,7 +1,10 @@
 from collections.abc import Callable
 from functools import partial
 
-from django.utils.functional import Promise
+from django.template.loader import render_to_string
+from django.utils.functional import Promise, lazystr
+
+from openforms.translations.utils import ensure_default_language
 
 
 def get_default(value) -> str:
@@ -20,3 +23,8 @@ def runtime_gettext(literal: Promise) -> Callable[[], str]:
     """
     func = partial(get_default, literal)
     return func
+
+
+@ensure_default_language()
+def lazy_render(template_name: str) -> Promise:
+    return lazystr(render_to_string(template_name).strip())

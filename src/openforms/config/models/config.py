@@ -13,6 +13,7 @@ from django_jsonform.models.fields import ArrayField
 from glom import glom
 from solo.models import SingletonModel
 from tinymce.models import HTMLField
+from typing_extensions import deprecated
 from zgw_consumers.models import Service
 
 from openforms.data_removal.constants import RemovalMethods
@@ -25,7 +26,7 @@ from openforms.template import (
 from openforms.template.validators import DjangoTemplateValidator
 from openforms.translations.utils import ensure_default_language
 from openforms.utils.fields import SVGOrImageField
-from openforms.utils.translations import runtime_gettext
+from openforms.utils.translations import lazy_render, runtime_gettext
 from openforms.utils.validators import IdTemplateValidator
 
 from ..constants import DEFAULT_ALPHABET, FamilyMembersDataAPIChoices, UploadFileType
@@ -33,13 +34,17 @@ from ..utils import verify_clamav_connection
 from .theme import Theme
 
 
+# Here for backwards compatibility for migrations
+@deprecated("Use openforms.utils.translations.lazy_render instead")
 @ensure_default_language()
 def _render(filename: str, *args, **kwargs):
     return lazystr(render_to_string(filename, *args, **kwargs).strip())
 
 
-get_confirmation_email_subject = partial(_render, "emails/confirmation/subject.txt")
-get_confirmation_email_content = partial(_render, "emails/confirmation/content.html")
+get_confirmation_email_subject = partial(lazy_render, "emails/confirmation/subject.txt")
+get_confirmation_email_content = partial(
+    lazy_render, "emails/confirmation/content.html"
+)
 
 
 class GlobalConfigurationManager(models.Manager):
@@ -108,7 +113,9 @@ class GlobalConfiguration(SingletonModel):
             "the 'public_reference' in case users need to contact the customer "
             "service."
         ),
-        default=partial(_render, "config/default_cosign_submission_confirmation.html"),
+        default=partial(
+            lazy_render, "config/default_cosign_submission_confirmation.html"
+        ),
         validators=[
             DjangoTemplateValidator(
                 backend="openforms.template.openforms_backend",
@@ -147,13 +154,13 @@ class GlobalConfiguration(SingletonModel):
         _("subject"),
         max_length=1000,
         help_text=_("Subject of the save form email message."),
-        default=partial(_render, "emails/save_form/subject.txt"),
+        default=partial(lazy_render, "emails/save_form/subject.txt"),
         validators=[DjangoTemplateValidator()],
     )
     save_form_email_content = HTMLField(
         _("content"),
         help_text=_("Content of the save form email message."),
-        default=partial(_render, "emails/save_form/content.html"),
+        default=partial(lazy_render, "emails/save_form/content.html"),
         validators=[
             DjangoTemplateValidator(backend="openforms.template.openforms_backend"),
             URLSanitationValidator(),
@@ -166,7 +173,7 @@ class GlobalConfiguration(SingletonModel):
             "Content of the co-sign request email. The available template "
             "variables are: 'form_name', 'submission_date', 'form_url' and 'code'."
         ),
-        default=partial(_render, "emails/co_sign/request.html"),
+        default=partial(lazy_render, "emails/co_sign/request.html"),
         validators=[
             DjangoTemplateValidator(backend="openforms.template.openforms_backend"),
             URLSanitationValidator(),
@@ -179,7 +186,7 @@ class GlobalConfiguration(SingletonModel):
             "Subject of the confirmation email message when the form requires "
             "cosigning. Can be overridden on the form level."
         ),
-        default=partial(_render, "emails/confirmation/cosign_subject.txt"),
+        default=partial(lazy_render, "emails/confirmation/cosign_subject.txt"),
         validators=[DjangoTemplateValidator()],
     )
     cosign_confirmation_email_content = HTMLField(
@@ -188,7 +195,7 @@ class GlobalConfiguration(SingletonModel):
             "Content of the confirmation email message when the form requires "
             "cosigning. Can be overridden on the form level."
         ),
-        default=partial(_render, "emails/confirmation/cosign_content.html"),
+        default=partial(lazy_render, "emails/confirmation/cosign_content.html"),
         validators=[
             DjangoTemplateValidator(
                 required_template_tags=[
@@ -205,13 +212,13 @@ class GlobalConfiguration(SingletonModel):
         _("subject"),
         max_length=1000,
         help_text=_("Subject of the email verification email."),
-        default=partial(_render, "emails/email_verification/subject.txt"),
+        default=partial(lazy_render, "emails/email_verification/subject.txt"),
         validators=[DjangoTemplateValidator()],
     )
     email_verification_request_content = HTMLField(
         _("content"),
         help_text=_("Content of the email verification email message."),
-        default=partial(_render, "emails/email_verification/request.html"),
+        default=partial(lazy_render, "emails/email_verification/request.html"),
         validators=[
             DjangoTemplateValidator(),
             URLSanitationValidator(),

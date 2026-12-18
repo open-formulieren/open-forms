@@ -7,31 +7,35 @@ from django.utils.translation import gettext_lazy as _
 
 from solo.models import SingletonModel
 from tinymce.models import HTMLField
+from typing_extensions import deprecated
 
 from openforms.emails.validators import URLSanitationValidator
 from openforms.template.validators import DjangoTemplateValidator
 from openforms.translations.utils import ensure_default_language
+from openforms.utils.translations import lazy_render
 
 from .config import Options
 
 
+# Here for backwards compatibility for migrations
+@deprecated("Use openforms.utils.translations.lazy_render instead")
 @ensure_default_language()
 def render_with_language(filename):
     return render_to_string(filename).strip()
 
 
 get_subject = partial(
-    render_with_language, "registrations/contrib/email/email_registration_subject.txt"
+    lazy_render, "registrations/contrib/email/email_registration_subject.txt"
 )
 get_subject_payment = partial(
-    render_with_language,
+    lazy_render,
     "registrations/contrib/email/email_registration_subject_payment.txt",
 )
 get_content_html = partial(
-    render_with_language, "registrations/contrib/email/email_registration_content.html"
+    lazy_render, "registrations/contrib/email/email_registration_content.html"
 )
 get_content_text = partial(
-    render_with_language, "registrations/contrib/email/email_registration_content.txt"
+    lazy_render, "registrations/contrib/email/email_registration_content.txt"
 )
 
 
