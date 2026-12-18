@@ -1,3 +1,5 @@
+from django.utils.translation import gettext_lazy as _
+
 from rest_framework import serializers
 
 from ..models import Product
@@ -24,3 +26,16 @@ class ProductSerializer(serializers.HyperlinkedModelSerializer):
                 "lookup_field": "uuid",
             },
         }
+
+
+class ProductTypeResultSerializer(serializers.Serializer):
+    value = serializers.UUIDField(
+        label=_("Id"),
+        read_only=True,
+        help_text=_("The value (UUID) of the product type."),
+    )
+    label = serializers.CharField(
+        label=_("Name"),
+        read_only=True,
+        help_text=_("The label (name) of the product type."),
+    )

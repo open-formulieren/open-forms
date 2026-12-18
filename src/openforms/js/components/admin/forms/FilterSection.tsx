@@ -1,22 +1,12 @@
 import React from 'react';
 import {FormattedMessage} from 'react-intl';
 
-import Fieldset from 'components/admin/forms/Fieldset';
-
-interface ChoiceProps {
-  value: string;
-  label: string;
-}
-
-interface GroupProps {
-  field: string;
-  title: string;
-  choices: ChoiceProps[];
-}
+import {FilterGroup} from '@/components/admin/form_design/products/constants';
+import Fieldset from '@/components/admin/forms/Fieldset';
 
 interface FilterSectionProps {
   title: React.ReactNode;
-  groups: GroupProps[];
+  groups: FilterGroup[];
   filters: Record<string, string>;
   onChange: (field: string, value: string | null) => void;
   onClear: () => void;
@@ -33,12 +23,7 @@ const FilterSection: React.FC<FilterSectionProps> = ({
 
   return (
     <>
-      <Fieldset
-        key={`filters-${title}`}
-        title={title}
-        extraClassName="filter-section-body"
-        collapsible={false}
-      >
+      <Fieldset title={title} extraClassName="filter-section-body" collapsible={false}>
         <div className="filter-section-title selected">
           {filtersAmount > 0 && (
             <button className="filter-button-link" onClick={onClear}>
@@ -69,7 +54,7 @@ const FilterSection: React.FC<FilterSectionProps> = ({
             {group.choices.map(choice => (
               <li
                 key={choice.value}
-                className={filters[group.field] === String(choice.value) ? 'selected' : ''}
+                className={filters[group.field] === choice.value ? 'selected' : ''}
               >
                 <button
                   className="filter-button-link"

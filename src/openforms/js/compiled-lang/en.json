@@ -509,12 +509,6 @@
       "value": "Whether the product details (content) will be shown on the form start page."
     }
   ],
-  "1Zx6H/": [
-    {
-      "type": 0,
-      "value": "Select from external source"
-    }
-  ],
   "1cMfAA": [
     {
       "type": 0,
@@ -659,12 +653,6 @@
     {
       "type": 0,
       "value": "Invalid Dutch license plate."
-    }
-  ],
-  "2VyI7P": [
-    {
-      "type": 0,
-      "value": "Name"
     }
   ],
   "2ajYIp": [
@@ -1591,6 +1579,12 @@
       "value": "Whether to display the short progress summary, indicating the current step number and total amount of steps."
     }
   ],
+  "8gqbo2": [
+    {
+      "type": 0,
+      "value": "Reset form fields"
+    }
+  ],
   "8hSjw4": [
     {
       "type": 0,
@@ -2225,12 +2219,6 @@
     {
       "type": 0,
       "value": "First names"
-    }
-  ],
-  "C+1q9s": [
-    {
-      "type": 0,
-      "value": "Open Product service must be configured."
     }
   ],
   "C+91tl": [
@@ -4161,6 +4149,12 @@
       "value": "Content"
     }
   ],
+  "NSJl3S": [
+    {
+      "type": 0,
+      "value": "Select from external source"
+    }
+  ],
   "NY6h3i": [
     {
       "type": 0,
@@ -5085,6 +5079,12 @@
       "value": "You can (optionally) configure an introduction page shown before the form start page. Leave the content field blank to disable this page - users will then immediately go to the start page."
     }
   ],
+  "SrN393": [
+    {
+      "type": 0,
+      "value": "Select from external source if service configured"
+    }
+  ],
   "Su4nqf": [
     {
       "type": 0,
@@ -5865,6 +5865,12 @@
     {
       "type": 0,
       "value": "Digital address types a user can be contacted on."
+    }
+  ],
+  "Y3OisO": [
+    {
+      "type": 0,
+      "value": "Open Product service must be configured."
     }
   ],
   "Y3jHZm": [
@@ -7125,6 +7131,12 @@
       "value": "Display options to fill in the field, based on earlier typed values."
     }
   ],
+  "ewRnr+": [
+    {
+      "type": 0,
+      "value": "Search based on product type names (case insensitive results)"
+    }
+  ],
   "ewzHfR": [
     {
       "type": 0,
@@ -7195,12 +7207,6 @@
     {
       "type": 0,
       "value": "Prefill"
-    }
-  ],
-  "fSCv5X": [
-    {
-      "type": 0,
-      "value": "Search based on product type names (case insensitive results)"
     }
   ],
   "fT6Gtt": [
@@ -9671,6 +9677,12 @@
     {
       "type": 0,
       "value": "Value"
+    }
+  ],
+  "vSCv0k": [
+    {
+      "type": 0,
+      "value": "Name"
     }
   ],
   "vaO0I+": [

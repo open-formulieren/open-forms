@@ -19,14 +19,14 @@
 // filter section
 
 .filter-section-title {
-  margin-top: 5px;
-  margin-left: 2px;
-  padding-left: 10px;
-  padding-right: 10px;
+  margin-block-start: 5px;
+  margin-inline-start: 2px;
+  padding-inline-start: 10px;
+  padding-inline-end: 10px;
 }
 
 .filter-section-title.selected {
-  border-left: 3px solid var(--hairline-color);
+  border-inline-start: 3px solid var(--hairline-color);
 
   &:focus,
   &:hover {
@@ -41,7 +41,7 @@
 
   li.selected .filter-button-link {
     color: var(--link-fg) !important;
-    border-left: 3px solid var(--hairline-color);
+    border-inline-start: 3px solid var(--hairline-color);
 
     &:focus,
     &:hover {
@@ -51,7 +51,7 @@
 }
 
 .filter-button-link {
-  margin-left: 0;
+  margin-inline-start: 0;
   background: none;
   border: None;
   cursor: pointer;

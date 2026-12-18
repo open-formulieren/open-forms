@@ -3,8 +3,7 @@ from uuid import UUID
 from django import forms
 from django.contrib import admin
 from django.db.models import Q
-from django.urls import path, reverse
-from django.urls.resolvers import URLPattern
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 import requests
@@ -16,7 +15,6 @@ from openforms.media_assets import get_custom_assets
 from ..client import get_open_product_client
 from ..constants import ProductSourceChoices
 from ..models import Product, ProductConfiguration
-from .views import ProducctypeChoicesView
 
 
 class OpenProductListFilter(admin.SimpleListFilter):
@@ -57,7 +55,7 @@ class ProductTypeWidget(forms.Select):
                 "external_product_disabled": not bool(
                     product_config.open_product_service
                 ),
-                "api_url": reverse("admin:products_producttype_choices"),
+                "api_url": reverse("api:products:product-type-list"),
             }
         )
         return context
@@ -87,14 +85,14 @@ class ProductAdminForm(forms.ModelForm):
         self.fields["producttype_uuid"].widget.attrs["readonly"] = True
 
     def _clean_local_product(self, cleaned_data: dict[str, object]) -> None:
-        producttype_select = cleaned_data.get("producttype_select")
+        product_type_select = cleaned_data.get("producttype_select")
         product_type_uuid = cleaned_data.get("producttype_uuid")
         price = cleaned_data.get("price")
 
         if not price:
             self.add_error("price", _("This field is required."))
 
-        if producttype_select or product_type_uuid:
+        if product_type_select or product_type_uuid:
             self.add_error(
                 "price", _("Product type ID cannot be defined for local products.")
             )
@@ -116,8 +114,8 @@ class ProductAdminForm(forms.ModelForm):
 
         assert isinstance(producttype_uuid, UUID)
 
-        producttype = self._retrieve_external_producctype(producttype_uuid)
-        if producttype and name != producttype.naam:
+        product_type = self._retrieve_external_producctype(producttype_uuid)
+        if product_type and name != product_type.naam:
             self.add_error(None, _("Invalid data"))
 
     def _retrieve_external_producctype(
@@ -138,7 +136,7 @@ class ProductAdminForm(forms.ModelForm):
                     "producttype_uuid",
                     _(
                         "There was an unknown problem retrieving the "
-                        "producttype from Open Product. Please check the "
+                        "product type from Open Product. Please check the "
                         "service configuration."
                     ),
                 )
@@ -179,15 +177,3 @@ class ProductAdmin(admin.ModelAdmin):
     @admin.display(description=_("external product"), boolean=True)
     def is_external_product(self, instance: Product) -> bool:
         return instance.product_source != ProductSourceChoices.local
-
-    def get_urls(self) -> list[URLPattern]:
-        existing_urls = super().get_urls()
-
-        custom_urls = [
-            path(
-                "producttype/",
-                self.admin_site.admin_view(ProducctypeChoicesView.as_view()),
-                name="products_producttype_choices",
-            ),
-        ]
-        return custom_urls + existing_urls

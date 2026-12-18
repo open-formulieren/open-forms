@@ -134,11 +134,6 @@
     "description": "Show product details on form start text",
     "originalDefault": "Whether the product details (content) will be shown on the form start page."
   },
-  "1Zx6H/": {
-    "defaultMessage": "Select from external source",
-    "description": "Producttype choices modal",
-    "originalDefault": "Select from external source"
-  },
   "1cMfAA": {
     "defaultMessage": "Product",
     "description": "Label for additionalFormConfiguration product input",
@@ -193,11 +188,6 @@
     "defaultMessage": "Content of the registration email message (as text).",
     "description": "Email registration options 'emailContentTemplateText' helpText",
     "originalDefault": "Content of the registration email message (as text)."
-  },
-  "2VyI7P": {
-    "defaultMessage": "Name",
-    "description": "Producttype list 'name' column header",
-    "originalDefault": "Name"
   },
   "2arYfH": {
     "defaultMessage": "If enabled, the selected values are sent as an array of values instead of an object with a boolean value for each option.",
@@ -539,6 +529,11 @@
     "description": "Summary of the progress help text",
     "originalDefault": "Whether to display the short progress summary, indicating the current step number and total amount of steps."
   },
+  "8gqbo2": {
+    "defaultMessage": "Reset form fields",
+    "description": "Reset form fields icon title",
+    "originalDefault": "Reset form fields"
+  },
   "8hSjw4": {
     "defaultMessage": "Component {label} ({key}) uses a non-existent component key {missingKey} in the simple logic.",
     "description": "Wrong simple logic warning",
@@ -733,11 +728,6 @@
     "defaultMessage": "plus",
     "description": "\"+\" operator description",
     "originalDefault": "plus"
-  },
-  "C+1q9s": {
-    "defaultMessage": "Open Product service must be configured.",
-    "description": "Info message that informs the user can only select a producctype when OpenProduct is configured.",
-    "originalDefault": "Open Product service must be configured."
   },
   "C+91tl": {
     "defaultMessage": "Data extraction",
@@ -1569,6 +1559,11 @@
     "description": "form.helpDialogContent label",
     "originalDefault": "Content"
   },
+  "NSJl3S": {
+    "defaultMessage": "Select from external source",
+    "description": "Product type choices modal",
+    "originalDefault": "Select from external source"
+  },
   "NY6h3i": {
     "defaultMessage": "All simple variables are mapped to a case property.",
     "description": "Warning that all simple variables are mapped",
@@ -1904,6 +1899,11 @@
     "description": "Introduction page description",
     "originalDefault": "You can (optionally) configure an introduction page shown before the form start page. Leave the content field blank to disable this page - users will then immediately go to the start page."
   },
+  "SrN393": {
+    "defaultMessage": "Select from external source if service configured",
+    "description": "Select product type button title",
+    "originalDefault": "Select from external source if service configured"
+  },
   "T0OLUV": {
     "defaultMessage": "Add key-value pair",
     "description": "JSON editor: add object key-value pair button",
@@ -2163,6 +2163,11 @@
     "defaultMessage": "Variables",
     "description": "JSON registration options 'variables' label",
     "originalDefault": "Variables"
+  },
+  "Y3OisO": {
+    "defaultMessage": "Open Product service must be configured.",
+    "description": "External product type info text.",
+    "originalDefault": "Open Product service must be configured."
   },
   "YDjQH8": {
     "defaultMessage": "Something went wrong while retrieving the available catalogues and/or document types.",
@@ -2584,6 +2589,11 @@
     "description": "Document type option label",
     "originalDefault": "{label} {isPublished, select, false {<draft>(not published)</draft>} other {}}"
   },
+  "ewRnr+": {
+    "defaultMessage": "Search based on product type names (case insensitive results)",
+    "description": "Search product type title",
+    "originalDefault": "Search based on product type names (case insensitive results)"
+  },
   "f590Rb": {
     "defaultMessage": "Begin text",
     "description": "literals.beginText form label",
@@ -2618,11 +2628,6 @@
     "defaultMessage": "Copy configuration from registration backend",
     "description": "Copy Objects API prefill configuration from registration backend label",
     "originalDefault": "Copy configuration from registration backend"
-  },
-  "fSCv5X": {
-    "defaultMessage": "Search based on product type names (case insensitive results)",
-    "description": "Search producttype title",
-    "originalDefault": "Search based on product type names (case insensitive results)"
   },
   "fUaRWW": {
     "defaultMessage": "City Schema target",
@@ -3608,6 +3613,11 @@
     "defaultMessage": "Create a new form definition",
     "description": "Create form definition tile",
     "originalDefault": "Create a new form definition"
+  },
+  "vSCv0k": {
+    "defaultMessage": "Name",
+    "description": "Product type list 'name' column header",
+    "originalDefault": "Name"
   },
   "vaO0I+": {
     "defaultMessage": "Content",

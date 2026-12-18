@@ -9,14 +9,12 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from django_webtest import WebTest
-from furl import furl
 from maykin_2fa.test import disable_admin_mfa
 from maykin_api_clients.contrib.open_product import ContentLabel
 from maykin_api_clients.contrib.open_product.common import PaginatedResponseBody
 from zgw_consumers.models import Service
 
 from openforms.accounts.tests.factories import (
-    StaffUserFactory,
     SuperUserFactory,
     UserFactory,
 )
@@ -298,7 +296,7 @@ class ProductValidationAdminTests(OFVCRMixin, WebTest):
             html=True,
         )
 
-    def test_exception_is_raised_for_producttype(self):
+    def test_external_exception_shows_an_error_for_producttype(self):
         service = Service.objects.get()
         service.header_value = "wrong"
         service.save()
@@ -322,14 +320,17 @@ class ProductValidationAdminTests(OFVCRMixin, WebTest):
 
         form_response = form.submit()
 
+        form_errors = form_response.context["adminform"].errors
+
         self.assertEqual(200, form_response.status_code)
-        self.assertContains(
-            form_response,  # pyright: ignore[reportArgumentType]
-            _(
-                "There was an unknown problem retrieving the producttype from Open "
-                "Product. Please check the service configuration."
-            ),
-            html=True,
+        self.assertEqual(
+            form_errors,
+            {
+                "producttype_uuid": [
+                    "There was an unknown problem retrieving the product type from Open "
+                    "Product. Please check the service configuration."
+                ]
+            },
         )
 
     def test_create_external_product_without_producttype_uuid(self):
@@ -547,114 +548,3 @@ class ProductValidationAdminTests(OFVCRMixin, WebTest):
 
             self.assertContains(response, external_product.name, html=True)  # pyright: ignore[reportArgumentType]
             self.assertNotContains(response, local_product.name, html=True)  # pyright: ignore[reportArgumentType]
-
-
-@disable_admin_mfa()
-class ProducctypeChoicesViewTests(OFVCRMixin, WebTest):
-    @classmethod
-    def setUpTestData(cls):
-        super().setUpTestData()
-
-        cls.opt_service = OpenProductServiceFactory.create(for_test_docker_compose=True)
-        cls.config = ProductConfiguration.get_solo()
-        cls.config.open_product_service = cls.opt_service
-        cls.config.save()
-
-    def setUp(self):
-        super().setUp()
-
-        self.addCleanup(ProductConfiguration.clear_cache)
-
-    def test_anonymous_user_does_not_have_access(self):
-        response = self.app.get(reverse("admin:products_producttype_choices"))
-        expected_redirect = furl(reverse("admin:login")).set(
-            {"next": str(reverse("admin:products_producttype_choices"))}
-        )
-
-        self.assertRedirects(response, str(expected_redirect), target_status_code=302)
-
-    def test_user_without_permissions(self):
-        user = StaffUserFactory.create()
-        self.app.get(
-            reverse("admin:products_producttype_choices"), user=user, status=403
-        )
-
-    def test_view_returns_expected_data(self):
-        user = StaffUserFactory.create(
-            user_permissions=["products.add_product", "products.change_product"]
-        )
-        response = self.app.get(
-            reverse("admin:products_producttype_choices"), user=user
-        )
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(
-            response.json,
-            {
-                "results": [
-                    {
-                        "value": "5d42a943-065a-46e7-8f17-54a5edbc88eb",
-                        "label": "Identiteitskaart",
-                    },
-                    {
-                        "value": "9903945d-b639-49da-85ed-7305817f47ad",
-                        "label": "Parkeervergunning",
-                    },
-                ],
-                "errors": [],
-            },
-        )
-
-    def test_view_returns_expected_data_after_filters_applied(self):
-        user = StaffUserFactory.create(
-            user_permissions=["products.add_product", "products.change_product"]
-        )
-        url = furl(reverse("admin:products_producttype_choices")).set(
-            {"naam__icontains": "rkee", "gepubliceerd": False}
-        )
-        response = self.app.get(url, user=user)
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(
-            response.json,
-            {
-                "results": [
-                    {
-                        "value": "9903945d-b639-49da-85ed-7305817f47ad",
-                        "label": "Parkeervergunning",
-                    },
-                ],
-                "errors": [],
-            },
-        )
-
-    def test_view_returns_client_errors(self):
-        service = Service.objects.get()
-        service.header_value = "wrong"
-        service.save()
-
-        self.config.open_product_service = service  # pyright: ignore[reportAttributeAccessIssue]
-        self.config.save()
-
-        user = StaffUserFactory.create(
-            user_permissions=["products.add_product", "products.change_product"]
-        )
-        url = furl(reverse("admin:products_producttype_choices")).set(
-            {"naam__icontains": "rkee", "gepubliceerd": False}
-        )
-        response = self.app.get(url, user=user)
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(
-            response.json,
-            {
-                "results": [],
-                "errors": [
-                    _(
-                        "There was an unknown problem retrieving the "
-                        "producttype from Open Product. Please check the "
-                        "service configuration."
-                    )
-                ],
-            },
-        )

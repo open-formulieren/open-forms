@@ -9,7 +9,7 @@ import './design_token_values';
 import setE2EMarker from './e2e-marker';
 import './form-category';
 import {FormCreationForm} from './form_design/form-creation-form';
-import {ProducttypeForm} from './form_design/products/ProducttypeForm';
+import {ProductTypeField} from './form_design/products/ProductTypeField';
 import FormVersionsTable from './form_versions/FormVersionsTable';
 import './plugin_configuration';
 
@@ -70,26 +70,28 @@ const mountSessionStatus = wrapperProps => {
 };
 
 const mountProductTypeSelectField = wrapperProps => {
-  const producttypeSelectNodes = document.getElementsByClassName('producttype-select-widget');
-  if (!producttypeSelectNodes.length) return;
+  const productTypeSelectNodes = document.querySelectorAll(
+    '.flex-container .product-type-select-widget'
+  );
+  if (!productTypeSelectNodes.length) return;
 
-  for (const producttypeSelectNode of producttypeSelectNodes) {
-    const {name, value, externalproductdisabled, apiurl} = producttypeSelectNode.dataset;
-    const root = createRoot(producttypeSelectNode);
+  for (const productTypeSelectNode of productTypeSelectNodes) {
+    const {name, value, externalProductDisabled, apiUrl} = productTypeSelectNode.dataset;
+    const root = createRoot(productTypeSelectNode);
 
-    ReactModal.setAppElement(producttypeSelectNode);
+    ReactModal.setAppElement(productTypeSelectNode);
 
     root.render(
       <AppWrapper {...wrapperProps}>
-        <ProducttypeForm
+        <ProductTypeField
           name={name}
           value={value}
           externalProductDisabled={
-            typeof externalproductdisabled === 'string'
-              ? String(externalproductdisabled).trim().toLowerCase() === 'true'
+            typeof externalProductDisabled === 'string'
+              ? String(externalProductDisabled).trim().toLowerCase() === 'true'
               : true
           }
-          producttypeApiUrl={apiurl}
+          productTypeApiUrl={apiUrl}
         />
       </AppWrapper>
     );

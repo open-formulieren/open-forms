@@ -61,10 +61,11 @@ interactions:
       Content-Length:
       - '5024'
       Content-Security-Policy:
-      - 'font-src ''self'' fonts.gstatic.com; worker-src ''self'' blob:; img-src ''self''
-        data: cdn.redoc.ly; frame-ancestors ''none''; frame-src ''self''; object-src
-        ''none''; base-uri ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
-        script-src ''self'' ''unsafe-inline''; form-action ''self''; default-src ''self'''
+      - 'worker-src ''self'' blob:; img-src ''self'' data: cdn.redoc.ly; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-src ''self''; object-src
+        ''none''; script-src ''self'' ''unsafe-inline''; base-uri ''self''; form-action
+        ''self''; frame-ancestors ''none''; default-src ''self''; font-src ''self''
+        fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -117,7 +118,7 @@ interactions:
         volutpat molestie\\. Mauris dapibus ex vel turpis condimentum\\, non rhoncus
         nulla hendrerit\\. Mauris ipsum odio\\, dapibus quis rutrum nec\\, sollicitudin
         ac sapien\\. Praesent gravida est ipsum\\, a commodo risus vulputate eu\\.
-        Quisque sollicitudin ex in leo fermentum aliquet\\.","taal":"nl","externe_codes":[{"naam":"ISO","code":"345"}],"parameters":[{"naam":"doelgroep","waarde":"inwoners"}],"verbruiksobject_schema":null,"dataobject_schema":{"naam":"Identiteitskaart-data","schema":{"type":"object","title":"identiteitskaart-data","required":["woonplaats","gemeente","documentnummer"],"properties":{"gemeente":{"type":"string"},"woonplaats":{"type":"string"},"documentnummer":{"type":"string"}},"additionalProperties":false}},"gepubliceerd":false,"publicatie_start_datum":null,"publicatie_eind_datum":null,"aanmaak_datum":"2025-05-06T16:09:07.040000+02:00","update_datum":"2026-12-09T11:15:55.419129+01:00","code":"IDENKAA","toegestane_statussen":["gereed","actief","ingetrokken","geweigerd","verlopen"],"subtypen":[],"keywords":["documenten"],"interne_opmerkingen":"Lorem
+        Quisque sollicitudin ex in leo fermentum aliquet\\.","taal":"nl","externe_codes":[{"naam":"ISO","code":"345"}],"parameters":[{"naam":"doelgroep","waarde":"inwoners"}],"verbruiksobject_schema":null,"dataobject_schema":{"naam":"Identiteitskaart-data","schema":{"type":"object","title":"identiteitskaart-data","required":["woonplaats","gemeente","documentnummer"],"properties":{"gemeente":{"type":"string"},"woonplaats":{"type":"string"},"documentnummer":{"type":"string"}},"additionalProperties":false}},"gepubliceerd":false,"publicatie_start_datum":null,"publicatie_eind_datum":null,"aanmaak_datum":"2025-05-06T16:09:07.040000+02:00","update_datum":"2025-05-06T16:12:26.010000+02:00","code":"IDENKAA","toegestane_statussen":["gereed","actief","ingetrokken","geweigerd","verlopen"],"subtypen":[],"keywords":["documenten"],"interne_opmerkingen":"Lorem
         ipsum dolor sit amet\\, consectetur adipiscing elit\\. Vestibulum porttitor
         pulvinar magna\\, at maximus diam maximus ut\\. Pellentesque facilisis bibendum
         felis et mollis\\. Mauris at augue ligula\\. Mauris viverra tempor eros\\,
@@ -137,10 +138,11 @@ interactions:
       Content-Length:
       - '4121'
       Content-Security-Policy:
-      - 'font-src ''self'' fonts.gstatic.com; worker-src ''self'' blob:; img-src ''self''
-        data: cdn.redoc.ly; frame-ancestors ''none''; frame-src ''self''; object-src
-        ''none''; base-uri ''self''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
-        script-src ''self'' ''unsafe-inline''; form-action ''self''; default-src ''self'''
+      - 'worker-src ''self'' blob:; img-src ''self'' data: cdn.redoc.ly; style-src
+        ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-src ''self''; object-src
+        ''none''; script-src ''self'' ''unsafe-inline''; base-uri ''self''; form-action
+        ''self''; frame-ancestors ''none''; default-src ''self''; font-src ''self''
+        fonts.gstatic.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
