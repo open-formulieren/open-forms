@@ -6,7 +6,7 @@ from copy import deepcopy
 from typing import Literal
 from unittest.mock import MagicMock, patch
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, tag
 
 from hypothesis import given, strategies as st
 
@@ -333,6 +333,37 @@ class ComponentTranslationTests(SimpleTestCase):
         self.assertEqual(component["faqItems"][0]["label"], "Label")
         self.assertEqual(component["faqItems"][0]["content"], "Content")
         self.assertNotIn("translations", component["faqItems"][0]["openForms"])
+
+    @tag("gh-6970")
+    def test_faq_translations_multiple_calls(self):
+        component = {
+            "type": "textfield",
+            "key": "textfield",
+            "label": "Label",
+            "description": "Description",
+            "faqItems": [
+                {
+                    "label": "Label",
+                    "content": "Content",
+                    "openForms": {
+                        "translations": {
+                            "en": {
+                                "label": "Label in english",
+                                "content": "Content in english",
+                            }
+                        }
+                    },
+                }
+            ],
+        }
+
+        # The component definition is mutated, so ensure multiple calls do not cause
+        # a crash.
+        for _ in range(2):
+            register.localize_component(component, "en", enabled=True)
+            self.assertEqual(component["faqItems"][0]["label"], "Label in english")
+            self.assertEqual(component["faqItems"][0]["content"], "Content in english")
+            self.assertNotIn("translations", component["faqItems"][0]["openForms"])
 
 
 class TextFieldTranslationTests(SimpleTestCase):
