@@ -1,12 +1,20 @@
 interactions:
 - request:
     body: null
-    headers: {}
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, br
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8005/klantinteracties/api/v1/partijen?partijIdentificator__codeSoortObjectId=bsn&partijIdentificator__codeRegister=brp&partijIdentificator__codeObjecttype=natuurlijk_persoon&partijIdentificator__objectId=108915864
   response:
     body:
-      string: '{"count":1,"next":null,"previous":null,"results":[{"uuid":"100e55b3-888f-41a7-a31f-45cd9339e1bb","url":"http://localhost:8005/klantinteracties/api/v1/partijen/100e55b3-888f-41a7-a31f-45cd9339e1bb","nummer":"0000000004","interneNotitie":"","betrokkenen":[{"uuid":"430760ec-98f3-45a0-97ef-03dc53df9b2d","url":"http://localhost:8005/klantinteracties/api/v1/betrokkenen/430760ec-98f3-45a0-97ef-03dc53df9b2d"}],"categorieRelaties":[],"digitaleAdressen":[{"uuid":"ba4bcd7b-76ef-4986-8a83-91ca24b89ea6","url":"http://localhost:8005/klantinteracties/api/v1/digitaleadressen/ba4bcd7b-76ef-4986-8a83-91ca24b89ea6"}],"voorkeursDigitaalAdres":null,"vertegenwoordigden":[],"rekeningnummers":[],"voorkeursRekeningnummer":null,"partijIdentificatoren":[{"uuid":"ecfcaab7-c186-4076-a6c4-594f3e9e0ac0","url":"http://localhost:8005/klantinteracties/api/v1/partij-identificatoren/ecfcaab7-c186-4076-a6c4-594f3e9e0ac0","identificeerdePartij":{"uuid":"100e55b3-888f-41a7-a31f-45cd9339e1bb","url":"http://localhost:8005/klantinteracties/api/v1/partijen/100e55b3-888f-41a7-a31f-45cd9339e1bb"},"anderePartijIdentificator":"","partijIdentificator":{"codeObjecttype":"natuurlijk_persoon","codeSoortObjectId":"bsn","objectId":"108915864","codeRegister":"brp"},"subIdentificatorVan":null}],"soortPartij":"persoon","indicatieGeheimhouding":false,"voorkeurstaal":"nld","indicatieActief":true,"bezoekadres":{"nummeraanduidingId":"","straatnaam":"","huisnummer":null,"huisnummertoevoeging":"","postcode":"","stad":"","adresregel1":"","adresregel2":"","adresregel3":"","land":""},"correspondentieadres":{"nummeraanduidingId":"","straatnaam":"","huisnummer":null,"huisnummertoevoeging":"","postcode":"","stad":"","adresregel1":"","adresregel2":"","adresregel3":"","land":""},"partijIdentificatie":{"contactnaam":{"voorletters":"","voornaam":"","voorvoegselAchternaam":"","achternaam":""},"volledigeNaam":""},"_expand":{}}]}'
+      string: '{"count":1,"next":null,"previous":null,"results":[{"uuid":"a50e989a-9825-4f20-9964-1113e75a6151","url":"http://localhost:8005/klantinteracties/api/v1/partijen/a50e989a-9825-4f20-9964-1113e75a6151","nummer":"0000000004","interneNotitie":"","betrokkenen":[{"uuid":"5011ac7a-6245-4a7d-b081-23701ff97e4f","url":"http://localhost:8005/klantinteracties/api/v1/betrokkenen/5011ac7a-6245-4a7d-b081-23701ff97e4f"}],"categorieRelaties":[],"digitaleAdressen":[{"uuid":"42b9996c-3727-4649-97e9-e3abbd9883ab","url":"http://localhost:8005/klantinteracties/api/v1/digitaleadressen/42b9996c-3727-4649-97e9-e3abbd9883ab"}],"voorkeursDigitaalAdres":null,"vertegenwoordigden":[],"rekeningnummers":[],"voorkeursRekeningnummer":null,"partijIdentificatoren":[{"uuid":"35a59892-d6d3-4dc3-a65b-945640b9a5ff","url":"http://localhost:8005/klantinteracties/api/v1/partij-identificatoren/35a59892-d6d3-4dc3-a65b-945640b9a5ff","identificeerdePartij":{"uuid":"a50e989a-9825-4f20-9964-1113e75a6151","url":"http://localhost:8005/klantinteracties/api/v1/partijen/a50e989a-9825-4f20-9964-1113e75a6151"},"anderePartijIdentificator":"","partijIdentificator":{"codeObjecttype":"natuurlijk_persoon","codeSoortObjectId":"bsn","objectId":"108915864","codeRegister":"brp"},"subIdentificatorVan":null}],"soortPartij":"persoon","indicatieGeheimhouding":false,"voorkeurstaal":"nld","indicatieActief":true,"bezoekadres":{"nummeraanduidingId":"","straatnaam":"","huisnummer":null,"huisnummertoevoeging":"","postcode":"","stad":"","adresregel1":"","adresregel2":"","adresregel3":"","land":""},"correspondentieadres":{"nummeraanduidingId":"","straatnaam":"","huisnummer":null,"huisnummertoevoeging":"","postcode":"","stad":"","adresregel1":"","adresregel2":"","adresregel3":"","land":""},"partijIdentificatie":{"contactnaam":{"voorletters":"","voornaam":"","voorvoegselAchternaam":"","achternaam":""},"volledigeNaam":""},"_expand":{}}]}'
     headers:
       API-version:
       - 0.4.1
@@ -15,11 +23,11 @@ interactions:
       Content-Length:
       - '1888'
       Content-Security-Policy:
-      - 'base-uri ''self''; font-src ''self'' fonts.gstatic.com; form-action ''self'';
-        script-src ''self'' ''unsafe-inline''; img-src ''self'' data: cdn.redoc.ly;
-        style-src ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-ancestors
-        ''none''; object-src ''none''; frame-src ''self''; worker-src ''self'' blob:;
-        default-src ''self'''
+      - 'font-src ''self'' fonts.gstatic.com; img-src ''self'' data: cdn.redoc.ly;
+        worker-src ''self'' blob:; object-src ''none''; frame-src ''self''; base-uri
+        ''self''; form-action ''self''; default-src ''self''; script-src ''self''
+        ''unsafe-inline''; frame-ancestors ''none''; style-src ''self'' ''unsafe-inline''
+        fonts.googleapis.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -38,21 +46,29 @@ interactions:
 - request:
     body: '{"klantcontact": {"kanaal": "Webformulier", "onderwerp": "With profile",
       "taal": "nld", "vertrouwelijk": true}, "betrokkene": {"rol": "klant", "initiator":
-      true, "organisatienaam": "", "wasPartij": {"uuid": "100e55b3-888f-41a7-a31f-45cd9339e1bb"}},
+      true, "organisatienaam": "", "wasPartij": {"uuid": "a50e989a-9825-4f20-9964-1113e75a6151"}},
       "onderwerpobject": {"onderwerpobjectidentificator": {"objectId": "OF-12346",
       "codeObjecttype": "formulierinzending", "codeRegister": "Open Formulieren",
       "codeSoortObjectId": "public_registration_reference"}}}'
     headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, br
+      Connection:
+      - keep-alive
       Content-Length:
       - '457'
       Content-Type:
       - application/json
+      User-Agent:
+      - python-requests/2.34.2
     method: POST
     uri: http://localhost:8005/klantinteracties/api/v1/maak-klantcontact
   response:
     body:
-      string: '{"klantcontact":{"uuid":"e240714b-6920-41f4-8c6e-4311a9a06016","url":"http://localhost:8005/klantinteracties/api/v1/klantcontacten/e240714b-6920-41f4-8c6e-4311a9a06016","gingOverOnderwerpobjecten":[{"uuid":"3671d0bf-40e5-48d4-9c4b-ae8e9add09f8","url":"http://localhost:8005/klantinteracties/api/v1/onderwerpobjecten/3671d0bf-40e5-48d4-9c4b-ae8e9add09f8"}],"hadBetrokkenActoren":[],"omvatteBijlagen":[],"hadBetrokkenen":[{"uuid":"20897b58-c0a3-46ac-afef-5c49448923a1","url":"http://localhost:8005/klantinteracties/api/v1/betrokkenen/20897b58-c0a3-46ac-afef-5c49448923a1"}],"leiddeTotInterneTaken":[],"nummer":"0000000008","kanaal":"Webformulier","onderwerp":"With
-        profile","inhoud":"","indicatieContactGelukt":null,"taal":"nld","vertrouwelijk":true,"plaatsgevondenOp":"2026-10-02T10:16:54.113733Z"},"betrokkene":{"uuid":"20897b58-c0a3-46ac-afef-5c49448923a1","url":"http://localhost:8005/klantinteracties/api/v1/betrokkenen/20897b58-c0a3-46ac-afef-5c49448923a1","wasPartij":{"uuid":"100e55b3-888f-41a7-a31f-45cd9339e1bb","url":"http://localhost:8005/klantinteracties/api/v1/partijen/100e55b3-888f-41a7-a31f-45cd9339e1bb"},"hadKlantcontact":{"uuid":"e240714b-6920-41f4-8c6e-4311a9a06016","url":"http://localhost:8005/klantinteracties/api/v1/klantcontacten/e240714b-6920-41f4-8c6e-4311a9a06016"},"digitaleAdressen":[],"bezoekadres":{"nummeraanduidingId":"","straatnaam":"","huisnummer":null,"huisnummertoevoeging":"","postcode":"","stad":"","adresregel1":"","adresregel2":"","adresregel3":"","land":""},"correspondentieadres":{"nummeraanduidingId":"","straatnaam":"","huisnummer":null,"huisnummertoevoeging":"","postcode":"","stad":"","adresregel1":"","adresregel2":"","adresregel3":"","land":""},"contactnaam":{"voorletters":"","voornaam":"","voorvoegselAchternaam":"","achternaam":""},"volledigeNaam":"","rol":"klant","organisatienaam":"","initiator":true},"onderwerpobject":{"uuid":"3671d0bf-40e5-48d4-9c4b-ae8e9add09f8","url":"http://localhost:8005/klantinteracties/api/v1/onderwerpobjecten/3671d0bf-40e5-48d4-9c4b-ae8e9add09f8","klantcontact":{"uuid":"e240714b-6920-41f4-8c6e-4311a9a06016","url":"http://localhost:8005/klantinteracties/api/v1/klantcontacten/e240714b-6920-41f4-8c6e-4311a9a06016"},"wasKlantcontact":null,"onderwerpobjectidentificator":{"objectId":"OF-12346","codeObjecttype":"formulierinzending","codeRegister":"Open
+      string: '{"klantcontact":{"uuid":"67a331eb-7d00-47fd-8a2a-cb6973e33a67","url":"http://localhost:8005/klantinteracties/api/v1/klantcontacten/67a331eb-7d00-47fd-8a2a-cb6973e33a67","gingOverOnderwerpobjecten":[{"uuid":"bd605803-972b-4517-bf14-222e6b24c33d","url":"http://localhost:8005/klantinteracties/api/v1/onderwerpobjecten/bd605803-972b-4517-bf14-222e6b24c33d"}],"hadBetrokkenActoren":[],"omvatteBijlagen":[],"hadBetrokkenen":[{"uuid":"b0b7e053-341d-43fe-967d-fe963bfb4fb4","url":"http://localhost:8005/klantinteracties/api/v1/betrokkenen/b0b7e053-341d-43fe-967d-fe963bfb4fb4"}],"leiddeTotInterneTaken":[],"nummer":"0000000008","kanaal":"Webformulier","onderwerp":"With
+        profile","inhoud":"","indicatieContactGelukt":null,"taal":"nld","vertrouwelijk":true,"plaatsgevondenOp":"2026-12-21T17:18:49.359057Z"},"betrokkene":{"uuid":"b0b7e053-341d-43fe-967d-fe963bfb4fb4","url":"http://localhost:8005/klantinteracties/api/v1/betrokkenen/b0b7e053-341d-43fe-967d-fe963bfb4fb4","wasPartij":{"uuid":"a50e989a-9825-4f20-9964-1113e75a6151","url":"http://localhost:8005/klantinteracties/api/v1/partijen/a50e989a-9825-4f20-9964-1113e75a6151"},"hadKlantcontact":{"uuid":"67a331eb-7d00-47fd-8a2a-cb6973e33a67","url":"http://localhost:8005/klantinteracties/api/v1/klantcontacten/67a331eb-7d00-47fd-8a2a-cb6973e33a67"},"digitaleAdressen":[],"bezoekadres":{"nummeraanduidingId":"","straatnaam":"","huisnummer":null,"huisnummertoevoeging":"","postcode":"","stad":"","adresregel1":"","adresregel2":"","adresregel3":"","land":""},"correspondentieadres":{"nummeraanduidingId":"","straatnaam":"","huisnummer":null,"huisnummertoevoeging":"","postcode":"","stad":"","adresregel1":"","adresregel2":"","adresregel3":"","land":""},"contactnaam":{"voorletters":"","voornaam":"","voorvoegselAchternaam":"","achternaam":""},"volledigeNaam":"","rol":"klant","organisatienaam":"","initiator":true},"onderwerpobject":{"uuid":"bd605803-972b-4517-bf14-222e6b24c33d","url":"http://localhost:8005/klantinteracties/api/v1/onderwerpobjecten/bd605803-972b-4517-bf14-222e6b24c33d","klantcontact":{"uuid":"67a331eb-7d00-47fd-8a2a-cb6973e33a67","url":"http://localhost:8005/klantinteracties/api/v1/klantcontacten/67a331eb-7d00-47fd-8a2a-cb6973e33a67"},"wasKlantcontact":null,"onderwerpobjectidentificator":{"objectId":"OF-12346","codeObjecttype":"formulierinzending","codeRegister":"Open
         Formulieren","codeSoortObjectId":"public_registration_reference"}}}'
     headers:
       API-version:
@@ -62,11 +78,11 @@ interactions:
       Content-Length:
       - '2402'
       Content-Security-Policy:
-      - 'base-uri ''self''; font-src ''self'' fonts.gstatic.com; form-action ''self'';
-        script-src ''self'' ''unsafe-inline''; img-src ''self'' data: cdn.redoc.ly;
-        style-src ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-ancestors
-        ''none''; object-src ''none''; frame-src ''self''; worker-src ''self'' blob:;
-        default-src ''self'''
+      - 'font-src ''self'' fonts.gstatic.com; img-src ''self'' data: cdn.redoc.ly;
+        worker-src ''self'' blob:; object-src ''none''; frame-src ''self''; base-uri
+        ''self''; form-action ''self''; default-src ''self''; script-src ''self''
+        ''unsafe-inline''; frame-ancestors ''none''; style-src ''self'' ''unsafe-inline''
+        fonts.googleapis.com'
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
