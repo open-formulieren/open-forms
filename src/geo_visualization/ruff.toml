@@ -1,0 +1,7 @@
+extend = "../../pyproject.toml"
+
+[lint.flake8-tidy-imports]
+banned-module-level-imports = [
+    "idna", # IO hit
+    "weasyprint",  # IO hit
+]
