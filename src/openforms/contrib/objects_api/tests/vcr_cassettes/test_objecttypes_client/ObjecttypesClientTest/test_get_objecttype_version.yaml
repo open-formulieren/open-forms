@@ -9,7 +9,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8001/api/v2/objecttypes/8e46e0a5-b1b4-449b-b9e9-fa3cea655f48/versions/1
   response:
@@ -26,11 +26,11 @@ interactions:
       Content-Length:
       - '720'
       Content-Security-Policy:
-      - 'script-src ''self'' ''unsafe-inline''; default-src ''self''; style-src ''self''
-        ''unsafe-inline'' fonts.googleapis.com; form-action ''self''; frame-src ''self'';
-        img-src ''self'' data: cdn.redoc.ly; base-uri ''self''; object-src ''none'';
-        font-src ''self'' fonts.gstatic.com; frame-ancestors ''none''; worker-src
-        ''self'' blob:'
+      - 'img-src ''self'' data: cdn.redoc.ly; object-src ''none''; style-src ''self''
+        ''unsafe-inline'' fonts.googleapis.com; script-src ''self'' ''unsafe-inline'';
+        font-src ''self'' fonts.gstatic.com; frame-src ''self''; worker-src ''self''
+        blob:; default-src ''self''; base-uri ''self''; form-action ''self''; frame-ancestors
+        ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
