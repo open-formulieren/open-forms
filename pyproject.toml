@@ -1,4 +1,5 @@
 [project]
+name = "openforms"
 requires-python = "== 3.12"
 
 [tool.uv.pip]
@@ -117,6 +118,7 @@ section-order = [
 banned-module-level-imports = [
     "idna", # IO hit
     "weasyprint",  # IO hit
+    "geo_visualization",  # loads shapely -> loads numpy -> starts a lot of work threads
 ]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]

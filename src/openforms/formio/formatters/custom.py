@@ -8,7 +8,6 @@ from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 
-from geo_visualization import generate_map_image_with_geojson
 from openforms.api.geojson import LineStringGeometry, PointGeometry, PolygonGeometry
 from openforms.config.models import MapTileLayer
 from openforms.typing import StrOrPromise
@@ -43,6 +42,8 @@ type MapValue = PointGeometry | LineStringGeometry | PolygonGeometry
 
 class MapFormatter(FormatterBase):
     def format(self, component: MapComponent, value: MapValue) -> str:
+        from geo_visualization import generate_map_image_with_geojson
+
         # Will be an empty string if `value` was empty
         coordinates = ", ".join(str(x) for x in value.get("coordinates", []))
         overlays = component.get("overlays")
