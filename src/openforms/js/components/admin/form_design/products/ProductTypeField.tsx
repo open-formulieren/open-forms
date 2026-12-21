@@ -35,7 +35,7 @@ export const ProductTypeField: React.FC<ProductTypeFieldProps> = ({
 
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [productSource, setProductSource] = useState<ProductSource | undefined>(undefined);
-  const [productTypeData, updateProducttypeData] = useImmer<ProductTypeData>({
+  const [productTypeData, updateProductTypeData] = useImmer<ProductTypeData>({
     productTypeUuid: '',
     productTypeName: '',
   });
@@ -46,15 +46,14 @@ export const ProductTypeField: React.FC<ProductTypeFieldProps> = ({
   });
 
   const updateExternalProductTypeData = (productTypeUuid: string, productTypeName: string) =>
-    updateProducttypeData(draft => {
+    updateProductTypeData(draft => {
       draft.productTypeUuid = productTypeUuid;
       draft.productTypeName = productTypeName;
     });
 
   const clearServerFieldErrors = () => {
     // input fields
-    const fields = ['uuid', 'price', 'name', 'producttype_uuid'];
-    for (const field of fields) {
+    for (const field of INPUT_NAMES) {
       const row = document.querySelector(`.field-${field}`);
       if (!row) continue;
 
@@ -104,30 +103,20 @@ export const ProductTypeField: React.FC<ProductTypeFieldProps> = ({
       information: Editor | null;
     }
   ) => {
-    if (isExternal) {
-      // set auto populated fields to readonly
-      elements.name.readOnly = true;
-      elements.price.readOnly = true;
-      elements.information?.mode.set('readonly');
-      // add readonly style
-      elements.price.classList.add('field-readonly');
-      elements.name.classList.add('field-readonly');
-      elements.information?.getContainer().classList.add('field-readonly');
-    } else {
-      // reset readonly mode
-      elements.name.readOnly = false;
-      elements.price.readOnly = false;
-      elements.information?.mode.set('design');
-      // remove readonly style
-      elements.price.classList.remove('field-readonly');
-      elements.name.classList.remove('field-readonly');
-      elements.information?.getContainer().classList.remove('field-readonly');
-    }
+    // set autopopulated fields
+    elements.name.readOnly = isExternal;
+    elements.price.readOnly = isExternal;
+    elements.information?.mode.set(isExternal ? 'readonly' : 'design');
+    // toggle readonly style
+    elements.price.classList.toggle('field-readonly', isExternal);
+    elements.name.classList.toggle('field-readonly', isExternal);
+    elements.information?.getContainer().classList.toggle('field-readonly', isExternal);
   };
 
   const resetLocalProductFields = () => {
     clearServerFieldErrors();
     updateExternalProductTypeData('', '');
+    setProductSource('local');
 
     const elements = getFormElements();
 
@@ -139,15 +128,7 @@ export const ProductTypeField: React.FC<ProductTypeFieldProps> = ({
     elements.price.value = '';
     elements.information?.setContent('');
 
-    // reset readonly mode
-    elements.name.readOnly = false;
-    elements.price.readOnly = false;
-    elements.information?.mode.set('design');
-
-    // remove readonly style
-    elements.price.classList.remove('field-readonly');
-    elements.name.classList.remove('field-readonly');
-    elements.information?.getContainer().classList.remove('field-readonly');
+    setFieldsReadonly(false, elements);
   };
 
   useEffect(() => {

@@ -1,7 +1,7 @@
 import React from 'react';
 import {FormattedMessage} from 'react-intl';
 
-import {FilterGroup} from '@/components/admin/form_design/products/constants';
+import type {FilterGroup} from '@/components/admin/form_design/products/constants';
 import Fieldset from '@/components/admin/forms/Fieldset';
 
 interface FilterSectionProps {
