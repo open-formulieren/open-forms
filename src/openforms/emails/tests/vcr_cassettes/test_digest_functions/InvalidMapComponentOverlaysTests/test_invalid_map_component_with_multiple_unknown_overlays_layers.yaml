@@ -9,7 +9,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: https://service.pdok.nl/bzk/bro-grondwaterspiegeldiepte/wms/v2_0?request=GetCapabilities&service=WMS
   response:
@@ -61,7 +61,7 @@ interactions:
         CRS=\"EPSG:3857\" minx=\"281318\" miny=\"6.48322e+06\" maxx=\"820873\" maxy=\"7.50311e+06\"/>\n\t\t\t<BoundingBox
         CRS=\"EPSG:4258\" minx=\"50.2129\" miny=\"2.52713\" maxx=\"55.7212\" maxy=\"7.37403\"/>\n\t\t\t<BoundingBox
         CRS=\"EPSG:4326\" minx=\"50.2129\" miny=\"2.52713\" maxx=\"55.7212\" maxy=\"7.37403\"/>\n\t\t\t<BoundingBox
-        CRS=\"CRS:84\" minx=\"2.52713\" miny=\"50.2129\" maxx=\"7.37403\" maxy=\"55.7212\"/>\n\t\t\t<Layer
+        CRS=\"CRS:84\" minx=\"2.52713\" miny=\"50.2129\" maxx=\"7.37403\" maxy=\"55.7212\"/>\n\t\t\t<MaxScaleDenominator>1.5e+07</MaxScaleDenominator>\n\t\t\t<Layer
         queryable=\"1\">\n\t\t\t\t<Name>bro-grondwaterspiegeldieptemetingen</Name>\n\t\t\t\t<Title>BRO
         Grondwaterspiegeldieptemetingen</Title>\n\t\t\t\t<Abstract>Om het model voor
         de fluctuatie van de grondwaterspiegeldiepte te genereren worden in het voorjaar
@@ -94,7 +94,7 @@ interactions:
         type=\"TC211\">\n\t\t\t\t\t<Format>text/plain</Format>\n\t\t\t\t\t<OnlineResource
         xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&amp;version=2.0.2&amp;request=GetRecordById&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;id=b756dabe-a331-42cd-b45e-f61828ee4534\"/>\n\t\t\t\t</MetadataURL>\n\t\t\t\t<Style>\n\t\t\t\t\t<Name>observations</Name>\n\t\t\t\t\t<Title>Observations</Title>\n\t\t\t\t\t<LegendURL
         width=\"78\" height=\"20\">\n\t\t\t\t\t\t<Format>image/png</Format>\n\t\t\t\t\t\t<OnlineResource
-        xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://service.pdok.nl/tno/bro-model-grondwaterspiegeldiepte/wms/v2_0/legend/bro-grondwaterspiegeldieptemetingen/observations.png\"/>\n\t\t\t\t\t</LegendURL>\n\t\t\t\t</Style>\n\t\t\t</Layer>\n\t\t\t<Layer
+        xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://service.pdok.nl/tno/bro-model-grondwaterspiegeldiepte/wms/v2_0/legend/bro-grondwaterspiegeldieptemetingen/observations.png\"/>\n\t\t\t\t\t</LegendURL>\n\t\t\t\t</Style>\n\t\t\t\t<MaxScaleDenominator>1.5e+07</MaxScaleDenominator>\n\t\t\t</Layer>\n\t\t\t<Layer
         queryable=\"1\">\n\t\t\t\t<Name>bro-grondwaterspiegeldieptemetingen-GHG</Name>\n\t\t\t\t<Title>BRO
         Grondwaterspiegeldiepte GHG</Title>\n\t\t\t\t<Abstract>Het grondwaterspiegeldieptemodel
         maakt deel uit van de Basisregistratieondergrond (BRO). Het bestaat uit een
@@ -118,7 +118,7 @@ interactions:
         type=\"TC211\">\n\t\t\t\t\t<Format>text/plain</Format>\n\t\t\t\t\t<OnlineResource
         xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&amp;version=2.0.2&amp;request=GetRecordById&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;id=b756dabe-a331-42cd-b45e-f61828ee4534\"/>\n\t\t\t\t</MetadataURL>\n\t\t\t\t<Style>\n\t\t\t\t\t<Name>mediaan</Name>\n\t\t\t\t\t<Title>GHG
         Mediaan</Title>\n\t\t\t\t\t<LegendURL width=\"78\" height=\"20\">\n\t\t\t\t\t\t<Format>image/png</Format>\n\t\t\t\t\t\t<OnlineResource
-        xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://service.pdok.nl/tno/bro-model-grondwaterspiegeldiepte/wms/v2_0/legend/bro-grondwaterspiegeldieptemetingen-GHG/mediaan.png\"/>\n\t\t\t\t\t</LegendURL>\n\t\t\t\t</Style>\n\t\t\t</Layer>\n\t\t\t<Layer
+        xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://service.pdok.nl/tno/bro-model-grondwaterspiegeldiepte/wms/v2_0/legend/bro-grondwaterspiegeldieptemetingen-GHG/mediaan.png\"/>\n\t\t\t\t\t</LegendURL>\n\t\t\t\t</Style>\n\t\t\t\t<MaxScaleDenominator>1.5e+07</MaxScaleDenominator>\n\t\t\t</Layer>\n\t\t\t<Layer
         queryable=\"1\">\n\t\t\t\t<Name>bro-grondwaterspiegeldieptemetingen-GLG</Name>\n\t\t\t\t<Title>BRO
         Grondwaterspiegeldiepte GLG</Title>\n\t\t\t\t<Abstract>Het grondwaterspiegeldieptemodel
         maakt deel uit van de Basisregistratieondergrond (BRO). Het bestaat uit een
@@ -142,7 +142,7 @@ interactions:
         type=\"TC211\">\n\t\t\t\t\t<Format>text/plain</Format>\n\t\t\t\t\t<OnlineResource
         xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&amp;version=2.0.2&amp;request=GetRecordById&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;id=b756dabe-a331-42cd-b45e-f61828ee4534\"/>\n\t\t\t\t</MetadataURL>\n\t\t\t\t<Style>\n\t\t\t\t\t<Name>mediaan</Name>\n\t\t\t\t\t<Title>GLG
         Mediaan</Title>\n\t\t\t\t\t<LegendURL width=\"78\" height=\"20\">\n\t\t\t\t\t\t<Format>image/png</Format>\n\t\t\t\t\t\t<OnlineResource
-        xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://service.pdok.nl/tno/bro-model-grondwaterspiegeldiepte/wms/v2_0/legend/bro-grondwaterspiegeldieptemetingen-GLG/mediaan.png\"/>\n\t\t\t\t\t</LegendURL>\n\t\t\t\t</Style>\n\t\t\t</Layer>\n\t\t\t<Layer
+        xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://service.pdok.nl/tno/bro-model-grondwaterspiegeldiepte/wms/v2_0/legend/bro-grondwaterspiegeldieptemetingen-GLG/mediaan.png\"/>\n\t\t\t\t\t</LegendURL>\n\t\t\t\t</Style>\n\t\t\t\t<MaxScaleDenominator>1.5e+07</MaxScaleDenominator>\n\t\t\t</Layer>\n\t\t\t<Layer
         queryable=\"1\">\n\t\t\t\t<Name>bro-grondwaterspiegeldieptemetingen-GVG</Name>\n\t\t\t\t<Title>BRO
         Grondwaterspiegeldiepte GVG</Title>\n\t\t\t\t<Abstract>Het grondwaterspiegeldieptemodel
         maakt deel uit van de Basisregistratieondergrond (BRO). Het bestaat uit een
@@ -168,7 +168,7 @@ interactions:
         type=\"TC211\">\n\t\t\t\t\t<Format>text/plain</Format>\n\t\t\t\t\t<OnlineResource
         xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&amp;version=2.0.2&amp;request=GetRecordById&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;id=b756dabe-a331-42cd-b45e-f61828ee4534\"/>\n\t\t\t\t</MetadataURL>\n\t\t\t\t<Style>\n\t\t\t\t\t<Name>mediaan</Name>\n\t\t\t\t\t<Title>GVG
         Mediaan</Title>\n\t\t\t\t\t<LegendURL width=\"78\" height=\"20\">\n\t\t\t\t\t\t<Format>image/png</Format>\n\t\t\t\t\t\t<OnlineResource
-        xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://service.pdok.nl/tno/bro-model-grondwaterspiegeldiepte/wms/v2_0/legend/bro-grondwaterspiegeldieptemetingen-GVG/mediaan.png\"/>\n\t\t\t\t\t</LegendURL>\n\t\t\t\t</Style>\n\t\t\t</Layer>\n\t\t\t<Layer
+        xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://service.pdok.nl/tno/bro-model-grondwaterspiegeldiepte/wms/v2_0/legend/bro-grondwaterspiegeldieptemetingen-GVG/mediaan.png\"/>\n\t\t\t\t\t</LegendURL>\n\t\t\t\t</Style>\n\t\t\t\t<MaxScaleDenominator>1.5e+07</MaxScaleDenominator>\n\t\t\t</Layer>\n\t\t\t<Layer
         queryable=\"1\">\n\t\t\t\t<Name>bro-grondwaterspiegeldieptemetingen-GT</Name>\n\t\t\t\t<Title>BRO
         Grondwaterspiegeldiepte Grondwatertrappen Gt</Title>\n\t\t\t\t<Abstract>Het
         grondwaterspiegeldieptemodel maakt deel uit van de Basisregistratieondergrond
@@ -198,7 +198,7 @@ interactions:
         type=\"TC211\">\n\t\t\t\t\t<Format>text/plain</Format>\n\t\t\t\t\t<OnlineResource
         xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&amp;version=2.0.2&amp;request=GetRecordById&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;id=b756dabe-a331-42cd-b45e-f61828ee4534\"/>\n\t\t\t\t</MetadataURL>\n\t\t\t\t<Style>\n\t\t\t\t\t<Name>gt-mediane-gxg</Name>\n\t\t\t\t\t<Title>GT
         Mediane GXG</Title>\n\t\t\t\t\t<LegendURL width=\"78\" height=\"20\">\n\t\t\t\t\t\t<Format>image/png</Format>\n\t\t\t\t\t\t<OnlineResource
-        xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://service.pdok.nl/tno/bro-model-grondwaterspiegeldiepte/wms/v2_0/legend/bro-grondwaterspiegeldieptemetingen-GT/gt-mediane-gxg.png\"/>\n\t\t\t\t\t</LegendURL>\n\t\t\t\t</Style>\n\t\t\t</Layer>\n\t\t\t<Layer
+        xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://service.pdok.nl/tno/bro-model-grondwaterspiegeldiepte/wms/v2_0/legend/bro-grondwaterspiegeldieptemetingen-GT/gt-mediane-gxg.png\"/>\n\t\t\t\t\t</LegendURL>\n\t\t\t\t</Style>\n\t\t\t\t<MaxScaleDenominator>1.5e+07</MaxScaleDenominator>\n\t\t\t</Layer>\n\t\t\t<Layer
         queryable=\"1\">\n\t\t\t\t<Name>bro-grondwaterspiegeldiepte-modeldocumentatie</Name>\n\t\t\t\t<Title>BRO
         Grondwaterspiegeldiepte modeldocumentatie</Title>\n\t\t\t\t<Abstract>Voor
         de realisatie van het grondwaterspiegeldieptemodel wordt een onderscheid gemaakt
@@ -222,7 +222,7 @@ interactions:
         type=\"TC211\">\n\t\t\t\t\t<Format>text/plain</Format>\n\t\t\t\t\t<OnlineResource
         xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&amp;version=2.0.2&amp;request=GetRecordById&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;id=b756dabe-a331-42cd-b45e-f61828ee4534\"/>\n\t\t\t\t</MetadataURL>\n\t\t\t\t<Style>\n\t\t\t\t\t<Name>references</Name>\n\t\t\t\t\t<Title>References</Title>\n\t\t\t\t\t<LegendURL
         width=\"78\" height=\"20\">\n\t\t\t\t\t\t<Format>image/png</Format>\n\t\t\t\t\t\t<OnlineResource
-        xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://service.pdok.nl/tno/bro-model-grondwaterspiegeldiepte/wms/v2_0/legend/bro-grondwaterspiegeldiepte-modeldocumentatie/references.png\"/>\n\t\t\t\t\t</LegendURL>\n\t\t\t\t</Style>\n\t\t\t</Layer>\n\t\t</Layer>\n\t</Capability>\n</WMS_Capabilities>"
+        xmlns:xlink=\"http://www.w3.org/1999/xlink\" xlink:type=\"simple\" xlink:href=\"https://service.pdok.nl/tno/bro-model-grondwaterspiegeldiepte/wms/v2_0/legend/bro-grondwaterspiegeldiepte-modeldocumentatie/references.png\"/>\n\t\t\t\t\t</LegendURL>\n\t\t\t\t</Style>\n\t\t\t\t<MaxScaleDenominator>1.5e+07</MaxScaleDenominator>\n\t\t\t</Layer>\n\t\t</Layer>\n\t</Capability>\n</WMS_Capabilities>"
     headers:
       Accept-Ranges:
       - bytes
@@ -235,11 +235,11 @@ interactions:
       Cache-Control:
       - public, max-age=3600, no-transform
       Content-Length:
-      - '28451'
+      - '28835'
       Content-Type:
       - text/xml; charset=UTF-8
       Date:
-      - Thu, 20 Aug 2026 10:44:47 GMT
+      - Mon, 21 Dec 2026 17:34:13 GMT
       Referrer-Policy:
       - origin
       Strict-Transport-Security:
