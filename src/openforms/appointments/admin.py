@@ -1,4 +1,5 @@
 from copy import copy
+from typing import assert_never
 
 from django.contrib import admin
 from django.contrib.admin.widgets import AdminTextInputWidget
@@ -9,6 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from solo.admin import SingletonModelAdmin
 
 from openforms.admin.decorators import suppress_requests_errors
+from openforms.appointments.exceptions import NoServiceConfiguredException
 
 from .base import BasePlugin
 from .constants import AppointmentDetailsStatus
@@ -34,18 +36,29 @@ class AppointmentsConfigAdmin(PluginFieldMixin, SingletonModelAdmin):
         if db_field.name == "limit_to_location":
             try:
                 plugin = get_plugin()
-            except ValueError:
+                locations = plugin.get_locations()
+            except (ValueError, NoServiceConfiguredException) as exc:
+                placeholder_message = ""
+                match exc:
+                    case ValueError():
+                        placeholder_message = _("Please configure the plugin first")
+                    case NoServiceConfiguredException():
+                        placeholder_message = _(
+                            "Missing service configuration for this plugin"
+                        )
+                    case _:  # pragma: no cover
+                        assert_never(exc)
+
                 return super().formfield_for_dbfield(
                     db_field,
                     request,
                     disabled=True,
                     widget=AdminTextInputWidget(
-                        attrs={"placeholder": _("Please configure the plugin first")}
+                        attrs={"placeholder": placeholder_message}
                     ),
                     **kwargs,
                 )
 
-            locations = plugin.get_locations()
             field_copy = copy(db_field)
             field_copy.choices = [
                 (location.identifier, location.name) for location in locations
