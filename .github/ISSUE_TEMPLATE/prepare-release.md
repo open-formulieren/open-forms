@@ -57,7 +57,7 @@ assignees: sergei-maertens
 
   - Forms
 
-    - [ ] `openforms.forms.tests.test_import_export`
+    - [ ] `openforms.forms.tests.import_export`
     - [ ] `openforms.forms.tests.test_json_schema.GenerateJsonSchemaReferenceListsTests`
     - [ ] `openforms.forms.tests.test_api_forms.FormsProductDetailsAPITests`
 
