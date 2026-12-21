@@ -14,7 +14,11 @@ from zgw_consumers.models import Service
 from of_datetime_utils import TIMEZONE_AMS
 from openforms.contrib.client import LoggingClient
 
-from .exceptions import GracefulJccRestException, JccRestException
+from .exceptions import (
+    GracefulJccRestException,
+    JccRestException,
+    NoJccRestServiceConfigured,
+)
 from .models import JccRestConfig
 from .types import (
     Activity,
@@ -28,10 +32,6 @@ from .types import (
 )
 
 logger = structlog.stdlib.get_logger(__name__)
-
-
-class NoServiceConfigured(RuntimeError):
-    pass
 
 
 @contextmanager
@@ -261,6 +261,6 @@ def JccRestClient() -> Client:
     """
     config = JccRestConfig.get_solo()
     if (service := config.service) is None:
-        raise NoServiceConfigured("No Jcc Rest service defined, aborting.")
+        raise NoJccRestServiceConfigured("No Jcc Rest service defined, aborting.")
     assert isinstance(service, Service)
     return build_client(service, client_factory=Client)

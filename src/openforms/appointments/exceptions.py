@@ -4,6 +4,10 @@ from rest_framework import status
 from rest_framework.exceptions import APIException
 
 
+class NoServiceConfiguredException(RuntimeError):
+    pass
+
+
 class AppointmentException(Exception):
     pass
 
