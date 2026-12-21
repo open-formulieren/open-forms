@@ -11,7 +11,7 @@ interactions:
       Content-Type:
       - application/hal+json
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
       apikey:
       - l7xx1f2691f2520d487b902f4e0b57a0b197
     method: GET
@@ -35,7 +35,7 @@ interactions:
       Content-Type:
       - application/hal+json
       Date:
-      - Thu, 20 Aug 2026 10:30:37 GMT
+      - Mon, 21 Dec 2026 17:26:09 GMT
       Feature-Policy:
       - '''none'''
       Keep-Alive:
