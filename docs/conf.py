@@ -135,6 +135,7 @@ linkcheck_ignore = [
     r"https://storybook\.js\.org.*",  # frequently times out despite being available
     r"https://content-security-policy\.com.*",  # frequently times out despite being available
     r"https://vng\.nl/wmebv",  # seems to be blocked for Github actions :(
+    r"https://petstore\.swagger\.io/",  # 403 for GitHub Actions runners
 ]
 
 linkcheck_anchors_ignore_for_url = [
