@@ -100,7 +100,7 @@ jobs:
         working-directory: ./storybook-static
 
       - name: Publish to Chromatic
-        uses: chromaui/action@2f0d984e54aea2fabf88b41e3e0da424af44ede6 # v18.16.0
+        uses: chromaui/action@eebcb78905f6b78acdca530daa021bce5502cb90 # v18.19.1
         if: github.event.pull_request.draft == false || github.event.push
         with:
           autoAcceptChanges: main
