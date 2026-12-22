@@ -11,19 +11,19 @@ interactions:
       Content-Type:
       - application/hal+json
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: https://api.brk.kadaster.nl/esd-eto-apikey/bevragen/v2/kadastraalonroerendezaken?postcode=1234AB&huisnummer=1
   response:
     body:
-      string: '{"_links":{"self":{"href":"/kadastraalonroerendezaken?postcode=1234AB&huisnummer=1"}},"_embedded":{}}'
+      string: '{"_embedded":{},"_links":{"self":{"href":"/kadastraalonroerendezaken?postcode=1234AB&huisnummer=1"}}}'
     headers:
       Access-Control-Allow-Credentials:
       - 'true'
       Access-Control-Allow-Origin:
       - ''
       Api-Version:
-      - 2.0.0
+      - 2.0.1
       Connection:
       - keep-alive
       Content-Security-Policy:
@@ -34,7 +34,7 @@ interactions:
       Content-Type:
       - application/hal+json
       Date:
-      - Thu, 20 Aug 2026 14:22:05 GMT
+      - Tue, 22 Dec 2026 06:40:35 GMT
       Keep-Alive:
       - timeout=60
       Referrer-Policy:

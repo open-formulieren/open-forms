@@ -11,20 +11,20 @@ interactions:
       Content-Type:
       - application/hal+json
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: https://api.brk.kadaster.nl/esd-eto-apikey/bevragen/v2/kadastraalonroerendezaken/dummy/zakelijkgerechtigden
   response:
     body:
-      string: '{"type":"https://docs.microsoft.com/en-us/dotnet/api/system.net.httpstatuscode?#System_Net_HttpStatusCode_NotFound","title":"Opgevraagde
-        resource bestaat niet.","status":404,"detail":"Not Found","instance":"/kadastraalonroerendezaken/dummy/zakelijkgerechtigden","code":"notFound"}'
+      string: '{"code":"notFound","detail":"Not Found","instance":"/kadastraalonroerendezaken/dummy/zakelijkgerechtigden","status":404,"title":"Opgevraagde
+        resource bestaat niet.","type":"https://docs.microsoft.com/en-us/dotnet/api/system.net.httpstatuscode?#System_Net_HttpStatusCode_NotFound"}'
     headers:
       Access-Control-Allow-Credentials:
       - 'true'
       Access-Control-Allow-Origin:
       - ''
       Api-Version:
-      - 2.0.0
+      - 2.0.1
       Connection:
       - keep-alive
       Content-Security-Policy:
@@ -35,7 +35,7 @@ interactions:
       Content-Type:
       - application/problem+json
       Date:
-      - Thu, 20 Aug 2026 14:19:38 GMT
+      - Tue, 22 Dec 2026 06:40:38 GMT
       Keep-Alive:
       - timeout=60
       Referrer-Policy:
