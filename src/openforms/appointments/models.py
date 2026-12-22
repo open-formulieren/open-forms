@@ -1,6 +1,7 @@
 from datetime import date
-from typing import TYPE_CHECKING, Any, TypeGuard
+from typing import TYPE_CHECKING, Any, TypeGuard, assert_never
 
+from django.core.exceptions import ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -10,8 +11,12 @@ from django.utils.translation import gettext_lazy as _
 
 from solo.models import SingletonModel
 
+from openforms.plugins.exceptions import InvalidPluginConfiguration
+
 from .constants import AppointmentDetailsStatus
+from .exceptions import NoServiceConfiguredException
 from .fields import AppointmentBackendChoiceField
+from .registry import register
 
 
 class AppointmentsConfig(SingletonModel):
@@ -33,6 +38,27 @@ class AppointmentsConfig(SingletonModel):
         if not self.plugin and self.limit_to_location:
             self.limit_to_location = ""
         super().save(*args, **kwargs)
+
+    def clean(self):
+        if self.plugin:
+            plugin = register[self.plugin]
+            try:
+                plugin.check_config()
+            except (NoServiceConfiguredException, InvalidPluginConfiguration) as exc:
+                plugin_error_message = ""
+                match exc:
+                    case NoServiceConfiguredException():
+                        plugin_error_message = _(
+                            "This plugin cannot be used because no service has been configured."
+                        )
+                    case InvalidPluginConfiguration():
+                        plugin_error_message = _(
+                            "This plugin cannot be used because its configuration is invalid."
+                        )
+                    case _:  # pragma: no cover
+                        assert_never(exc)
+
+                raise ValidationError({"plugin": plugin_error_message})
 
 
 class AppointmentInfo(models.Model):

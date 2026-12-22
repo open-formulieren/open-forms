@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.test import tag
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -92,6 +93,41 @@ class ApointmentConfigAdminTests(WebTest):
         form.submit()
 
         self.assertEqual(form["limit_to_location"].value, "test")
+
+    @tag("gh-6952")
+    def test_form_validation_when_using_qmatic_plugin_without_service(self):
+        # Qmatic config without a service
+        config = QmaticConfig.get_solo()
+        assert config.service is None
+
+        # Use Qmatic plugin for appointment config
+        config = AppointmentsConfig.get_solo()
+        config.plugin = "qmatic"
+
+        with self.assertRaisesRegex(
+            ValidationError,
+            _("This plugin cannot be used because no service has been configured."),
+        ):
+            config.full_clean()
+
+    @tag("gh-6952")
+    @requests_mock.Mocker()
+    def test_form_validation_when_using_qmatic_plugin_with_invalid_service(self, m):
+        config = QmaticConfig.get_solo()
+        config.service = ServiceFactory.create()
+        config.save()
+
+        m.get(requests_mock.ANY, exc=QmaticException)
+
+        # Use Qmatic plugin for appointment config
+        config = AppointmentsConfig.get_solo()
+        config.plugin = "qmatic"
+
+        with self.assertRaisesRegex(
+            ValidationError,
+            _("This plugin cannot be used because its configuration is invalid."),
+        ):
+            config.full_clean()
 
     @tag("gh-6952")
     def test_using_qmatic_plugin_without_service_does_not_block_access_to_appointment_config(
