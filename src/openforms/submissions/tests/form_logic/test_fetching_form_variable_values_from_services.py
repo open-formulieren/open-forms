@@ -1,6 +1,6 @@
 import os
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import ANY, MagicMock, patch
 from urllib.parse import unquote
 
 from django.core.exceptions import SuspiciousOperation
@@ -14,6 +14,8 @@ from zgw_consumers.test.factories import ServiceFactory
 
 from openforms.formio.service import FormioData
 from openforms.forms.tests.factories import FormVariableFactory
+from openforms.pre_requests.base import PreRequestHookBase
+from openforms.pre_requests.registry import Registry
 from openforms.utils.jq_wrappers import JQExecutionError
 from openforms.utils.tests.nlx import DisableNLXRewritingMixin
 from openforms.variables.constants import DataMappingTypes
@@ -22,6 +24,7 @@ from openforms.variables.tests.factories import ServiceFetchConfigurationFactory
 from openforms.variables.validators import HeaderValidator, ValidationError
 
 from ...logic.service_fetching import perform_service_fetch
+from ..factories import SubmissionFactory
 
 DEFAULT_REQUEST_HEADERS = {
     "Accept",
@@ -448,3 +451,54 @@ class ServiceFetchConfigVariableBindingTests(DisableNLXRewritingMixin, SimpleTes
 
         assert result is not None
         self.assertIsNone(result.value)
+
+
+class ServiceFetchConfigPreRequestTests(DisableNLXRewritingMixin, SimpleTestCase):
+    @requests_mock.Mocker()
+    def test_it_calls_preprequest_hooks(self, m):
+        m.get(requests_mock.ANY, json={})
+        submission = SubmissionFactory.build()
+        var = FormVariableFactory.build(
+            service_fetch_configuration=ServiceFetchConfigurationFactory.build(
+                service__api_root="https://service.example.com/",
+                service__auth_type=AuthTypes.api_key,
+                service__header_key="X-Api-Key",
+                service__header_value="test-key",
+                path="some-path",
+            )
+        )
+        pre_req_register = Registry()
+        mock = MagicMock()
+
+        @pre_req_register("test")
+        class PreRequestHook(PreRequestHookBase):
+            def __call__(self, *args, **kwargs):
+                mock(*args, **kwargs)
+
+        with patch("openforms.pre_requests.clients.registry", new=pre_req_register):
+            perform_service_fetch(var, FormioData(), submission)
+
+        mock.assert_called_once_with(ANY, ANY, ANY, context={"submission": submission})
+
+    @requests_mock.Mocker()
+    def test_hook_receives_context_without_submission(self, m):
+        m.get(requests_mock.ANY, json={})
+        var = FormVariableFactory.build(
+            service_fetch_configuration=ServiceFetchConfigurationFactory.build(
+                service__api_root="https://service.example.com/",
+                service__auth_type=AuthTypes.no_auth,
+                path="some-path",
+            )
+        )
+        pre_req_register = Registry()
+        mock = MagicMock()
+
+        @pre_req_register("test")
+        class PreRequestHook(PreRequestHookBase):
+            def __call__(self, *args, **kwargs):
+                mock(*args, **kwargs)
+
+        with patch("openforms.pre_requests.clients.registry", new=pre_req_register):
+            perform_service_fetch(var, FormioData())
+
+        mock.assert_called_once_with(ANY, ANY, ANY, context={"submission": None})
