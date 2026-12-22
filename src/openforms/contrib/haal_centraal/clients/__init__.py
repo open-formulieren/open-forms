@@ -1,9 +1,8 @@
-from typing import Any
-
 from zgw_consumers.client import build_client
 
 from openforms.authentication.service import AuthAttribute
 from openforms.config.models import GlobalConfiguration
+from openforms.pre_requests.clients import PreRequestClientContext
 from openforms.submissions.models import Submission
 
 from ..constants import DEFAULT_HC_BRP_PERSONEN_GEBRUIKER_HEADER
@@ -15,7 +14,7 @@ class NoServiceConfigured(RuntimeError):
     pass
 
 
-def get_brp_client(submission: Submission | None = None, **kwargs: Any) -> BRPClient:
+def get_brp_client(submission: Submission | None = None) -> BRPClient:
     """Get an instance of a BRP client.
 
     :param submission: the current submission in the context of the client usage.
@@ -65,16 +64,14 @@ def get_brp_client(submission: Submission | None = None, **kwargs: Any) -> BRPCl
             f"No suitable client class configured for API version {version}"
         )
 
-    context = kwargs.pop("context", None) or {}
-
+    context: PreRequestClientContext = {"submission": submission}
     return build_client(
         service,
         client_factory=ClientCls,
-        context={**context, "submission": submission or context.get("submission")},
+        context=context,
         oin_header_name=oin_header_name,
         oin_header_value=oin_header_value,
         doelbinding=doelbinding,
         verwerking=verwerking,
         gebruiker=gebruiker,
-        **kwargs,
     )
