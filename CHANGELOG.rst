@@ -14,6 +14,22 @@ Changelog
         `latest <https://open-forms.readthedocs.io/en/latest/changelog.html>`_ docs
         version.
 
+3.5.20 (2026-12-22)
+===================
+
+Regular bugfix release.
+
+* [:backend:`6917`] Fixed styling of WYSIWYG editors not being applied correctly.
+* [:backend:`6981`] Fixed empty/optional ``addressNL`` components with address
+  derivation enabled blocking step submission.
+* [:backend:`7010`] Fixed missing validation in ``addressNL`` that both postcode/house
+  number are provided or omitted together.
+* [:backend:`6947`, :backend:`6916`] Fixed ``.docx`` or ``.xlsx`` files not always being
+  recognized correctly.
+* [:backend:`6961`] Fixed registration flow crashing for form submission with hidden
+  profile components.
+* Applied latest security patches of dependencies (Django, lxml-html-clean).
+
 3.5.19 (2026-11-26)
 ===================
 

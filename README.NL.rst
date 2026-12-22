@@ -2,7 +2,7 @@
 Open Formulieren
 ================
 
-:Version: 3.5.19
+:Version: 3.5.20
 :Source: https://github.com/open-formulieren/open-forms
 :Keywords: e-Formulieren, Common Ground, FormIO, API
 
