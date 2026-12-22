@@ -89,7 +89,7 @@ defusedxml==0.7.1
     # via -r requirements/base.in
 diff-match-patch==20241021
     # via django-import-export
-django==5.2.19
+django==5.2.20
     # via
     #   -r requirements/base.in
     #   django-admin-index
@@ -327,7 +327,7 @@ jsonschema-specifications==2025.9.1
     #   jsonschema
 kombu==5.6.2
     # via celery
-lxml==6.1.0
+lxml==6.2.1
     # via
     #   -r requirements/base.in
     #   django-camunda
@@ -337,7 +337,7 @@ lxml==6.1.0
     #   maykin-python3-saml
     #   xmlsec
     #   zeep
-lxml-html-clean==0.4.4
+lxml-html-clean==0.4.8
     # via -r requirements/base.in
 mail-cleaner==2.0.0
     # via -r requirements/base.in
