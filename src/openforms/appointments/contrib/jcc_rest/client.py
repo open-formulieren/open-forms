@@ -38,6 +38,9 @@ logger = structlog.stdlib.get_logger(__name__)
 def log_api_errors(event: str):
     try:
         yield
+    except JccRestException as exc:
+        logger.exception(event, exc_info=exc)
+        raise GracefulJccRestException("JCC REST API call failed") from exc
     except requests.RequestException as exc:
         content = None
         if exc.response is not None:

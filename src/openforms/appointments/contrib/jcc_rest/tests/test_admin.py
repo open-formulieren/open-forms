@@ -5,14 +5,17 @@ from django.test import tag
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
+import requests_mock
 from django_webtest import WebTest
 from maykin_2fa.test import disable_admin_mfa
+from zgw_consumers.test.factories import ServiceFactory
 
 from openforms.accounts.tests.factories import SuperUserFactory
 from openforms.appointments.models import AppointmentsConfig
 from openforms.utils.tests.cache import clear_caches
 
 from ..constants import FIELD_TO_FORMIO_COMPONENT
+from ..exceptions import JccRestException
 from ..models import JccRestConfig
 
 
@@ -122,3 +125,32 @@ class JccRestAdminTests(WebTest):
             location.attrs["placeholder"],
             _("Missing service configuration for this plugin"),
         )
+
+    @tag("gh-6952")
+    @requests_mock.Mocker()
+    def test_using_jcc_rest_plugin_with_invalid_config_is_handled_gracefully(self, m):
+        config = JccRestConfig.get_solo()
+        config.service = ServiceFactory.create()
+        config.save()
+
+        m.get(requests_mock.ANY, exc=JccRestException)
+
+        # Use JCC plugin for appointment config
+        appointment_config = AppointmentsConfig.get_solo()
+        appointment_config.plugin = "jcc_rest"
+        appointment_config.save()
+
+        # Access appointment config in admin
+        admin_url = reverse(
+            "admin:appointments_appointmentsconfig_change",
+            args=(AppointmentsConfig.singleton_instance_id,),
+        )
+        response = self.app.get(admin_url, user=self.user)
+
+        self.assertEqual(response.status_code, 200)
+        form = response.forms["appointmentsconfig_form"]
+
+        self.assertEqual(form["plugin"].value, "jcc_rest")
+        location = form["limit_to_location"]
+        self.assertEqual(location.tag, "input")
+        self.assertNotIn("disabled", location.attrs)  # input is not disabled

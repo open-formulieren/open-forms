@@ -13,6 +13,7 @@ from openforms.utils.tests.cache import clear_caches
 from openforms.utils.tests.logging import disable_logging
 
 from ..constants import CustomerFields
+from ..exceptions import QmaticException
 from ..models import QmaticConfig
 from .factories import ServiceFactory
 
@@ -123,3 +124,32 @@ class ApointmentConfigAdminTests(WebTest):
             location.attrs["placeholder"],
             _("Missing service configuration for this plugin"),
         )
+
+    @tag("gh-6952")
+    @requests_mock.Mocker()
+    def test_using_qmatic_plugin_with_invalid_config_is_handled_gracefully(self, m):
+        config = QmaticConfig.get_solo()
+        config.service = ServiceFactory.create()
+        config.save()
+
+        m.get(requests_mock.ANY, exc=QmaticException)
+
+        # Use Qmatic plugin for appointment config
+        appointment_config = AppointmentsConfig.get_solo()
+        appointment_config.plugin = "qmatic"
+        appointment_config.save()
+
+        # Access appointment config in admin
+        admin_url = reverse(
+            "admin:appointments_appointmentsconfig_change",
+            args=(AppointmentsConfig.singleton_instance_id,),
+        )
+        response = self.app.get(admin_url, user=self.user)
+
+        self.assertEqual(response.status_code, 200)
+        form = response.forms["appointmentsconfig_form"]
+
+        self.assertEqual(form["plugin"].value, "qmatic")
+        location = form["limit_to_location"]
+        self.assertEqual(location.tag, "input")
+        self.assertNotIn("disabled", location.attrs)  # input is not disabled
