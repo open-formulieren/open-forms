@@ -174,7 +174,7 @@ diff-match-patch==20241021
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
     #   django-import-export
-django==5.2.19
+django==5.2.20
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
@@ -600,7 +600,7 @@ kombu==5.6.2
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
     #   celery
-lxml==6.1.1
+lxml==6.2.1
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
@@ -612,7 +612,7 @@ lxml==6.1.1
     #   pyquery
     #   xmlsec
     #   zeep
-lxml-html-clean==0.4.5
+lxml-html-clean==0.4.8
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
