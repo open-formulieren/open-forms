@@ -225,6 +225,7 @@ INSTALLED_APPS = [
     "django_setup_configuration",
     "rangefilter",
     "upgrade_check",
+    "encryption",
     # health check + plugins
     *default_health_check_apps,
     "maykin_common.health_checks.celery",
