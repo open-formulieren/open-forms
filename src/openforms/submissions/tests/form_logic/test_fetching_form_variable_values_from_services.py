@@ -435,9 +435,7 @@ class ServiceFetchConfigVariableBindingTests(DisableNLXRewritingMixin, SimpleTes
 
     @tag("dangerous", "ghsa-8qm5-429v-ppc3", "security-21", "security-46")
     @patch.dict(os.environ, {"CTF_VAR": "captured"})
-    @requests_mock.Mocker()
-    def test_it_cannot_read_the_environment(self, m):
-        m.get("https://httpbin.org/get", json={})
+    def test_it_cannot_read_the_environment(self):
         var = FormVariableFactory.build(
             service_fetch_configuration=ServiceFetchConfigurationFactory.build(
                 service=self.service,
