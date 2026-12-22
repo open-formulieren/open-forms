@@ -21,7 +21,9 @@ assignees: sergei-maertens
 
   - Authentication:
 
-    - [ ] `openforms.authentication.contrib.digid.tests.test_signicat_integration`
+    - `openforms.authentication.contrib.digid.tests.test_signicat_integration`
+    - `openforms.authentication.contrib.eherkenning.tests.test_signicat_integration`  
+       (_Cannot be re-recorded, we do not support their different SAMLv2 response_)
     - [ ] `openforms.authentication.contrib.digid_eherkenning_oidc.tests.test_auth_context_data`
     - [ ] `openforms.authentication.contrib.digid_eherkenning_oidc.tests.test_auth_flow_callbacks`
     - [ ] `openforms.authentication.contrib.digid_eherkenning_oidc.tests.test_auth_flow_init`
@@ -30,7 +32,6 @@ assignees: sergei-maertens
     - [ ] `openforms.authentication.contrib.org_oidc.tests.test_auth_flow_callbacks`
     - [ ] `openforms.authentication.contrib.org_oidc.tests.test_auth_flow_init`
     - [ ] `openforms.authentication.contrib.org_oidc.tests.test_auth_flow_logout`
-    - [ ] `openforms.authentication.contrib.eherkenning.tests.test_signicat_integration`
 
   - General purpose clients
 
