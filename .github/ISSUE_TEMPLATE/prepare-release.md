@@ -88,7 +88,8 @@ assignees: sergei-maertens
 
   - Submissions:
 
-    - [ ] `openforms.submissions.tests.test_single_step_form`
+    - `openforms.submissions.tests.test_single_step_form`  
+      (_Cannot be re-recorded, the entire Camunda Docker Hub repo is deleted_)
     - [ ] `openforms.submissions.tests.test_resume_form_view`
 
 - [ ] SDK
