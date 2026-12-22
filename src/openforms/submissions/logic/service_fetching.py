@@ -32,7 +32,13 @@ class FetchResult:
 
 
 class ServiceFetchClient(PreRequestMixin, LoggingMixin, NLXClient):
-    pass
+    """
+    Generic client based on the :func:`zgw_consumers.build_client` default.
+
+    It adds the logging mixin so that more metadata is bound to the structlog
+    context, and supports the pre-request plugin machinery which allows plugins to
+    intercept and modify the requests being made.
+    """
 
 
 def perform_service_fetch(
@@ -64,14 +70,14 @@ def perform_service_fetch(
         )
 
     fetch_config: ServiceFetchConfiguration = var.service_fetch_configuration
+    req_context: PreRequestClientContext = {"submission": submission}
+    client = build_client(
+        fetch_config.service, client_factory=ServiceFetchClient, context=req_context
+    )
     request_args = fetch_config.request_arguments(context)
 
     def _do_fetch():
-        with build_client(
-            fetch_config.service,
-            client_factory=ServiceFetchClient,
-            context=PreRequestClientContext(submission=submission),
-        ) as client:
+        with client:
             log.info("perform_service_fetch_http_call_started")
             response = client.request(**request_args)
             response.raise_for_status()
