@@ -103,6 +103,27 @@ class FormDetailViewTests(WebTest):
             style_node.text(), ".openforms-theme { --of-layout-background: #ffffff; }"
         )
 
+    def test_design_tokens_rendered_with_multiple_class_names(self):
+        theme = ThemeFactory.create(
+            classname="my-theme my-theme--dark-mode",
+            design_token_values={
+                "of": {"layout": {"background": {"value": "#ffffff"}}}
+            },
+        )
+        self.config.default_theme = theme
+        self.config.save()
+
+        form_page = self.app.get(self.url)
+
+        html_node = form_page.pyquery("html")
+        self.assertTrue(html_node.has_class("my-theme"))
+        self.assertTrue(html_node.has_class("my-theme--dark-mode"))
+        style_node = form_page.pyquery("head > style")
+        self.assertEqual(
+            style_node.text(),
+            ".my-theme.my-theme--dark-mode { --of-layout-background: #ffffff; }",
+        )
+
     @override_settings(MEDIA_ROOT=tempfile.mkdtemp())
     def test_theme_stylesheets_included(self):
         """

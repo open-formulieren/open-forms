@@ -6,7 +6,7 @@
     {% style_dictionary theme.design_token_values as design_tokens %}
     <style {% if not skip_csp %}nonce="{{ request.csp_nonce }}"{% endif %}>
 
-    .{{ theme.get_classname }} {{% for token, value in design_tokens.items %}
+    {{ theme.get_css_selector }} {{% for token, value in design_tokens.items %}
       {{ token }}: {{ value }};{% endfor %}
 
       {% if theme.logo %}{# if there's a logo, output a design token that the CSS can pick up to set as background #}
