@@ -95,9 +95,16 @@ class SubmissionStatusPermission(TimestampedTokenPermission):
     token_generator = submission_status_token_generator
 
 
-class CanNavigateBetweenSubmissionStepsPermission(permissions.BasePermission):
+class SubmissionStepPermission(permissions.BasePermission):
     """
-    Check if the user is allowed to interact with a submission step if the previous submission steps are not completed.
+    Verify that a user is allowed to interact with a submission step.
+
+    A regular user should not be able to navigate to an arbitrary step if the previous
+    steps were not completed yet. In addition, they should not be able to interact
+    with non-applicable steps.
+
+    A staff user with the correct permissions will always be able to interact with any
+    step.
     """
 
     def has_object_permission(
@@ -109,7 +116,8 @@ class CanNavigateBetweenSubmissionStepsPermission(permissions.BasePermission):
         if user.is_staff and user.has_perm("forms.change_form"):
             return True
 
-        # If it's the first step in the form, then it can always be accessed
+        # If it's the first step in the form, then it can always be accessed (note that
+        # validation enforces it to be applicable).
         if order == 0:
             return True
 
@@ -131,6 +139,9 @@ class CanNavigateBetweenSubmissionStepsPermission(permissions.BasePermission):
         # check, as we don't take unsaved/dirty data into account here.
         obj.form_step.form_definition.configuration = configuration_copy
         del obj.form_step.form_definition.configuration_wrapper
+
+        if not obj.is_applicable:
+            return False
 
         if not incomplete_steps:
             return True
