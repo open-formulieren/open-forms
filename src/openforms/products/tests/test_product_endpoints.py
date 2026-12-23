@@ -5,7 +5,11 @@ from rest_framework.reverse import reverse, reverse_lazy
 from rest_framework.test import APITestCase
 from zgw_consumers.models import Service
 
-from openforms.accounts.tests.factories import StaffUserFactory, UserFactory
+from openforms.accounts.tests.factories import (
+    StaffUserFactory,
+    SuperUserFactory,
+    UserFactory,
+)
 from openforms.utils.tests.vcr import OFVCRMixin
 
 from ..constants import ProductSourceChoices
@@ -133,12 +137,12 @@ class ProductRetrieveEndpointTests(APITestCase):
         )
 
 
-class ProductTypeResultsViewTests(OFVCRMixin, APITestCase):
+class ProductTypeListViewTests(OFVCRMixin, APITestCase):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
 
-        cls.user = UserFactory.create(is_superuser=True, is_staff=True)
+        cls.user = SuperUserFactory.create()
         cls.opt_service = OpenProductServiceFactory.create(for_test_docker_compose=True)
         cls.config = ProductConfiguration.get_solo()
         cls.config.open_product_service = cls.opt_service
@@ -159,6 +163,14 @@ class ProductTypeResultsViewTests(OFVCRMixin, APITestCase):
     def test_non_staff_user(self):
         user = UserFactory.create()
         assert user.is_staff is False
+        self.client.force_authenticate(user=user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_user_without_change_permission(self):
+        user = StaffUserFactory.create(user_permissions=["products.add_product"])
         self.client.force_authenticate(user=user)
 
         response = self.client.get(self.url)
@@ -208,7 +220,7 @@ class ProductTypeResultsViewTests(OFVCRMixin, APITestCase):
             ],
         )
 
-    def test_external_api_error_returns_502(self):
+    def test_external_api_error_returns_503(self):
         service = Service.objects.get()
         service.header_value = "wrong"
         service.save()
@@ -220,7 +232,7 @@ class ProductTypeResultsViewTests(OFVCRMixin, APITestCase):
 
         response = self.client.get(self.url)
 
-        self.assertEqual(response.status_code, status.HTTP_502_BAD_GATEWAY)
+        self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
         self.assertEqual(
             response.json()["detail"],
             "There was an unknown problem retrieving the product type from the external "

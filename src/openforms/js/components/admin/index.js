@@ -70,32 +70,124 @@ const mountSessionStatus = wrapperProps => {
 };
 
 const mountProductTypeSelectField = wrapperProps => {
-  const productTypeSelectNodes = document.querySelectorAll(
+  const productTypeSelectNode = document.querySelector(
     '.flex-container .product-type-select-widget'
   );
-  if (!productTypeSelectNodes.length) return;
+  if (!productTypeSelectNode) return;
 
-  for (const productTypeSelectNode of productTypeSelectNodes) {
-    const {name, value, externalProductDisabled, apiUrl} = productTypeSelectNode.dataset;
-    const root = createRoot(productTypeSelectNode);
+  const nodeProps = productTypeSelectNode.dataset;
+  const root = createRoot(productTypeSelectNode);
 
-    ReactModal.setAppElement(productTypeSelectNode);
+  const main = document.getElementById('content-main');
+  ReactModal.setAppElement(main);
 
+  const PRODUCT_INPUT_NAMES = ['uuid', 'product_source', 'producttype_uuid', 'name', 'price'];
+
+  const getFormElements = () => {
+    const inputs = {};
+    for (const name of PRODUCT_INPUT_NAMES) {
+      inputs[name] = document.querySelector(`#id_${name}`);
+    }
+    return {
+      ...inputs,
+      information: window.tinymce?.get('id_information') ?? null,
+    };
+  };
+
+  const elements = getFormElements();
+
+  const initialProductSource = elements.product_source.value;
+  // make uuid and producctype uuid readonly in terms of style (the input element has
+  // already the readonly from the backend-this to avoid fast user typing)
+  elements.uuid.classList.add('field-readonly');
+  elements.producttype_uuid.classList.add('field-readonly');
+
+  const setFieldsReadonly = currentSource => {
+    const isExternal = currentSource !== 'local';
+
+    // set readonly property
+    elements.name.readOnly = isExternal;
+    elements.price.readOnly = isExternal;
+    elements.information?.mode.set(isExternal ? 'readonly' : 'design');
+    // toggle readonly style
+    elements.price.classList.toggle('field-readonly', isExternal);
+    elements.name.classList.toggle('field-readonly', isExternal);
+    elements.information.getContainer()?.classList.toggle('field-readonly', isExternal);
+  };
+
+  const onPopulateExternalProductFields = productTypeData => {
+    // update the values according to the external product's retrieved data
+    elements.uuid.value = productTypeData.productTypeUuid;
+    elements.producttype_uuid.value = productTypeData.productTypeUuid;
+    elements.name.value = productTypeData.productTypeName;
+    elements.information?.setContent('');
+    // TODO
+    // update the price accordingly when we handle the product type price
+    elements.price.value = '';
+  };
+
+  const onClearServerFieldErrors = () => {
+    // input fields
+    for (const field of PRODUCT_INPUT_NAMES) {
+      const row = document.querySelector(`.field-${field}`);
+      if (!row) continue;
+
+      row.classList.remove('errors');
+      for (const error of row.querySelectorAll('.errorlist')) {
+        error.remove();
+      }
+    }
+
+    // generic error messages
+    for (const genericErrorElement of document.querySelectorAll('.nonfield, .errornote'))
+      genericErrorElement.remove();
+  };
+
+  const onResetProductFields = (currentSource = 'local') => {
+    onClearServerFieldErrors();
+
+    // update form fields values for local products
+    elements.product_source.value = currentSource;
+    elements.uuid.value = window.crypto.randomUUID();
+    elements.producttype_uuid.value = '';
+    elements.name.value = '';
+    elements.price.value = '';
+    elements.information?.setContent('');
+
+    const updatedFields = {...nodeProps, elements};
+    renderReactWidget(updatedFields);
+  };
+
+  const onHandleProductSourceChange = event => {
+    const currentSource = event.target.value;
+
+    setFieldsReadonly(currentSource);
+    onClearServerFieldErrors();
+    onResetProductFields(currentSource);
+
+    const updatedFields = {...nodeProps, elements};
+    renderReactWidget(updatedFields);
+  };
+
+  const renderReactWidget = (props = {...nodeProps, elements}) => {
     root.render(
       <AppWrapper {...wrapperProps}>
         <ProductTypeField
-          name={name}
-          value={value}
-          externalProductDisabled={
-            typeof externalProductDisabled === 'string'
-              ? String(externalProductDisabled).trim().toLowerCase() === 'true'
-              : true
+          {...props}
+          onPopulateExternalProductFields={productTypeData =>
+            onPopulateExternalProductFields(productTypeData)
           }
-          productTypeApiUrl={apiUrl}
+          onResetProductFields={onResetProductFields}
+          onClearServerFieldErrors={onClearServerFieldErrors}
         />
       </AppWrapper>
     );
-  }
+  };
+
+  elements.product_source?.addEventListener('change', onHandleProductSourceChange);
+
+  setFieldsReadonly(initialProductSource);
+  renderReactWidget();
 };
 
 const bootstrapApplication = async () => {

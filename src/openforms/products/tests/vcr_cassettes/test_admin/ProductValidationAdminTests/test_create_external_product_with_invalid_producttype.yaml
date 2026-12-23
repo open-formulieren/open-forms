@@ -17,7 +17,7 @@ interactions:
   response:
     body:
       string: '{"type":"http://localhost:8006/ref/fouten/NotFound/","code":"not_found","title":"Not
-        found.","status":404,"detail":"Not found.","instance":"urn:uuid:106243e7-52ff-45d1-841f-9a69c9a532dc"}'
+        found.","status":404,"detail":"Not found.","instance":"urn:uuid:6950c914-a7d6-4346-9edf-aa604b9da3af"}'
     headers:
       API-version:
       - 1.8.0
@@ -28,11 +28,11 @@ interactions:
       Content-Length:
       - '187'
       Content-Security-Policy:
-      - 'worker-src ''self'' blob:; img-src ''self'' data: cdn.redoc.ly; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-src ''self''; object-src
-        ''none''; script-src ''self'' ''unsafe-inline''; base-uri ''self''; form-action
-        ''self''; frame-ancestors ''none''; default-src ''self''; font-src ''self''
-        fonts.gstatic.com'
+      - 'base-uri ''self''; font-src ''self'' fonts.gstatic.com; worker-src ''self''
+        blob:; object-src ''none''; form-action ''self''; script-src ''self'' ''unsafe-inline'';
+        img-src ''self'' data: cdn.redoc.ly; style-src ''self'' ''unsafe-inline''
+        fonts.googleapis.com; frame-src ''self''; default-src ''self''; frame-ancestors
+        ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:

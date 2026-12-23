@@ -7,45 +7,16 @@ interactions:
       Accept-Encoding:
       - gzip, deflate, br
       Accept-Language:
-      - nl
+      - en
       Connection:
       - keep-alive
       User-Agent:
       - OpenProductClient/0.1.1
     method: GET
-    uri: http://localhost:8006/producttypen/api/v1/producttypen
+    uri: http://localhost:8006/producttypen/api/v1/producttypen/9903945d-b639-49da-85ed-7305817f47ad
   response:
     body:
-      string: '{"count":2,"next":null,"previous":null,"results":[{"uuid":"5d42a943-065a-46e7-8f17-54a5edbc88eb","uniforme_product_naam":"identiteitskaart","doelgroep":"interne_organisatie","themas":[{"uuid":"619b8102-c476-4c38-af10-990990e6cf8f","naam":"Identificatie","beschrijving":"#
-        Identificatie\r\n\r\nLorem ipsum dolor sit amet\\, consectetur adipiscing
-        elit\\. Vestibulum porttitor pulvinar magna\\, at maximus diam maximus ut\\.
-        Pellentesque facilisis bibendum felis et mollis\\. Mauris at augue ligula\\.
-        Mauris viverra tempor eros\\, eu consequat risus lobortis scelerisque\\. Nam
-        et luctus sapien\\. Vestibulum feugiat vestibulum arcu\\, a eleifend purus
-        pharetra et\\. Sed scelerisque volutpat molestie\\. Mauris dapibus ex vel
-        turpis condimentum\\, non rhoncus nulla hendrerit\\. Mauris ipsum odio\\,
-        dapibus quis rutrum nec\\, sollicitudin ac sapien\\. Praesent gravida est
-        ipsum\\, a commodo risus vulputate eu\\. Quisque sollicitudin ex in leo fermentum
-        aliquet\\.","gepubliceerd":false,"aanmaak_datum":"2025-05-06T16:04:54.206000+02:00","update_datum":"2025-05-06T16:04:54.206000+02:00","hoofd_thema":null}],"locaties":[],"organisaties":[],"facetwaarden":[],"eigenaar":null,"contacten":[],"prijzen":[{"uuid":"55ed7060-0f46-4f04-9cb2-8dc494c83a92","prijsopties":[{"uuid":"29068829-c5cc-490a-80bc-a68675df7b85","bedrag":"120.95","beschrijving":"spoed"},{"uuid":"d14fe09b-1a6c-4a3a-918f-cddc925b4d6f","bedrag":"80.95","beschrijving":"normaal"}],"prijsregels":[],"actief_vanaf":"2025-05-06"}],"links":[{"uuid":"544d5ce0-a0d5-4a6b-9d06-ec88eba2b688","naam":"link
-        naar verdere informatie","url":"https://google.com"}],"acties":[],"bestanden":[],"naam":"Identiteitskaart","samenvatting":"Lorem
-        ipsum dolor sit amet\\, consectetur adipiscing elit\\. Vestibulum porttitor
-        pulvinar magna\\, at maximus diam maximus ut\\. Pellentesque facilisis bibendum
-        felis et mollis\\. Mauris at augue ligula\\. Mauris viverra tempor eros\\,
-        eu consequat risus lobortis scelerisque\\. Nam et luctus sapien\\. Vestibulum
-        feugiat vestibulum arcu\\, a eleifend purus pharetra et\\. Sed scelerisque
-        volutpat molestie\\. Mauris dapibus ex vel turpis condimentum\\, non rhoncus
-        nulla hendrerit\\. Mauris ipsum odio\\, dapibus quis rutrum nec\\, sollicitudin
-        ac sapien\\. Praesent gravida est ipsum\\, a commodo risus vulputate eu\\.
-        Quisque sollicitudin ex in leo fermentum aliquet\\.","taal":"nl","externe_codes":[{"naam":"ISO","code":"345"}],"parameters":[{"naam":"doelgroep","waarde":"inwoners"}],"verbruiksobject_schema":null,"dataobject_schema":{"naam":"Identiteitskaart-data","schema":{"type":"object","title":"identiteitskaart-data","required":["woonplaats","gemeente","documentnummer"],"properties":{"gemeente":{"type":"string"},"woonplaats":{"type":"string"},"documentnummer":{"type":"string"}},"additionalProperties":false}},"gepubliceerd":false,"publicatie_start_datum":null,"publicatie_eind_datum":null,"aanmaak_datum":"2025-05-06T16:09:07.040000+02:00","update_datum":"2025-05-06T16:12:26.010000+02:00","code":"IDENKAA","toegestane_statussen":["gereed","actief","ingetrokken","geweigerd","verlopen"],"subtypen":[],"keywords":["documenten"],"interne_opmerkingen":"Lorem
-        ipsum dolor sit amet\\, consectetur adipiscing elit\\. Vestibulum porttitor
-        pulvinar magna\\, at maximus diam maximus ut\\. Pellentesque facilisis bibendum
-        felis et mollis\\. Mauris at augue ligula\\. Mauris viverra tempor eros\\,
-        eu consequat risus lobortis scelerisque\\. Nam et luctus sapien\\. Vestibulum
-        feugiat vestibulum arcu\\, a eleifend purus pharetra et\\. Sed scelerisque
-        volutpat molestie\\. Mauris dapibus ex vel turpis condimentum\\, non rhoncus
-        nulla hendrerit\\. Mauris ipsum odio\\, dapibus quis rutrum nec\\, sollicitudin
-        ac sapien\\. Praesent gravida est ipsum\\, a commodo risus vulputate eu\\.
-        Quisque sollicitudin ex in leo fermentum aliquet\\.","zaaktypen":[{"urn":"urn:nld:maykin:openzaak:ztc:zaaktype:uuid:f981fe35-d517-4304-80b3-de5ceea18c32","url":null}],"verzoektypen":[{"urn":"urn:nld:maykin:openzaak:vtc:verzoektype:uuid:83f0348e-f0c6-4859-9f3b-69ba0833d674","url":null}],"processen":[{"urn":"urn:nld:maykin:openzaak:prc:process:uuid:12fda81b-1581-4aec-9597-0251ccb8877a","url":null}]},{"uuid":"9903945d-b639-49da-85ed-7305817f47ad","uniforme_product_naam":"parkeervergunning","doelgroep":"interne_organisatie","themas":[{"uuid":"ce3132cc-1c8f-4476-9ea6-1ff93e0ea9e4","naam":"Parkeren","beschrijving":"#
+      string: '{"uuid":"9903945d-b639-49da-85ed-7305817f47ad","uniforme_product_naam":"parkeervergunning","doelgroep":"interne_organisatie","themas":[{"uuid":"ce3132cc-1c8f-4476-9ea6-1ff93e0ea9e4","naam":"Parkeren","beschrijving":"#
         Parkeren\r\n\r\nLorem ipsum dolor sit amet\\, consectetur adipiscing elit\\.
         Vestibulum porttitor pulvinar magna\\, at maximus diam maximus ut\\. Pellentesque
         facilisis bibendum felis et mollis\\. Mauris at augue ligula\\. Mauris viverra
@@ -79,22 +50,22 @@ interactions:
         volutpat molestie\\. Mauris dapibus ex vel turpis condimentum\\, non rhoncus
         nulla hendrerit\\. Mauris ipsum odio\\, dapibus quis rutrum nec\\, sollicitudin
         ac sapien\\. Praesent gravida est ipsum\\, a commodo risus vulputate eu\\.
-        Quisque sollicitudin ex in leo fermentum aliquet\\.","zaaktypen":[{"urn":"urn:nld:maykin:openzaak:ztc:zaaktype:uuid:81d4b529-5d7c-4ac9-b585-2f7dc260389b","url":null}],"verzoektypen":[],"processen":[]}]}'
+        Quisque sollicitudin ex in leo fermentum aliquet\\.","zaaktypen":[{"urn":"urn:nld:maykin:openzaak:ztc:zaaktype:uuid:81d4b529-5d7c-4ac9-b585-2f7dc260389b","url":null}],"verzoektypen":[],"processen":[]}'
     headers:
       API-version:
       - 1.8.0
       Allow:
-      - GET, POST, HEAD, OPTIONS
+      - GET, PUT, PATCH, DELETE, HEAD, OPTIONS
       Content-Language:
-      - nl
+      - en
       Content-Length:
-      - '9198'
+      - '5024'
       Content-Security-Policy:
-      - 'worker-src ''self'' blob:; img-src ''self'' data: cdn.redoc.ly; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-src ''self''; object-src
-        ''none''; script-src ''self'' ''unsafe-inline''; base-uri ''self''; form-action
-        ''self''; frame-ancestors ''none''; default-src ''self''; font-src ''self''
-        fonts.gstatic.com'
+      - 'base-uri ''self''; font-src ''self'' fonts.gstatic.com; worker-src ''self''
+        blob:; object-src ''none''; form-action ''self''; script-src ''self'' ''unsafe-inline'';
+        img-src ''self'' data: cdn.redoc.ly; style-src ''self'' ''unsafe-inline''
+        fonts.googleapis.com; frame-src ''self''; default-src ''self''; frame-ancestors
+        ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:

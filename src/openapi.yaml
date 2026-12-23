@@ -3887,8 +3887,7 @@ paths:
       description: |-
         List all external product types a user can choose when creating a product.
 
-        This is is used for external products shown in the admin page of the product model.
-        A service is necessary to be configured in order to talk to the external source/API.
+        A service must be configured in order to talk to the external source/API.
       tags:
       - products
       security:
@@ -3900,7 +3899,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/ProductTypeResult'
+                  $ref: '#/components/schemas/ProductType'
           description: ''
           headers:
             X-Session-Expires-In:
@@ -10877,14 +10876,14 @@ components:
       description: |-
         * `local` - Local
         * `open_product` - Open product
-    ProductTypeResult:
+    ProductType:
       type: object
       properties:
         value:
           type: string
           format: uuid
           readOnly: true
-          title: Id
+          title: ID
           description: The value (UUID) of the product type.
         label:
           type: string

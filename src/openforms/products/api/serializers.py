@@ -28,14 +28,16 @@ class ProductSerializer(serializers.HyperlinkedModelSerializer):
         }
 
 
-class ProductTypeResultSerializer(serializers.Serializer):
+class ProductTypeSerializer(serializers.Serializer):
     value = serializers.UUIDField(
-        label=_("Id"),
+        label=_("ID"),
+        source="uuid",
         read_only=True,
         help_text=_("The value (UUID) of the product type."),
     )
     label = serializers.CharField(
         label=_("Name"),
+        source="naam",
         read_only=True,
         help_text=_("The label (name) of the product type."),
     )

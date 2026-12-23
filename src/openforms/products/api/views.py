@@ -1,6 +1,4 @@
-from collections.abc import Collection
-from typing import TypedDict
-from uuid import UUID
+from collections.abc import Sequence
 
 from django.utils.translation import gettext as _
 
@@ -23,16 +21,12 @@ from openforms.api.serializers import ExceptionSerializer
 from openforms.api.views import ListMixin
 
 from ..client import get_open_product_client
-from .serializers import ProductTypeResultSerializer
-
-
-class ProductTypeResultsReturn(TypedDict):
-    value: UUID
-    label: str
+from .permissions import CanModifyProduct
+from .serializers import ProductTypeSerializer
 
 
 class ExternalServiceException(APIException):
-    status_code = status.HTTP_502_BAD_GATEWAY
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     default_detail = _(
         "There was an unknown problem retrieving the product type from the external "
         "source. Please check the service configuration."
@@ -43,27 +37,26 @@ class ExternalServiceException(APIException):
 extend_schema(
     summary=_("Get a list of external product types"),
     responses={
-        200: ProductTypeResultSerializer(many=True),
+        200: ProductTypeSerializer(many=True),
         403: ExceptionSerializer,
         404: ExceptionSerializer,
-        502: ExternalServiceException,
+        503: ExternalServiceException,
     },
 )
 
 
-class ProductTypeResultsView(ListMixin[ProductType], APIView):
+class ProductTypeListView(ListMixin[ProductType], APIView):
     """
     List all external product types a user can choose when creating a product.
 
-    This is is used for external products shown in the admin page of the product model.
-    A service is necessary to be configured in order to talk to the external source/API.
+    A service must be configured in order to talk to the external source/API.
     """
 
     authentication_classes = (authentication.SessionAuthentication,)
-    permission_classes = (permissions.IsAdminUser,)
-    serializer_class = ProductTypeResultSerializer
+    permission_classes = (permissions.IsAdminUser, CanModifyProduct)
+    serializer_class = ProductTypeSerializer
 
-    def get_objects(self) -> Collection[ProductTypeResultsReturn]:
+    def get_objects(self) -> Sequence[ProductType]:
         params = None
         if query_params := self.request.GET:
             params = msgspec.convert(
@@ -83,7 +76,4 @@ class ProductTypeResultsView(ListMixin[ProductType], APIView):
                 producttypes = None
                 raise ExternalServiceException() from exc
             else:
-                return [
-                    {"value": product_type.uuid, "label": product_type.naam}
-                    for product_type in producttypes.results
-                ]
+                return producttypes.results

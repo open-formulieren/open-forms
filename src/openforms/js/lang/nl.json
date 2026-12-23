@@ -115,6 +115,11 @@
     "description": "Form 'BRP Personen processing header value' field label",
     "originalDefault": "BRP Personen processing header value"
   },
+  "11PrAZ": {
+    "defaultMessage": "Internal organization",
+    "description": "Target group choice for internal organization",
+    "originalDefault": "Internal organization"
+  },
   "1HfdUc": {
     "defaultMessage": "De API-groep bepaalt welke services voor de objecten- en objecttypen-API's gebruikt wordt.",
     "description": "Objects API group field help text",
@@ -351,6 +356,11 @@
     "defaultMessage": "Nog een waarde toevoegen",
     "description": "Label for add button used in MappingArrayInput",
     "originalDefault": "Add another value"
+  },
+  "5c5im9": {
+    "defaultMessage": "No",
+    "description": "Unpublished product types flag",
+    "originalDefault": "No"
   },
   "5obGLN": {
     "defaultMessage": "Gebruikersvariabelen",
@@ -757,6 +767,11 @@
     "defaultMessage": "Interne naam van de formulierdefinitie voor deze stap",
     "description": "Form step internal name field help text",
     "originalDefault": "Internal name of the form definition used in this form step"
+  },
+  "C7NqtC": {
+    "defaultMessage": "Collaboration partners",
+    "description": "Target group choice for collaboration partners",
+    "originalDefault": "Collaboration partners"
   },
   "CD6UBS": {
     "defaultMessage": "Gebruik algemene instelling",
@@ -1296,6 +1311,11 @@
     "description": "Confirmation message to delete an item from a multi-value input",
     "originalDefault": "Are you sure you want to delete this item?"
   },
+  "J1k0OC": {
+    "defaultMessage": "The product type source is set to \"local\" rather than external.",
+    "description": "Wrong source type info.",
+    "originalDefault": "The product type source is set to \"local\" rather than external."
+  },
   "J4o6nw": {
     "defaultMessage": "Aantal dagen dat een inzending bewaard blijft voordat deze definitief verwijderd wordt. Laat leeg om de waarde van de algemene configuratie te gebruiken.",
     "description": "All submissions removal limit help text",
@@ -1572,11 +1592,6 @@
     "description": "form.helpDialogContent label",
     "originalDefault": "Content"
   },
-  "NSJl3S": {
-    "defaultMessage": "Select from external source",
-    "description": "Product type choices modal",
-    "originalDefault": "Select from external source"
-  },
   "NY6h3i": {
     "defaultMessage": "Alle eenvoudige variabelen zijn gekoppeld aan een zaakeigenschap.",
     "description": "Warning that all simple variables are mapped",
@@ -1720,6 +1735,11 @@
     "defaultMessage": "Voeg de inhoud toe aan de PDF",
     "description": "Include confirmation page content in PDF",
     "originalDefault": "Include confirmation page content in PDF"
+  },
+  "PUq96l": {
+    "defaultMessage": "Open Product is not configured, contact your technical administrator.",
+    "description": "Missing Open Product configuration info.",
+    "originalDefault": "Open Product is not configured, contact your technical administrator."
   },
   "PdaMqg": {
     "defaultMessage": "Regel toevoegen",
@@ -2185,11 +2205,6 @@
     "description": "JSON registration options 'variables' label",
     "originalDefault": "Variables"
   },
-  "Y3OisO": {
-    "defaultMessage": "Open Product service must be configured.",
-    "description": "External product type info text.",
-    "originalDefault": "Open Product service must be configured."
-  },
   "YDjQH8": {
     "defaultMessage": "Er ging iets fout bij het ophalen van de beschikbare catalogi en/of documenttypen.",
     "description": "Objects API registrations options: document types selection error",
@@ -2497,6 +2512,11 @@
     "description": "data type int",
     "originalDefault": "Integer"
   },
+  "cpQj5d": {
+    "defaultMessage": "Citizens",
+    "description": "Target group choice for citizens",
+    "originalDefault": "Citizens"
+  },
   "crEWfn": {
     "defaultMessage": "Productaanvraagtype",
     "description": "Legacy objects API registration options: 'productaanvraagType' label",
@@ -2616,6 +2636,11 @@
     "defaultMessage": "Search based on product type names (case insensitive results)",
     "description": "Search product type title",
     "originalDefault": "Search based on product type names (case insensitive results)"
+  },
+  "f1dRSh": {
+    "defaultMessage": "Companies and institutions",
+    "description": "Target group choice for companies and institutions",
+    "originalDefault": "Companies and institutions"
   },
   "f590Rb": {
     "defaultMessage": "'Start' tekst",
@@ -3686,6 +3711,11 @@
     "description": "Demo registration options 'extraLine' label",
     "originalDefault": "Extra print statement"
   },
+  "wO8HxZ": {
+    "defaultMessage": "Select product type",
+    "description": "Product type choices modal",
+    "originalDefault": "Select product type"
+  },
   "wOMoEs": {
     "defaultMessage": "Bron",
     "description": "JSON editor: value source selector label",
@@ -3695,6 +3725,11 @@
     "defaultMessage": "JSON-waarde invoeren",
     "description": "Toggle array input raw JSON input mode",
     "originalDefault": "Use raw JSON input"
+  },
+  "wVxm/k": {
+    "defaultMessage": "All",
+    "description": "Show all the results label",
+    "originalDefault": "All"
   },
   "waQw8d": {
     "defaultMessage": "API-groep",
@@ -3791,6 +3826,11 @@
     "defaultMessage": "Plugin-instellingen: Objecten-API",
     "description": "Objects API registration options modal title",
     "originalDefault": "Plugin configuration: Objects API"
+  },
+  "y2ALqv": {
+    "defaultMessage": "Yes",
+    "description": "Published product types flag",
+    "originalDefault": "Yes"
   },
   "y4U0aW": {
     "defaultMessage": "{required, select, true {{path} (verplicht)} other {{path}}}",

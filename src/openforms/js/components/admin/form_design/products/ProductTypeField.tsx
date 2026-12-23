@@ -1,186 +1,106 @@
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import {FormattedMessage, useIntl} from 'react-intl';
-import type {Editor} from 'tinymce';
-import {useImmer} from 'use-immer';
+import {useImmerReducer} from 'use-immer';
 
 import Field from '@/components/admin/forms/Field';
 import {InfoIcon} from '@/components/admin/icons';
 
 import ProductTypeSelectModal from './ProductTypeSelectModal';
 
-// the value property of the HTMLInputElement interface represents the current value of
-// the element as a string. So, if we want to be specific about our available values we
-// have to cast the value where it's used.
-type ProductSource = 'local' | 'open_product';
-
-const INPUT_NAMES = ['uuid', 'product_source', 'producttype_uuid', 'name', 'price'] as const;
-
-interface ProductTypeData {
+export interface ProductTypeData {
   productTypeUuid: string;
   productTypeName: string;
 }
 
-interface ProductTypeFieldProps {
+interface ProductTypeState {
+  modalOpen: boolean;
+  productTypeData: ProductTypeData;
+}
+
+interface ProductTypeModalOpenAction {
+  type: 'MODAL_OPEN';
+}
+
+interface ProductTypeModalClosedAction {
+  type: 'MODAL_CLOSED';
+}
+
+interface ProductTypeModifiedAction {
+  type: 'PRODUCT_TYPE_MODIFIED';
+  productTypeData: ProductTypeData;
+}
+
+type ProductTypeAction =
+  | ProductTypeModalOpenAction
+  | ProductTypeModalClosedAction
+  | ProductTypeModifiedAction;
+
+export interface ProductTypeFieldProps {
   name: string;
-  externalProductDisabled: boolean;
-  productTypeApiUrl: string;
+  apiUrl: string;
+  externalProductDisabled: string;
+  elements: Record<string, HTMLInputElement>;
+  onPopulateExternalProductFields: (productTypeData: ProductTypeData) => void;
+  onResetProductFields: () => void;
+  onClearServerFieldErrors: () => void;
+}
+
+const initialProductTypeState: ProductTypeState = {
+  modalOpen: false,
+  productTypeData: {
+    productTypeUuid: '',
+    productTypeName: '',
+  },
+};
+
+function reducer(draft: ProductTypeState, action: ProductTypeAction) {
+  switch (action.type) {
+    case 'MODAL_OPEN':
+      draft.modalOpen = true;
+      break;
+    case 'MODAL_CLOSED':
+      draft.modalOpen = false;
+      break;
+    case 'PRODUCT_TYPE_MODIFIED':
+      draft.productTypeData = action.productTypeData;
+      break;
+  }
 }
 
 export const ProductTypeField: React.FC<ProductTypeFieldProps> = ({
   name,
+  apiUrl,
   externalProductDisabled,
-  productTypeApiUrl,
+  elements,
+  onPopulateExternalProductFields,
+  onResetProductFields,
+  onClearServerFieldErrors,
 }) => {
   const intl = useIntl();
+  const [state, dispatch] = useImmerReducer(reducer, initialProductTypeState);
 
-  const [modalOpen, setModalOpen] = useState<boolean>(false);
-  const [productSource, setProductSource] = useState<ProductSource | undefined>(undefined);
-  const [productTypeData, updateProductTypeData] = useImmer<ProductTypeData>({
-    productTypeUuid: '',
-    productTypeName: '',
+  const missingOpenProductConfigurationText = intl.formatMessage({
+    description: 'Missing Open Product configuration info.',
+    defaultMessage: 'Open Product is not configured, contact your technical administrator.',
+  });
+  const localSourceSelectedText = intl.formatMessage({
+    description: 'Wrong source type info.',
+    defaultMessage: 'The product type source is set to "local" rather than external.',
   });
 
-  const externalProductInfoText = intl.formatMessage({
-    description: 'External product type info text.',
-    defaultMessage: 'Open Product service must be configured.',
-  });
+  const productSourceType = elements?.product_source.value;
+  const isExternal = productSourceType !== 'local';
+  const productTypeSelectDisabled =
+    typeof externalProductDisabled === 'string'
+      ? String(externalProductDisabled).trim().toLowerCase() === 'true'
+      : true;
 
-  const updateExternalProductTypeData = (productTypeUuid: string, productTypeName: string) =>
-    updateProductTypeData(draft => {
-      draft.productTypeUuid = productTypeUuid;
-      draft.productTypeName = productTypeName;
-    });
-
-  const clearServerFieldErrors = () => {
-    // input fields
-    for (const field of INPUT_NAMES) {
-      const row = document.querySelector(`.field-${field}`);
-      if (!row) continue;
-
-      row.classList.remove('errors');
-      for (const error of row.querySelectorAll('.errorlist')) {
-        error.remove();
-      }
-    }
-
-    // generic error messages
-    for (const genericErrorElement of [
-      document.querySelector('.nonfield'),
-      document.querySelector('.errornote'),
-    ])
-      genericErrorElement?.remove();
-  };
-
-  const getFormElements = () => {
-    const inputs = {} as Record<(typeof INPUT_NAMES)[number], HTMLInputElement>;
-    for (const name of INPUT_NAMES) {
-      inputs[name] = document.querySelector(`#id_${name}`)!;
-    }
-    return {
-      ...inputs,
-      information: window.tinymce?.get('id_information') ?? null,
-    };
-  };
-
-  const populateExternalProductFields = (
-    elements: Record<(typeof INPUT_NAMES)[number], HTMLInputElement> & {
-      information: Editor | null;
-    }
-  ) => {
-    // update the values according to the external product's retrieved data
-    elements.uuid.value = productTypeData.productTypeUuid;
-    elements.producttype_uuid.value = productTypeData.productTypeUuid;
-    elements.name.value = productTypeData.productTypeName;
-    elements.information?.setContent('');
-    // TODO
-    // update the price accordingly when we handle the product type price
-    elements.price.value = '';
-  };
-
-  const setFieldsReadonly = (
-    isExternal: boolean,
-    elements: Record<(typeof INPUT_NAMES)[number], HTMLInputElement> & {
-      information: Editor | null;
-    }
-  ) => {
-    // set autopopulated fields
-    elements.name.readOnly = isExternal;
-    elements.price.readOnly = isExternal;
-    elements.information?.mode.set(isExternal ? 'readonly' : 'design');
-    // toggle readonly style
-    elements.price.classList.toggle('field-readonly', isExternal);
-    elements.name.classList.toggle('field-readonly', isExternal);
-    elements.information?.getContainer().classList.toggle('field-readonly', isExternal);
-  };
-
-  const resetLocalProductFields = () => {
-    clearServerFieldErrors();
-    updateExternalProductTypeData('', '');
-    setProductSource('local');
-
-    const elements = getFormElements();
-
-    // update form fields values for local products
-    elements.product_source.value = 'local';
-    elements.uuid.value = window.crypto.randomUUID();
-    elements.producttype_uuid.value = '';
-    elements.name.value = '';
-    elements.price.value = '';
-    elements.information?.setContent('');
-
-    setFieldsReadonly(false, elements);
-  };
-
-  useEffect(() => {
-    const productSourceElement = document.querySelector<HTMLInputElement>('#id_product_source')!;
-    setProductSource(productSourceElement.value as ProductSource);
-  });
-
-  useEffect(() => {
-    const elements = getFormElements();
-
-    // make uuid and producctype uuid readonly in terms of style (the input element has
-    // already the readonly from the backend-this to avoid fast user typing)
-    elements.uuid.classList.add('field-readonly');
-    elements.producttype_uuid.classList.add('field-readonly');
-
-    setFieldsReadonly(productSource !== 'local', elements);
-
-    const handleProductSourceChange = (event: Event) => {
-      const newProductSource = (event.currentTarget as HTMLSelectElement).value;
-      const isExternal = newProductSource !== 'local';
-
-      setProductSource(newProductSource as ProductSource);
-
-      if (isExternal) {
-        populateExternalProductFields(elements);
-      } else {
-        resetLocalProductFields();
-      }
-
-      setFieldsReadonly(isExternal, elements);
-      clearServerFieldErrors();
-    };
-
-    elements.product_source?.addEventListener('change', handleProductSourceChange);
-
-    if (productTypeData.productTypeUuid) {
-      if (elements.producttype_uuid.value !== productTypeData.productTypeUuid) {
-        clearServerFieldErrors();
-      }
-
-      populateExternalProductFields(elements);
-    }
-
-    return () => {
-      elements.product_source?.removeEventListener('change', handleProductSourceChange);
-    };
-  }, [productSource, productTypeData]);
+  const selectProductTypeButtonDisabled = productTypeSelectDisabled || !isExternal;
 
   return (
     <Field name={name}>
       <>
-        <input type="hidden" name={name} value={productTypeData.productTypeUuid} />
+        <input type="hidden" name={name} value={state.productTypeData.productTypeUuid} />
         <div className="product-type-buttons">
           <button
             type="button"
@@ -189,20 +109,29 @@ export const ProductTypeField: React.FC<ProductTypeFieldProps> = ({
               defaultMessage: 'Select from external source if service configured',
             })}
             className="button button-product-type-select"
-            disabled={externalProductDisabled || productSource === 'local'}
+            disabled={selectProductTypeButtonDisabled}
             onClick={e => {
               e.preventDefault();
-              setModalOpen(true);
+              dispatch({type: 'MODAL_OPEN'});
             }}
           >
             <FormattedMessage
               description="Product type choices modal"
-              defaultMessage="Select from external source"
+              defaultMessage="Select product type"
             />
           </button>
-          {externalProductDisabled && <InfoIcon text={externalProductInfoText} />}
 
-          {productSource !== 'local' && (
+          {selectProductTypeButtonDisabled && (
+            <InfoIcon
+              text={
+                productTypeSelectDisabled
+                  ? missingOpenProductConfigurationText
+                  : localSourceSelectedText
+              }
+            />
+          )}
+
+          {isExternal && (
             <button
               type="button"
               title={intl.formatMessage({
@@ -211,21 +140,37 @@ export const ProductTypeField: React.FC<ProductTypeFieldProps> = ({
               })}
               className="button remove-product-type"
               onClick={e => {
+                dispatch({
+                  type: 'PRODUCT_TYPE_MODIFIED',
+                  productTypeData: {productTypeUuid: '', productTypeName: ''},
+                });
                 e.preventDefault();
-                resetLocalProductFields();
+                onResetProductFields();
               }}
-            />
+            >
+              <span className="hidden">
+                <FormattedMessage
+                  description="Reset form fields icon title"
+                  defaultMessage="Reset form fields"
+                />
+              </span>
+            </button>
           )}
         </div>
 
-        {modalOpen && (
+        {state.modalOpen && (
           <ProductTypeSelectModal
-            productTypeApiUrl={productTypeApiUrl}
-            modalOpen={modalOpen}
-            setModalOpen={setModalOpen}
+            productTypeApiUrl={apiUrl}
+            setModalOpen={(open: boolean) => dispatch({type: open ? 'MODAL_OPEN' : 'MODAL_CLOSED'})}
             onProductTypeSelect={(productTypeUuid, productTypeName) => {
-              updateExternalProductTypeData(productTypeUuid, productTypeName);
-              setModalOpen(false);
+              const productTypeData = {productTypeUuid, productTypeName};
+              dispatch({
+                type: 'PRODUCT_TYPE_MODIFIED',
+                productTypeData,
+              });
+              dispatch({type: 'MODAL_CLOSED'});
+              onPopulateExternalProductFields(productTypeData);
+              onClearServerFieldErrors();
             }}
           />
         )}

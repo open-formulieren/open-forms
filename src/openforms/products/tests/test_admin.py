@@ -139,6 +139,33 @@ class ProductValidationAdminTests(OFVCRMixin, WebTest):
 
         self.addCleanup(ProductConfiguration.clear_cache)
 
+    def test_omitting_product_source_from_the_form_data(self):
+        response = self.app.get(
+            reverse("admin:products_product_add"),
+            user=self.user,
+        )
+
+        product_uuid = self.valid_producctype_uuid
+        form = response.forms["product_form"]
+        form["producttype_select"] = str(product_uuid)
+        form["uuid"] = product_uuid
+        form["name"] = "Parkeervergunning"
+        form["price"] = ""
+        form["producttype_uuid"] = product_uuid
+
+        form.field_order = [
+            (name, field)
+            for name, field in form.field_order
+            if name != "product_source"
+        ]
+
+        form_response = form.submit()
+
+        form_errors = form_response.context["adminform"].errors
+
+        self.assertEqual(200, form_response.status_code)
+        self.assertEqual(form_errors, {"product_source": ["This field is required."]})
+
     # external products
     def test_create_external_product(self):
         response = self.app.get(

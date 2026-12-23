@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from 'react';
+import React, {useMemo} from 'react';
 import {FormattedMessage, useIntl} from 'react-intl';
 import useAsync from 'react-use/esm/useAsync';
 import {useImmer} from 'use-immer';
@@ -10,11 +10,11 @@ import FormRow from '@/components/admin/forms/FormRow';
 import {TextInput} from '@/components/admin/forms/Inputs';
 import {Modal} from '@/components/admin/modals';
 import {ChangelistColumn, ChangelistTable} from '@/components/admin/tables';
-import ErrorMessage from '@/components/errors/ErrorMessage';
 import {useDebouncedValue} from '@/hooks/useDebouncedValue';
 import {get} from '@/utils/fetch';
 
-import {SEARCH_QUERY_PARAM, getFilterGroups} from './constants';
+import {getFilterGroups} from './FilterGroups';
+import {SEARCH_QUERY_PARAM} from './constants';
 
 interface ProductTypeFilters {
   search: string;
@@ -28,56 +28,41 @@ interface ProductTypeResponseData {
 
 interface ProductTypeSelectModalProps {
   productTypeApiUrl: string;
-  modalOpen: boolean;
   setModalOpen: (modalOpen: boolean) => void;
   onProductTypeSelect: (productTypeUuid: string, productTypeName: string) => void;
 }
 
 interface ProductTypeResultsProps {
-  hasError: boolean;
   productTypes: ProductTypeResponseData[];
   onProductTypeSelect: (productTypeUuid: string, productTypeName: string) => void;
 }
 
 const ProductTypeResults: React.FC<ProductTypeResultsProps> = ({
-  hasError,
   productTypes,
   onProductTypeSelect,
 }) => {
   return (
-    <>
-      {hasError ? (
-        <ErrorMessage key="product-types-error">
-          {
-            'There was an unknown problem retrieving the product type from the external source. Please check the service configuration.'
-          }
-        </ErrorMessage>
-      ) : (
-        // TODO
-        // This can be fixed when TS conversion is done for the ChangelistTable component
-        // @ts-expect-error */}
-        <ChangelistTable data={productTypes} onSelectRow={onProductTypeSelect}>
-          <ChangelistColumn objProp="label">
-            <FormattedMessage
-              description="Product type list 'name' column header"
-              defaultMessage="Name"
-            />
-          </ChangelistColumn>
-        </ChangelistTable>
-      )}
-    </>
+    // TODO
+    // This can be fixed when TS conversion is done for the ChangelistTable component
+    // @ts-expect-error
+    <ChangelistTable data={productTypes} onSelectRow={onProductTypeSelect}>
+      <ChangelistColumn objProp="label">
+        <FormattedMessage
+          description="Product type list 'name' column header"
+          defaultMessage="Name"
+        />
+      </ChangelistColumn>
+    </ChangelistTable>
   );
 };
 
 const ProductTypeSelectModal: React.FC<ProductTypeSelectModalProps> = ({
   productTypeApiUrl,
-  modalOpen,
   setModalOpen,
   onProductTypeSelect,
 }) => {
   const intl = useIntl();
 
-  const [hasError, setHasError] = useState<boolean>(false);
   const [productTypeFilters, updateProductTypeFilters] = useImmer<ProductTypeFilters>({
     search: '',
     filters: {},
@@ -99,11 +84,7 @@ const ProductTypeSelectModal: React.FC<ProductTypeSelectModalProps> = ({
   const {loading, value: productTypes = []} = useAsync(async (): Promise<
     ProductTypeResponseData[]
   > => {
-    const response = await get(`${productTypeApiUrl}?${queryString}`);
-    if (!response.ok) {
-      setHasError(true);
-      throw new Error('Failed to load the available product types');
-    }
+    const response = await get(`${productTypeApiUrl}?${queryString}`, {}, true);
     return response.data;
   }, [queryString]);
 
@@ -129,7 +110,7 @@ const ProductTypeSelectModal: React.FC<ProductTypeSelectModalProps> = ({
 
   return (
     <Modal
-      isOpen={modalOpen}
+      isOpen
       title={
         <FormattedMessage
           description="Select a product type modal title"
@@ -167,7 +148,6 @@ const ProductTypeSelectModal: React.FC<ProductTypeSelectModalProps> = ({
               <Loader />
             ) : (
               <ProductTypeResults
-                hasError={hasError}
                 productTypes={productTypes}
                 onProductTypeSelect={onProductTypeSelect}
               />

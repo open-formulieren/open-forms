@@ -18,7 +18,7 @@ interactions:
     body:
       string: '{"type":"http://localhost:8006/ref/fouten/NotAuthenticated/","code":"not_authenticated","title":"Authentication
         credentials were not provided.","status":401,"detail":"Authentication credentials
-        were not provided.","instance":"urn:uuid:383897d2-3cb9-4722-8474-643657f5567d"}'
+        were not provided.","instance":"urn:uuid:9920abae-be96-42c5-ad0a-7a55f272f3be"}'
     headers:
       API-version:
       - 1.8.0
@@ -29,11 +29,11 @@ interactions:
       Content-Length:
       - '273'
       Content-Security-Policy:
-      - 'worker-src ''self'' blob:; img-src ''self'' data: cdn.redoc.ly; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-src ''self''; object-src
-        ''none''; script-src ''self'' ''unsafe-inline''; base-uri ''self''; form-action
-        ''self''; frame-ancestors ''none''; default-src ''self''; font-src ''self''
-        fonts.gstatic.com'
+      - 'base-uri ''self''; font-src ''self'' fonts.gstatic.com; worker-src ''self''
+        blob:; object-src ''none''; form-action ''self''; script-src ''self'' ''unsafe-inline'';
+        img-src ''self'' data: cdn.redoc.ly; style-src ''self'' ''unsafe-inline''
+        fonts.googleapis.com; frame-src ''self''; default-src ''self''; frame-ancestors
+        ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:

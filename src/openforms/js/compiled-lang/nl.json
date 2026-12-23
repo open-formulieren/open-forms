@@ -455,6 +455,12 @@
       "value": "BRP Personen 'verwerking' header-waarde"
     }
   ],
+  "11PrAZ": [
+    {
+      "type": 0,
+      "value": "Internal organization"
+    }
+  ],
   "1AgCMs": [
     {
       "type": 0,
@@ -1147,6 +1153,12 @@
     {
       "type": 0,
       "value": "Aantal maanden. Lege waarden worden genegeerd."
+    }
+  ],
+  "5c5im9": [
+    {
+      "type": 0,
+      "value": "No"
     }
   ],
   "5dp5j+": [
@@ -2219,6 +2231,12 @@
     {
       "type": 0,
       "value": "Maximale lengte"
+    }
+  ],
+  "C7NqtC": [
+    {
+      "type": 0,
+      "value": "Collaboration partners"
     }
   ],
   "CD6UBS": [
@@ -3540,6 +3558,12 @@
       "value": "Weet u zeker dat u dit item wilt verwijderen?"
     }
   ],
+  "J1k0OC": [
+    {
+      "type": 0,
+      "value": "The product type source is set to \"local\" rather than external."
+    }
+  ],
   "J4o6nw": [
     {
       "type": 0,
@@ -4130,12 +4154,6 @@
       "value": "Inhoud"
     }
   ],
-  "NSJl3S": [
-    {
-      "type": 0,
-      "value": "Select from external source"
-    }
-  ],
   "NY6h3i": [
     {
       "type": 0,
@@ -4500,6 +4518,12 @@
     {
       "type": 0,
       "value": "Voeg de inhoud toe aan de PDF"
+    }
+  ],
+  "PUq96l": [
+    {
+      "type": 0,
+      "value": "Open Product is not configured, contact your technical administrator."
     }
   ],
   "PdaMqg": [
@@ -5780,12 +5804,6 @@
       "value": "Digitale adrestypen waarop een gebruiker te bereiken is."
     }
   ],
-  "Y3OisO": [
-    {
-      "type": 0,
-      "value": "Open Product service must be configured."
-    }
-  ],
   "Y3jHZm": [
     {
       "type": 0,
@@ -6653,6 +6671,12 @@
       "value": "Geheel getal (integer)"
     }
   ],
+  "cpQj5d": [
+    {
+      "type": 0,
+      "value": "Citizens"
+    }
+  ],
   "crEWfn": [
     {
       "type": 0,
@@ -7063,6 +7087,12 @@
     {
       "type": 0,
       "value": "Het e-mailadres in dit veld ontvangt de bevestigingsmail."
+    }
+  ],
+  "f1dRSh": [
+    {
+      "type": 0,
+      "value": "Companies and institutions"
     }
   ],
   "f590Rb": [
@@ -9745,6 +9775,12 @@
       "value": "E-mail"
     }
   ],
+  "wO8HxZ": [
+    {
+      "type": 0,
+      "value": "Select product type"
+    }
+  ],
   "wOMoEs": [
     {
       "type": 0,
@@ -9785,6 +9821,12 @@
     {
       "type": 1,
       "value": "number"
+    }
+  ],
+  "wVxm/k": [
+    {
+      "type": 0,
+      "value": "All"
     }
   ],
   "wZ99FU": [
@@ -9989,6 +10031,12 @@
     {
       "type": 0,
       "value": "Plugin-instellingen: Objecten-API"
+    }
+  ],
+  "y2ALqv": [
+    {
+      "type": 0,
+      "value": "Yes"
     }
   ],
   "y4U0aW": [

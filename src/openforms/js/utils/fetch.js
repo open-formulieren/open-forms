@@ -51,14 +51,28 @@ const throwForStatus = (response, responseData = null, throwOn400 = true) => {
   }
 };
 
-const get = async (url, params = {}) => {
+const get = async (url, params = {}, useThrowForStatus = false, throwOn400 = false) => {
   if (Object.keys(params).length) {
     const searchparams = new URLSearchParams(params);
     url += `?${searchparams}`;
   }
   const response = await fetch(url);
-  // TODO: this should use:
-  //  throwForStatus(response);
+  if (useThrowForStatus) {
+    let responseData = null;
+    // Check if the response contains json data
+    const contentType = response.headers.get('content-type');
+    if (contentType && contentType.indexOf('application/json') !== -1) {
+      responseData = await response.json();
+    }
+    throwForStatus(response, responseData, throwOn400);
+
+    return {
+      ok: response.ok,
+      status: response.status,
+      data: responseData,
+    };
+  }
+
   if (!response.ok) {
     return {
       ok: response.ok,
