@@ -7,7 +7,7 @@ from dateutil.parser import isoparse
 from zgw_consumers.client import build_client
 from zgw_consumers.models import Service
 
-from .exceptions import QmaticException
+from .exceptions import NoQmaticServiceConfigured, QmaticException
 from .models import QmaticConfig
 
 # API DATA DEFINITIONS
@@ -62,10 +62,6 @@ class BranchDetailDict(TypedDict):
     updated: int
 
 
-class NoServiceConfigured(RuntimeError):
-    pass
-
-
 # API CLIENT IMPLEMENTATIONS, per major version of the API
 
 
@@ -75,7 +71,7 @@ def QmaticClient() -> "Client":
     """
     config = QmaticConfig.get_solo()
     if (service := config.service) is None:
-        raise NoServiceConfigured("No Qmatic service defined, aborting!")
+        raise NoQmaticServiceConfigured("No Qmatic service defined, aborting!")
     assert isinstance(service, Service)
     return build_client(service, client_factory=Client)
 
