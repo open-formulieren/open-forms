@@ -89,10 +89,25 @@ class Theme(models.Model):
     #
     # Theme configuration
     #
-    classname = models.SlugField(
+    classname = models.CharField(
         _("theme CSS class name"),
         blank=True,
-        help_text=_("If provided, this class name will be set on the <html> element."),
+        max_length=100,
+        validators=[
+            RegexValidator(
+                regex=r"^[-a-zA-Z0-9_ ]+\Z",
+                message=_(
+                    "Enter one or more class names, separated by a single space. "
+                    "Class names may only contain letters, numbers, underscores "
+                    "and hyphens."
+                ),
+            ),
+        ],
+        help_text=_(
+            "If provided, these class names will be set on the <html> element. "
+            "Separate multiple class names with a space, for example: "
+            "'my-theme my-theme--dark-mode'."
+        ),
     )
     stylesheet = models.URLField(
         _("theme stylesheet URL"),
