@@ -1,52 +1,5 @@
 interactions:
 - request:
-    body: grant_type=client_credentials&scope=warp-api
-    headers:
-      Accept:
-      - application/json
-      Accept-Encoding:
-      - gzip, deflate, br
-      Connection:
-      - keep-alive
-      Content-Length:
-      - '44'
-      Content-Type:
-      - application/x-www-form-urlencoded
-      User-Agent:
-      - python-requests/2.33.0
-    method: POST
-    uri: https://cloud-acceptatie.jccsoftware.nl/JCC/JCC_Leveranciers_Acceptatie/G-Plan/api/api/warp/v1/connect/token
-  response:
-    body:
-      string: '{"access_token": "fake_access_token"}'
-    headers:
-      content-length:
-      - '937'
-      content-security-policy:
-      - frame-ancestors 'self'
-      content-type:
-      - application/json; charset=utf-8
-      date:
-      - Fri, 21 Aug 2026 10:30:59 GMT
-      permissions-policy:
-      - accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(),
-        microphone=(), payment=(), usb=()
-      referrer-policy:
-      - same-origin
-      strict-transport-security:
-      - max-age=63072000;
-      x-content-type-options:
-      - nosniff
-      x-frame-options:
-      - SAMEORIGIN
-      x-powered-by:
-      - ASP.NET
-      x-xss-protection:
-      - 1; mode=block
-    status:
-      code: 200
-      message: OK
-- request:
     body: null
     headers:
       Accept:
@@ -56,7 +9,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
       language:
       - en
     method: GET
@@ -72,7 +25,7 @@ interactions:
       content-type:
       - application/json; charset=utf-8
       date:
-      - Fri, 21 Aug 2026 10:30:59 GMT
+      - Tue, 22 Dec 2026 08:36:42 GMT
       permissions-policy:
       - accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(),
         microphone=(), payment=(), usb=()

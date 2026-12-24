@@ -21,7 +21,9 @@ assignees: sergei-maertens
 
   - Authentication:
 
-    - [ ] `openforms.authentication.contrib.digid.tests.test_signicat_integration`
+    - `openforms.authentication.contrib.digid.tests.test_signicat_integration`
+    - `openforms.authentication.contrib.eherkenning.tests.test_signicat_integration`  
+       (_Cannot be re-recorded, we do not support their different SAMLv2 response_)
     - [ ] `openforms.authentication.contrib.digid_eherkenning_oidc.tests.test_auth_context_data`
     - [ ] `openforms.authentication.contrib.digid_eherkenning_oidc.tests.test_auth_flow_callbacks`
     - [ ] `openforms.authentication.contrib.digid_eherkenning_oidc.tests.test_auth_flow_init`
@@ -30,7 +32,6 @@ assignees: sergei-maertens
     - [ ] `openforms.authentication.contrib.org_oidc.tests.test_auth_flow_callbacks`
     - [ ] `openforms.authentication.contrib.org_oidc.tests.test_auth_flow_init`
     - [ ] `openforms.authentication.contrib.org_oidc.tests.test_auth_flow_logout`
-    - [ ] `openforms.authentication.contrib.eherkenning.tests.test_signicat_integration`
 
   - General purpose clients
 
@@ -57,7 +58,7 @@ assignees: sergei-maertens
 
   - Forms
 
-    - [ ] `openforms.forms.tests.test_import_export`
+    - [ ] `openforms.forms.tests.import_export`
     - [ ] `openforms.forms.tests.test_json_schema.GenerateJsonSchemaReferenceListsTests`
     - [ ] `openforms.forms.tests.test_api_forms.FormsProductDetailsAPITests`
 
@@ -87,7 +88,8 @@ assignees: sergei-maertens
 
   - Submissions:
 
-    - [ ] `openforms.submissions.tests.test_single_step_form`
+    - `openforms.submissions.tests.test_single_step_form`  
+      (_Cannot be re-recorded, the entire Camunda Docker Hub repo is deleted_)
     - [ ] `openforms.submissions.tests.test_resume_form_view`
 
 - [ ] SDK

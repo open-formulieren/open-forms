@@ -18,7 +18,7 @@ interactions:
     body:
       string: '{"type":"http://localhost:8006/ref/fouten/NotAuthenticated/","code":"not_authenticated","title":"Authenticatiegegevens
         zijn niet opgegeven.","status":401,"detail":"Authenticatiegegevens zijn niet
-        opgegeven.","instance":"urn:uuid:bdb5ac4c-6f15-4701-9a74-e21996b9472a"}'
+        opgegeven.","instance":"urn:uuid:6cd5858a-76d7-40e8-b4e6-57d87d5f0632"}'
     headers:
       API-version:
       - 1.8.0
@@ -29,11 +29,11 @@ interactions:
       Content-Length:
       - '267'
       Content-Security-Policy:
-      - 'frame-src ''self''; font-src ''self'' fonts.gstatic.com; script-src ''self''
-        ''unsafe-inline''; img-src ''self'' data: cdn.redoc.ly; worker-src ''self''
-        blob:; base-uri ''self''; form-action ''self''; default-src ''self''; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-ancestors ''none'';
-        object-src ''none'''
+      - 'base-uri ''self''; font-src ''self'' fonts.gstatic.com; worker-src ''self''
+        blob:; object-src ''none''; form-action ''self''; script-src ''self'' ''unsafe-inline'';
+        img-src ''self'' data: cdn.redoc.ly; style-src ''self'' ''unsafe-inline''
+        fonts.googleapis.com; frame-src ''self''; default-src ''self''; frame-ancestors
+        ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:

@@ -68,7 +68,7 @@ class PluginTests(OFVCRMixin, TestCase):
        will be in the future, so changes to the tests might be needed.
     """
 
-    RECORDING_DATETIME: str = "2026-08-21T12:30:12+02:00"
+    RECORDING_DATETIME: str = "2026-12-22T12:30:12+02:00"
 
     def setUp(self):
         super().setUp()
@@ -159,9 +159,9 @@ class PluginTests(OFVCRMixin, TestCase):
     def test_get_all_locations(self):
         locations = self.plugin.get_locations()
 
-        self.assertGreaterEqual(len(locations), 3)
+        self.assertGreaterEqual(len(locations), 4)
         # Check the first location to ensure all location information is set correctly.
-        location = locations[0]
+        location = locations[-1]
         self.assertEqual(location.identifier, "f3b8864b-2e08-4d01-99db-e36f49f3e19c")
         self.assertEqual(location.name, "Gemeentehuis Meerbergen")
         self.assertEqual(location.address, "Raadhuisplein 1")

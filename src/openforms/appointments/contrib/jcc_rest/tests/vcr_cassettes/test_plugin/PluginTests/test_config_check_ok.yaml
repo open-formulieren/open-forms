@@ -1,33 +1,32 @@
 interactions:
 - request:
-    body: grant_type=client_credentials&scope=warp-api
+    body: null
     headers:
       Accept:
-      - application/json
+      - '*/*'
       Accept-Encoding:
       - gzip, deflate, br
       Connection:
       - keep-alive
-      Content-Length:
-      - '44'
-      Content-Type:
-      - application/x-www-form-urlencoded
       User-Agent:
-      - python-requests/2.33.0
-    method: POST
-    uri: https://cloud-acceptatie.jccsoftware.nl/JCC/JCC_Leveranciers_Acceptatie/G-Plan/api/api/warp/v1/connect/token
+      - python-requests/2.34.2
+      language:
+      - en
+    method: GET
+    uri: https://cloud-acceptatie.jccsoftware.nl/JCC/JCC_Leveranciers_Acceptatie/G-Plan/api/api/warp/v1/version
   response:
     body:
-      string: '{"access_token": "fake_access_token"}'
+      string: "{\r\n  \"warpApiVersion\": \"4.8.0.0\",\r\n  \"afsprakenVersion\":
+        \"4.8.0.0\"\r\n}"
     headers:
       content-length:
-      - '937'
+      - '69'
       content-security-policy:
       - frame-ancestors 'self'
       content-type:
       - application/json; charset=utf-8
       date:
-      - Fri, 21 Aug 2026 10:30:48 GMT
+      - Tue, 22 Dec 2026 08:36:41 GMT
       permissions-policy:
       - accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(),
         microphone=(), payment=(), usb=()

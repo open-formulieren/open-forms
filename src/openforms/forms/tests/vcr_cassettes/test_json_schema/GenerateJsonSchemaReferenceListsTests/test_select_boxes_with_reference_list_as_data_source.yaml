@@ -9,7 +9,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8004/api/v1/tabellen?code=tabel1
   response:
@@ -22,11 +22,10 @@ interactions:
       Content-Length:
       - '197'
       Content-Security-Policy:
-      - 'style-src ''self'' ''unsafe-inline'' fonts.googleapis.com; font-src ''self''
-        fonts.gstatic.com; img-src ''self'' data: cdn.redoc.ly; frame-src ''self'';
-        base-uri ''self''; object-src ''none''; form-action ''self''; worker-src ''self''
-        blob:; script-src ''self'' ''unsafe-inline''; frame-ancestors ''none''; default-src
-        ''self'''
+      - 'object-src ''none''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        frame-src ''self''; base-uri ''self''; worker-src ''self'' blob:; frame-ancestors
+        ''none''; font-src ''self'' fonts.gstatic.com; form-action ''self''; default-src
+        ''self''; img-src ''self'' data: cdn.redoc.ly; script-src ''self'' ''unsafe-inline'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -54,7 +53,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8004/api/v1/items?tabel__code=tabel1
   response:
@@ -68,11 +67,10 @@ interactions:
       Content-Length:
       - '325'
       Content-Security-Policy:
-      - 'style-src ''self'' ''unsafe-inline'' fonts.googleapis.com; font-src ''self''
-        fonts.gstatic.com; img-src ''self'' data: cdn.redoc.ly; frame-src ''self'';
-        base-uri ''self''; object-src ''none''; form-action ''self''; worker-src ''self''
-        blob:; script-src ''self'' ''unsafe-inline''; frame-ancestors ''none''; default-src
-        ''self'''
+      - 'object-src ''none''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        frame-src ''self''; base-uri ''self''; worker-src ''self'' blob:; frame-ancestors
+        ''none''; font-src ''self'' fonts.gstatic.com; form-action ''self''; default-src
+        ''self''; img-src ''self'' data: cdn.redoc.ly; script-src ''self'' ''unsafe-inline'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:

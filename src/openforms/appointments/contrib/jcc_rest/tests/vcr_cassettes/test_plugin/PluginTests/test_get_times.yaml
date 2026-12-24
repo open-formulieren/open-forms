@@ -1,52 +1,5 @@
 interactions:
 - request:
-    body: grant_type=client_credentials&scope=warp-api
-    headers:
-      Accept:
-      - application/json
-      Accept-Encoding:
-      - gzip, deflate, br
-      Connection:
-      - keep-alive
-      Content-Length:
-      - '44'
-      Content-Type:
-      - application/x-www-form-urlencoded
-      User-Agent:
-      - python-requests/2.33.0
-    method: POST
-    uri: https://cloud-acceptatie.jccsoftware.nl/JCC/JCC_Leveranciers_Acceptatie/G-Plan/api/api/warp/v1/connect/token
-  response:
-    body:
-      string: '{"access_token": "fake_access_token"}'
-    headers:
-      content-length:
-      - '937'
-      content-security-policy:
-      - frame-ancestors 'self'
-      content-type:
-      - application/json; charset=utf-8
-      date:
-      - Fri, 21 Aug 2026 10:31:05 GMT
-      permissions-policy:
-      - accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(),
-        microphone=(), payment=(), usb=()
-      referrer-policy:
-      - same-origin
-      strict-transport-security:
-      - max-age=63072000;
-      x-content-type-options:
-      - nosniff
-      x-frame-options:
-      - SAMEORIGIN
-      x-powered-by:
-      - ASP.NET
-      x-xss-protection:
-      - 1; mode=block
-    status:
-      code: 200
-      message: OK
-- request:
     body: null
     headers:
       Accept:
@@ -56,39 +9,50 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
       language:
       - en
     method: GET
-    uri: https://cloud-acceptatie.jccsoftware.nl/JCC/JCC_Leveranciers_Acceptatie/G-Plan/api/api/warp/v1/appointment/availabletimelist?locationId=f3b8864b-2e08-4d01-99db-e36f49f3e19c&fromDate=2026-08-21&toDate=2026-08-22&activityId=6063baab-b077-4eaf-8671-98394793724c&amount=1
+    uri: https://cloud-acceptatie.jccsoftware.nl/JCC/JCC_Leveranciers_Acceptatie/G-Plan/api/api/warp/v1/appointment/availabletimelist?locationId=f3b8864b-2e08-4d01-99db-e36f49f3e19c&fromDate=2026-12-22&toDate=2026-12-23&activityId=6063baab-b077-4eaf-8671-98394793724c&amount=1
   response:
     body:
-      string: "{\r\n  \"availableTimesList\": [\r\n    \"2026-08-21T13:00:00\",\r\n
-        \   \"2026-08-21T13:05:00\",\r\n    \"2026-08-21T13:10:00\",\r\n    \"2026-08-21T13:15:00\",\r\n
-        \   \"2026-08-21T13:20:00\",\r\n    \"2026-08-21T13:25:00\",\r\n    \"2026-08-21T13:30:00\",\r\n
-        \   \"2026-08-21T13:35:00\",\r\n    \"2026-08-21T13:40:00\",\r\n    \"2026-08-21T13:45:00\",\r\n
-        \   \"2026-08-21T13:50:00\",\r\n    \"2026-08-21T13:55:00\",\r\n    \"2026-08-21T14:00:00\",\r\n
-        \   \"2026-08-21T14:05:00\",\r\n    \"2026-08-21T14:10:00\",\r\n    \"2026-08-21T14:15:00\",\r\n
-        \   \"2026-08-21T14:20:00\",\r\n    \"2026-08-21T14:25:00\",\r\n    \"2026-08-21T14:30:00\",\r\n
-        \   \"2026-08-21T14:35:00\",\r\n    \"2026-08-21T14:40:00\",\r\n    \"2026-08-21T14:45:00\",\r\n
-        \   \"2026-08-21T14:50:00\",\r\n    \"2026-08-21T14:55:00\",\r\n    \"2026-08-21T15:00:00\",\r\n
-        \   \"2026-08-21T15:05:00\",\r\n    \"2026-08-21T15:10:00\",\r\n    \"2026-08-21T15:15:00\",\r\n
-        \   \"2026-08-21T15:20:00\",\r\n    \"2026-08-21T15:25:00\",\r\n    \"2026-08-21T15:30:00\",\r\n
-        \   \"2026-08-21T15:35:00\",\r\n    \"2026-08-21T15:40:00\",\r\n    \"2026-08-21T15:45:00\",\r\n
-        \   \"2026-08-21T15:50:00\",\r\n    \"2026-08-21T15:55:00\",\r\n    \"2026-08-21T16:00:00\",\r\n
-        \   \"2026-08-21T16:05:00\",\r\n    \"2026-08-21T16:10:00\",\r\n    \"2026-08-21T16:15:00\",\r\n
-        \   \"2026-08-21T16:20:00\",\r\n    \"2026-08-21T16:25:00\",\r\n    \"2026-08-21T16:30:00\",\r\n
-        \   \"2026-08-21T16:35:00\",\r\n    \"2026-08-21T16:40:00\",\r\n    \"2026-08-21T16:45:00\",\r\n
-        \   \"2026-08-21T16:50:00\"\r\n  ],\r\n  \"appointmentDuration\": 600\r\n}"
+      string: "{\r\n  \"availableTimesList\": [\r\n    \"2026-12-22T09:40:00\",\r\n
+        \   \"2026-12-22T09:45:00\",\r\n    \"2026-12-22T09:50:00\",\r\n    \"2026-12-22T09:55:00\",\r\n
+        \   \"2026-12-22T10:00:00\",\r\n    \"2026-12-22T10:05:00\",\r\n    \"2026-12-22T10:10:00\",\r\n
+        \   \"2026-12-22T10:15:00\",\r\n    \"2026-12-22T10:20:00\",\r\n    \"2026-12-22T10:25:00\",\r\n
+        \   \"2026-12-22T10:30:00\",\r\n    \"2026-12-22T10:35:00\",\r\n    \"2026-12-22T10:40:00\",\r\n
+        \   \"2026-12-22T10:45:00\",\r\n    \"2026-12-22T10:50:00\",\r\n    \"2026-12-22T10:55:00\",\r\n
+        \   \"2026-12-22T11:00:00\",\r\n    \"2026-12-22T11:05:00\",\r\n    \"2026-12-22T11:10:00\",\r\n
+        \   \"2026-12-22T11:15:00\",\r\n    \"2026-12-22T11:20:00\",\r\n    \"2026-12-22T11:25:00\",\r\n
+        \   \"2026-12-22T11:30:00\",\r\n    \"2026-12-22T11:35:00\",\r\n    \"2026-12-22T11:40:00\",\r\n
+        \   \"2026-12-22T11:45:00\",\r\n    \"2026-12-22T11:50:00\",\r\n    \"2026-12-22T11:55:00\",\r\n
+        \   \"2026-12-22T12:00:00\",\r\n    \"2026-12-22T12:05:00\",\r\n    \"2026-12-22T12:10:00\",\r\n
+        \   \"2026-12-22T12:15:00\",\r\n    \"2026-12-22T12:20:00\",\r\n    \"2026-12-22T13:00:00\",\r\n
+        \   \"2026-12-22T13:05:00\",\r\n    \"2026-12-22T13:10:00\",\r\n    \"2026-12-22T13:15:00\",\r\n
+        \   \"2026-12-22T13:20:00\",\r\n    \"2026-12-22T13:25:00\",\r\n    \"2026-12-22T13:30:00\",\r\n
+        \   \"2026-12-22T13:35:00\",\r\n    \"2026-12-22T13:40:00\",\r\n    \"2026-12-22T13:45:00\",\r\n
+        \   \"2026-12-22T13:50:00\",\r\n    \"2026-12-22T13:55:00\",\r\n    \"2026-12-22T14:00:00\",\r\n
+        \   \"2026-12-22T14:05:00\",\r\n    \"2026-12-22T14:10:00\",\r\n    \"2026-12-22T14:15:00\",\r\n
+        \   \"2026-12-22T14:20:00\",\r\n    \"2026-12-22T14:25:00\",\r\n    \"2026-12-22T14:30:00\",\r\n
+        \   \"2026-12-22T14:35:00\",\r\n    \"2026-12-22T14:40:00\",\r\n    \"2026-12-22T14:45:00\",\r\n
+        \   \"2026-12-22T14:50:00\",\r\n    \"2026-12-22T14:55:00\",\r\n    \"2026-12-22T15:00:00\",\r\n
+        \   \"2026-12-22T15:05:00\",\r\n    \"2026-12-22T15:10:00\",\r\n    \"2026-12-22T15:15:00\",\r\n
+        \   \"2026-12-22T15:20:00\",\r\n    \"2026-12-22T15:25:00\",\r\n    \"2026-12-22T15:30:00\",\r\n
+        \   \"2026-12-22T15:35:00\",\r\n    \"2026-12-22T15:40:00\",\r\n    \"2026-12-22T15:45:00\",\r\n
+        \   \"2026-12-22T15:50:00\",\r\n    \"2026-12-22T15:55:00\",\r\n    \"2026-12-22T16:00:00\",\r\n
+        \   \"2026-12-22T16:05:00\",\r\n    \"2026-12-22T16:10:00\",\r\n    \"2026-12-22T16:15:00\",\r\n
+        \   \"2026-12-22T16:20:00\",\r\n    \"2026-12-22T16:25:00\",\r\n    \"2026-12-22T16:30:00\",\r\n
+        \   \"2026-12-22T16:35:00\",\r\n    \"2026-12-22T16:40:00\",\r\n    \"2026-12-22T16:45:00\",\r\n
+        \   \"2026-12-22T16:50:00\"\r\n  ],\r\n  \"appointmentDuration\": 600\r\n}"
     headers:
       content-length:
-      - '1382'
+      - '2306'
       content-security-policy:
       - frame-ancestors 'self'
       content-type:
       - application/json; charset=utf-8
       date:
-      - Fri, 21 Aug 2026 10:31:06 GMT
+      - Tue, 22 Dec 2026 08:36:50 GMT
       permissions-policy:
       - accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(),
         microphone=(), payment=(), usb=()

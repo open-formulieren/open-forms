@@ -15,7 +15,7 @@ interactions:
       Content-Type:
       - application/json; charset=utf-8
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
       x-doelbinding:
       - ''
       x-gebruiker:
@@ -41,7 +41,7 @@ interactions:
       Content-Type:
       - application/json; charset=utf-8
       Date:
-      - Thu, 20 Aug 2026 10:47:54 GMT
+      - Mon, 21 Dec 2026 17:36:32 GMT
       Server:
       - Kestrel
     status:
@@ -63,7 +63,7 @@ interactions:
       Content-Type:
       - application/json; charset=utf-8
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
       x-doelbinding:
       - ''
       x-gebruiker:
@@ -83,7 +83,7 @@ interactions:
       Content-Type:
       - application/json; charset=utf-8
       Date:
-      - Thu, 20 Aug 2026 10:47:54 GMT
+      - Mon, 21 Dec 2026 17:36:32 GMT
       Server:
       - Kestrel
     status:

@@ -1,7 +1,15 @@
 interactions:
 - request:
     body: null
-    headers: {}
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, br
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8005/klantinteracties/api/v1/digitaleadressen?verstrektDoorPartij__partijIdentificator__codeSoortObjectId=bsn&verstrektDoorPartij__partijIdentificator__codeRegister=brp&verstrektDoorPartij__partijIdentificator__codeObjecttype=natuurlijk_persoon&verstrektDoorPartij__partijIdentificator__objectId=123456782
   response:
@@ -15,11 +23,10 @@ interactions:
       Content-Length:
       - '6268'
       Content-Security-Policy:
-      - 'base-uri ''self''; worker-src ''self'' blob:; script-src ''self'' ''unsafe-inline'';
-        font-src ''self'' fonts.gstatic.com; form-action ''self''; object-src ''none'';
-        img-src ''self'' data: cdn.redoc.ly; style-src ''self'' ''unsafe-inline''
-        fonts.googleapis.com; default-src ''self''; frame-src ''self''; frame-ancestors
-        ''none'''
+      - 'default-src ''self''; base-uri ''self''; worker-src ''self'' blob:; font-src
+        ''self'' fonts.gstatic.com; frame-src ''self''; img-src ''self'' data: cdn.redoc.ly;
+        object-src ''none''; form-action ''self''; style-src ''self'' ''unsafe-inline''
+        fonts.googleapis.com; frame-ancestors ''none''; script-src ''self'' ''unsafe-inline'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
@@ -37,7 +44,15 @@ interactions:
       message: OK
 - request:
     body: null
-    headers: {}
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, br
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8005/klantinteracties/api/v1/digitaleadressen?verstrektDoorPartij__partijIdentificator__codeSoortObjectId=bsn&verstrektDoorPartij__partijIdentificator__codeRegister=brp&verstrektDoorPartij__partijIdentificator__codeObjecttype=natuurlijk_persoon&verstrektDoorPartij__partijIdentificator__objectId=123456782
   response:
@@ -51,11 +66,10 @@ interactions:
       Content-Length:
       - '6268'
       Content-Security-Policy:
-      - 'base-uri ''self''; worker-src ''self'' blob:; script-src ''self'' ''unsafe-inline'';
-        font-src ''self'' fonts.gstatic.com; form-action ''self''; object-src ''none'';
-        img-src ''self'' data: cdn.redoc.ly; style-src ''self'' ''unsafe-inline''
-        fonts.googleapis.com; default-src ''self''; frame-src ''self''; frame-ancestors
-        ''none'''
+      - 'default-src ''self''; base-uri ''self''; worker-src ''self'' blob:; font-src
+        ''self'' fonts.gstatic.com; frame-src ''self''; img-src ''self'' data: cdn.redoc.ly;
+        object-src ''none''; form-action ''self''; style-src ''self'' ''unsafe-inline''
+        fonts.googleapis.com; frame-ancestors ''none''; script-src ''self'' ''unsafe-inline'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:

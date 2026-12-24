@@ -11,7 +11,7 @@ interactions:
       Connection:
       - keep-alive
       User-Agent:
-      - python-requests/2.33.0
+      - python-requests/2.34.2
     method: GET
     uri: http://localhost:8004/api/v1/items?tabel__code=item-not-geldig-anymore
   response:
@@ -24,10 +24,10 @@ interactions:
       Content-Length:
       - '225'
       Content-Security-Policy:
-      - 'base-uri ''self''; script-src ''self'' ''unsafe-inline''; default-src ''self'';
-        frame-ancestors ''none''; frame-src ''self''; img-src ''self'' data: cdn.redoc.ly;
-        style-src ''self'' ''unsafe-inline'' fonts.googleapis.com; worker-src ''self''
-        blob:; object-src ''none''; form-action ''self''; font-src ''self'' fonts.gstatic.com'
+      - 'object-src ''none''; style-src ''self'' ''unsafe-inline'' fonts.googleapis.com;
+        frame-src ''self''; base-uri ''self''; worker-src ''self'' blob:; frame-ancestors
+        ''none''; font-src ''self'' fonts.gstatic.com; form-action ''self''; default-src
+        ''self''; img-src ''self'' data: cdn.redoc.ly; script-src ''self'' ''unsafe-inline'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:
