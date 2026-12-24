@@ -1,5 +1,7 @@
 from uuid import uuid4
 
+from django.test import override_settings
+
 from rest_framework import status
 from rest_framework.reverse import reverse, reverse_lazy
 from rest_framework.test import APITestCase
@@ -137,6 +139,7 @@ class ProductRetrieveEndpointTests(APITestCase):
         )
 
 
+@override_settings(LANGUAGE_CODE="en")
 class ProductTypeListViewTests(OFVCRMixin, APITestCase):
     @classmethod
     def setUpTestData(cls):
@@ -233,8 +236,4 @@ class ProductTypeListViewTests(OFVCRMixin, APITestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
-        self.assertEqual(
-            response.json()["detail"],
-            "There was an unknown problem retrieving the product type from the external "
-            "source. Please check the service configuration.",
-        )
+        self.assertEqual(response.json()["detail"], "Service is not available.")

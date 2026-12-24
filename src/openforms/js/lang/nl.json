@@ -44,6 +44,11 @@
     "description": "action type \"step-applicable\" label",
     "originalDefault": "Mark the form step as applicable"
   },
+  "/9hhHq": {
+    "defaultMessage": "There was an unknown problem retrieving the product type from the external source. Please check the service configuration",
+    "description": "External product type API error",
+    "originalDefault": "There was an unknown problem retrieving the product type from the external source. Please check the service configuration"
+  },
   "/GRLBW": {
     "defaultMessage": "Inhoud van het exportbestand",
     "description": "Form export 'export file content' options fieldset title",
@@ -1936,11 +1941,6 @@
     "description": "Introduction page description",
     "originalDefault": "You can (optionally) configure an introduction page shown before the form start page. Leave the content field blank to disable this page - users will then immediately go to the start page."
   },
-  "SrN393": {
-    "defaultMessage": "Select from external source if service configured",
-    "description": "Select product type button title",
-    "originalDefault": "Select from external source if service configured"
-  },
   "T0OLUV": {
     "defaultMessage": "Sleutel-waarde paar (object) toevoegen",
     "description": "JSON editor: add object key-value pair button",
@@ -2878,6 +2878,11 @@
     "description": "Label for formConfiguration registrationBackends input",
     "originalDefault": "Registration backends"
   },
+  "iD4xxi": {
+    "defaultMessage": "Select product type",
+    "description": "Button label text to open the product type selection modal",
+    "originalDefault": "Select product type"
+  },
   "iNmPDd": {
     "defaultMessage": "Informatieobjecttype bijlagen",
     "description": "Objects API registration options \"Attachment informatieobjecttype\" label",
@@ -3711,9 +3716,9 @@
     "description": "Demo registration options 'extraLine' label",
     "originalDefault": "Extra print statement"
   },
-  "wO8HxZ": {
+  "wL6mzS": {
     "defaultMessage": "Select product type",
-    "description": "Product type choices modal",
+    "description": "Button title text to open the product type selection modal",
     "originalDefault": "Select product type"
   },
   "wOMoEs": {

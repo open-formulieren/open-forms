@@ -17,7 +17,7 @@ interactions:
   response:
     body:
       string: '{"type":"http://localhost:8006/ref/fouten/NotFound/","code":"not_found","title":"Not
-        found.","status":404,"detail":"Not found.","instance":"urn:uuid:6950c914-a7d6-4346-9edf-aa604b9da3af"}'
+        found.","status":404,"detail":"Not found.","instance":"urn:uuid:947ddb1c-feb6-425c-9705-238853dd2ffd"}'
     headers:
       API-version:
       - 1.8.0

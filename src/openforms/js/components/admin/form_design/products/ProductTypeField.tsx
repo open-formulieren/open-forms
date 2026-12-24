@@ -1,6 +1,7 @@
 import React from 'react';
 import {FormattedMessage, useIntl} from 'react-intl';
 import {useImmerReducer} from 'use-immer';
+import type {ImmerReducer} from 'use-immer';
 
 import Field from '@/components/admin/forms/Field';
 import {InfoIcon} from '@/components/admin/icons';
@@ -27,7 +28,7 @@ interface ProductTypeModalClosedAction {
 
 interface ProductTypeModifiedAction {
   type: 'PRODUCT_TYPE_MODIFIED';
-  productTypeData: ProductTypeData;
+  payload: ProductTypeData;
 }
 
 type ProductTypeAction =
@@ -38,8 +39,8 @@ type ProductTypeAction =
 export interface ProductTypeFieldProps {
   name: string;
   apiUrl: string;
-  externalProductDisabled: string;
-  elements: Record<string, HTMLInputElement>;
+  productSourceType: 'local' | 'open_product';
+  productTypeSelectDisabled: boolean;
   onPopulateExternalProductFields: (productTypeData: ProductTypeData) => void;
   onResetProductFields: () => void;
   onClearServerFieldErrors: () => void;
@@ -53,7 +54,7 @@ const initialProductTypeState: ProductTypeState = {
   },
 };
 
-function reducer(draft: ProductTypeState, action: ProductTypeAction) {
+const reducer: ImmerReducer<ProductTypeState, ProductTypeAction> = (draft, action) => {
   switch (action.type) {
     case 'MODAL_OPEN':
       draft.modalOpen = true;
@@ -62,16 +63,16 @@ function reducer(draft: ProductTypeState, action: ProductTypeAction) {
       draft.modalOpen = false;
       break;
     case 'PRODUCT_TYPE_MODIFIED':
-      draft.productTypeData = action.productTypeData;
+      draft.productTypeData = action.payload;
       break;
   }
-}
+};
 
 export const ProductTypeField: React.FC<ProductTypeFieldProps> = ({
   name,
   apiUrl,
-  externalProductDisabled,
-  elements,
+  productSourceType,
+  productTypeSelectDisabled,
   onPopulateExternalProductFields,
   onResetProductFields,
   onClearServerFieldErrors,
@@ -88,12 +89,7 @@ export const ProductTypeField: React.FC<ProductTypeFieldProps> = ({
     defaultMessage: 'The product type source is set to "local" rather than external.',
   });
 
-  const productSourceType = elements?.product_source.value;
   const isExternal = productSourceType !== 'local';
-  const productTypeSelectDisabled =
-    typeof externalProductDisabled === 'string'
-      ? String(externalProductDisabled).trim().toLowerCase() === 'true'
-      : true;
 
   const selectProductTypeButtonDisabled = productTypeSelectDisabled || !isExternal;
 
@@ -105,8 +101,8 @@ export const ProductTypeField: React.FC<ProductTypeFieldProps> = ({
           <button
             type="button"
             title={intl.formatMessage({
-              description: 'Select product type button title',
-              defaultMessage: 'Select from external source if service configured',
+              description: 'Button title text to open the product type selection modal',
+              defaultMessage: 'Select product type',
             })}
             className="button button-product-type-select"
             disabled={selectProductTypeButtonDisabled}
@@ -116,7 +112,7 @@ export const ProductTypeField: React.FC<ProductTypeFieldProps> = ({
             }}
           >
             <FormattedMessage
-              description="Product type choices modal"
+              description="Button label text to open the product type selection modal"
               defaultMessage="Select product type"
             />
           </button>
@@ -140,15 +136,15 @@ export const ProductTypeField: React.FC<ProductTypeFieldProps> = ({
               })}
               className="button remove-product-type"
               onClick={e => {
+                e.preventDefault();
                 dispatch({
                   type: 'PRODUCT_TYPE_MODIFIED',
-                  productTypeData: {productTypeUuid: '', productTypeName: ''},
+                  payload: {productTypeUuid: '', productTypeName: ''},
                 });
-                e.preventDefault();
                 onResetProductFields();
               }}
             >
-              <span className="hidden">
+              <span className="sr-only">
                 <FormattedMessage
                   description="Reset form fields icon title"
                   defaultMessage="Reset form fields"
@@ -163,13 +159,13 @@ export const ProductTypeField: React.FC<ProductTypeFieldProps> = ({
             productTypeApiUrl={apiUrl}
             setModalOpen={(open: boolean) => dispatch({type: open ? 'MODAL_OPEN' : 'MODAL_CLOSED'})}
             onProductTypeSelect={(productTypeUuid, productTypeName) => {
-              const productTypeData = {productTypeUuid, productTypeName};
+              const payload = {productTypeUuid, productTypeName};
               dispatch({
                 type: 'PRODUCT_TYPE_MODIFIED',
-                productTypeData,
+                payload,
               });
               dispatch({type: 'MODAL_CLOSED'});
-              onPopulateExternalProductFields(productTypeData);
+              onPopulateExternalProductFields(payload);
               onClearServerFieldErrors();
             }}
           />

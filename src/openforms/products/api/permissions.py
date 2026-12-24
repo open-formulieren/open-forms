@@ -1,14 +1,8 @@
-from __future__ import annotations
-
-from typing import TYPE_CHECKING
-
 from rest_framework.permissions import BasePermission
 from rest_framework.request import Request
-
-if TYPE_CHECKING:
-    from .views import ProductTypeListView
+from rest_framework.views import APIView
 
 
 class CanModifyProduct(BasePermission):
-    def has_permission(self, request: Request, view: ProductTypeListView) -> bool:
+    def has_permission(self, request: Request, view: APIView) -> bool:
         return request.user.has_perm("products.change_product")

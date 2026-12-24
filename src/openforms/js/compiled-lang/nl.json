@@ -185,6 +185,12 @@
       "value": "Verwijderen"
     }
   ],
+  "/9hhHq": [
+    {
+      "type": 0,
+      "value": "There was an unknown problem retrieving the product type from the external source. Please check the service configuration"
+    }
+  ],
   "/GRLBW": [
     {
       "type": 0,
@@ -5046,12 +5052,6 @@
       "value": "Je kan (optioneel) een extra introductiepagina instellen die vóór de startpagina getoond wordt. Laat de inhoud leeg om deze pagina uit te schakelen - gebruikers komen dan meteen op de startpagina uit."
     }
   ],
-  "SrN393": [
-    {
-      "type": 0,
-      "value": "Select from external source if service configured"
-    }
-  ],
   "Su4nqf": [
     {
       "type": 0,
@@ -7573,6 +7573,12 @@
       "value": "Registratieplugins"
     }
   ],
+  "iD4xxi": [
+    {
+      "type": 0,
+      "value": "Select product type"
+    }
+  ],
   "iNmPDd": [
     {
       "type": 0,
@@ -9769,16 +9775,16 @@
       "value": "Kaartinstellingen"
     }
   ],
+  "wL6mzS": [
+    {
+      "type": 0,
+      "value": "Select product type"
+    }
+  ],
   "wLPbi4": [
     {
       "type": 0,
       "value": "E-mail"
-    }
-  ],
-  "wO8HxZ": [
-    {
-      "type": 0,
-      "value": "Select product type"
     }
   ],
   "wOMoEs": [

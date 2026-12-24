@@ -18,7 +18,7 @@ interactions:
     body:
       string: '{"type":"http://localhost:8006/ref/fouten/NotAuthenticated/","code":"not_authenticated","title":"Authentication
         credentials were not provided.","status":401,"detail":"Authentication credentials
-        were not provided.","instance":"urn:uuid:9920abae-be96-42c5-ad0a-7a55f272f3be"}'
+        were not provided.","instance":"urn:uuid:01fe8d0b-544a-4ddd-875d-374be820aa98"}'
     headers:
       API-version:
       - 1.8.0

@@ -7,7 +7,7 @@ interactions:
       Accept-Encoding:
       - gzip, deflate, br
       Accept-Language:
-      - nl
+      - en
       Connection:
       - keep-alive
       User-Agent:
@@ -57,7 +57,7 @@ interactions:
       Allow:
       - GET, POST, HEAD, OPTIONS
       Content-Language:
-      - nl
+      - en
       Content-Length:
       - '5076'
       Content-Security-Policy:

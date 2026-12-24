@@ -185,6 +185,12 @@
       "value": "Remove"
     }
   ],
+  "/9hhHq": [
+    {
+      "type": 0,
+      "value": "There was an unknown problem retrieving the product type from the external source. Please check the service configuration"
+    }
+  ],
   "/GRLBW": [
     {
       "type": 0,
@@ -5103,12 +5109,6 @@
       "value": "You can (optionally) configure an introduction page shown before the form start page. Leave the content field blank to disable this page - users will then immediately go to the start page."
     }
   ],
-  "SrN393": [
-    {
-      "type": 0,
-      "value": "Select from external source if service configured"
-    }
-  ],
   "Su4nqf": [
     {
       "type": 0,
@@ -7651,6 +7651,12 @@
       "value": "Registration backends"
     }
   ],
+  "iD4xxi": [
+    {
+      "type": 0,
+      "value": "Select product type"
+    }
+  ],
   "iNmPDd": [
     {
       "type": 0,
@@ -9843,16 +9849,16 @@
       "value": "Map settings"
     }
   ],
+  "wL6mzS": [
+    {
+      "type": 0,
+      "value": "Select product type"
+    }
+  ],
   "wLPbi4": [
     {
       "type": 0,
       "value": "Email"
-    }
-  ],
-  "wO8HxZ": [
-    {
-      "type": 0,
-      "value": "Select product type"
     }
   ],
   "wOMoEs": [
