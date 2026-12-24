@@ -1,11 +1,15 @@
 @use '../lib/bem';
 
 .submission-consent {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: auto 1fr;
+
+  @include bem.element('check') {
+    grid-column: 1;
+  }
 
   @include bem.element('text') {
-    flex: 1;
+    grid-column: 2;
     padding-left: 8px;
     min-width: 0;
 
