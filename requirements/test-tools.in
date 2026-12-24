@@ -11,6 +11,7 @@ freezegun
 maykin-common[axes,mfa,pdf,vcr]
 playwright
 pyquery  # integrates with webtest
+pypdf
 requests-mock
 tenacity
 tblib
