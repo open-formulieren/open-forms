@@ -1,4 +1,6 @@
 import json
+import re
+import time
 from contextlib import contextmanager
 from unittest import skipIf
 
@@ -97,13 +99,68 @@ def _raise_for_webkit():
         )
 
 
+# Monaco renders asynchronously: the ``.monaco-editor`` node is visible as soon as it's
+# mounted, but its view lines are rendered later. It only renders the lines inside the
+# viewport, and the size can still change right after mount because of the automatic
+# layout being used.
+#
+# This can lead to lost keyboard input before the editor is focused and ready.
+# Interactions are threfore retried until the observable outcome is what we expect,
+EDITOR_TIMEOUT = 10_000  # ms
+EDITOR_ATTEMPT_TIMEOUT = 2_000  # ms
+POLL_INTERVAL = 100  # ms
+
+
+async def _read_editor_code(editor: Locator) -> str:
+    code_in_editor = await editor.locator(".lines-content").text_content() or ""
+    # monaco uses &nbsp; (= "\xa0") for indentation, which we need to strip out
+    return code_in_editor.replace("\xa0", "")
+
+
+async def _wait_for_json_in_editor(
+    editor: Locator, expected_value: JSONValue, timeout: int
+) -> tuple[bool, str, str]:
+    """
+    Poll the rendered editor content until it matches ``expected_value``.
+
+    :param editor: The locator (`page.locator(".monaco-editor")`) pointing to the
+      editor instance.
+    :param expected_value: The code that should be entered in the editor. The parsed
+      JSON is matched against this value.
+    :param timeout: Timeout for the retries in miliseconds.
+    :returns: a tuple of (matches, description of the last problem, last code read).
+    """
+    deadline = time.monotonic() + timeout / 1000
+    while True:
+        code = await _read_editor_code(editor)
+        try:
+            if json.loads(code) == expected_value:
+                return True, "", code
+            problem = "Code in editor is not equivalent"
+        except json.JSONDecodeError:
+            problem = "Code in editor is not valid JSON"
+        if time.monotonic() >= deadline:
+            return False, problem, code
+        await editor.page.wait_for_timeout(POLL_INTERVAL)
+
+
+async def _wait_for_editor_rendered(editor: Locator) -> None:
+    await expect(editor).to_be_visible()
+    # at least one view line must be rendered before the editor is usable
+    await expect(editor.locator(".view-lines .view-line").first).to_be_attached()
+
+
 async def enter_json_in_editor(
     page: Page, editor: Locator, expression: JSONValue
 ) -> None:
     """
     Put some JSON into a monaca-json-editor instance.
 
-    :param locator: The locator (`page.locator(".monaco-editor")`) pointing to the
+    The paste is retried until the editor displays the expected content, since input
+    can get lost if the editor isn't fully initialized/focused yet.
+
+    :param page: The playwright browser page.
+    :param editor: The locator (`page.locator(".monaco-editor")`) pointing to the
       editor instance.
     :param expression: The JSON expression. Will be serialized to JSON before putting it
       in the input.
@@ -112,16 +169,38 @@ async def enter_json_in_editor(
     # and replacing it with the pasted content to work :(
     _raise_for_webkit()
 
-    await expect(editor).to_be_visible()
+    await _wait_for_editor_rendered(editor)
     code = json.dumps(expression)
-    # put the code in the clipboard and do a paste event
+    # put the code in the clipboard so we can do a paste event
     await page.evaluate("text => navigator.clipboard.writeText(text)", code)
-    # click the editor to focus it
-    await editor.click()
-    # select all
-    await page.keyboard.press("ControlOrMeta+KeyA")
-    # and replace with paste
-    await page.keyboard.press("ControlOrMeta+KeyV")
+
+    deadline = time.monotonic() + EDITOR_TIMEOUT / 1000
+    while True:
+        # click the editor to focus it, and make sure monaco considers itself focused
+        # before sending keystrokes
+        await editor.locator(".view-lines").click()
+        try:
+            await expect(editor).to_have_class(
+                re.compile(r"\bfocused\b"), timeout=EDITOR_ATTEMPT_TIMEOUT
+            )
+        except AssertionError:
+            if time.monotonic() >= deadline:
+                raise
+            continue
+
+        # select all and replace with paste - this is idempotent, so safe to retry
+        await page.keyboard.press("ControlOrMeta+KeyA")
+        await page.keyboard.press("ControlOrMeta+KeyV")
+
+        ok, problem, last_code = await _wait_for_json_in_editor(
+            editor, expression, timeout=EDITOR_ATTEMPT_TIMEOUT
+        )
+        if ok:
+            return
+        if time.monotonic() >= deadline:
+            raise AssertionError(
+                f"Entering JSON in the editor failed. {problem}: {last_code!r}"
+            )
 
 
 async def check_json_in_editor(editor: Locator, expected_value: JSONValue):
@@ -129,13 +208,9 @@ async def check_json_in_editor(editor: Locator, expected_value: JSONValue):
     # and replacing it with the pasted content to work :(
     _raise_for_webkit()
 
-    await expect(editor).to_be_visible()
-    code_content = editor.locator(".lines-content")
-    code_in_editor = await code_content.text_content() or ""
-    # monaco uses &nbsp; (= "\xa0") for indentation, which we need to strip out
-    code = code_in_editor.replace("\xa0", "")
-    try:
-        _json = json.loads(code)
-    except json.JSONDecodeError as exc:
-        raise AssertionError("code is not valid JSON") from exc
-    assert _json == expected_value, "Code in editor is not equivalent"
+    await _wait_for_editor_rendered(editor)
+    ok, problem, last_code = await _wait_for_json_in_editor(
+        editor, expected_value, timeout=EDITOR_TIMEOUT
+    )
+    if not ok:
+        raise AssertionError(f"{problem}: {last_code!r}")
