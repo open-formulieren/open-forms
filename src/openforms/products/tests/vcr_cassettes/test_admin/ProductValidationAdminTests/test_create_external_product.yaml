@@ -7,7 +7,7 @@ interactions:
       Accept-Encoding:
       - gzip, deflate, br
       Accept-Language:
-      - nl
+      - en
       Connection:
       - keep-alive
       User-Agent:
@@ -57,15 +57,15 @@ interactions:
       Allow:
       - GET, PUT, PATCH, DELETE, HEAD, OPTIONS
       Content-Language:
-      - nl
+      - en
       Content-Length:
       - '5024'
       Content-Security-Policy:
-      - 'frame-src ''self''; font-src ''self'' fonts.gstatic.com; script-src ''self''
-        ''unsafe-inline''; img-src ''self'' data: cdn.redoc.ly; worker-src ''self''
-        blob:; base-uri ''self''; form-action ''self''; default-src ''self''; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-ancestors ''none'';
-        object-src ''none'''
+      - 'base-uri ''self''; font-src ''self'' fonts.gstatic.com; worker-src ''self''
+        blob:; object-src ''none''; form-action ''self''; script-src ''self'' ''unsafe-inline'';
+        img-src ''self'' data: cdn.redoc.ly; style-src ''self'' ''unsafe-inline''
+        fonts.googleapis.com; frame-src ''self''; default-src ''self''; frame-ancestors
+        ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:

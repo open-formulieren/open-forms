@@ -7,16 +7,16 @@ interactions:
       Accept-Encoding:
       - gzip, deflate, br
       Accept-Language:
-      - nl
+      - en
       Connection:
       - keep-alive
       User-Agent:
       - OpenProductClient/0.1.1
     method: GET
-    uri: http://localhost:8006/producttypen/api/v1/producttypen/9903945d-b639-49da-85ed-7305817f47ad
+    uri: http://localhost:8006/producttypen/api/v1/producttypen?doelgroep=interne_organisatie&gepubliceerd=False&naam__icontains=park
   response:
     body:
-      string: '{"uuid":"9903945d-b639-49da-85ed-7305817f47ad","uniforme_product_naam":"parkeervergunning","doelgroep":"interne_organisatie","themas":[{"uuid":"ce3132cc-1c8f-4476-9ea6-1ff93e0ea9e4","naam":"Parkeren","beschrijving":"#
+      string: '{"count":1,"next":null,"previous":null,"results":[{"uuid":"9903945d-b639-49da-85ed-7305817f47ad","uniforme_product_naam":"parkeervergunning","doelgroep":"interne_organisatie","themas":[{"uuid":"ce3132cc-1c8f-4476-9ea6-1ff93e0ea9e4","naam":"Parkeren","beschrijving":"#
         Parkeren\r\n\r\nLorem ipsum dolor sit amet\\, consectetur adipiscing elit\\.
         Vestibulum porttitor pulvinar magna\\, at maximus diam maximus ut\\. Pellentesque
         facilisis bibendum felis et mollis\\. Mauris at augue ligula\\. Mauris viverra
@@ -50,22 +50,22 @@ interactions:
         volutpat molestie\\. Mauris dapibus ex vel turpis condimentum\\, non rhoncus
         nulla hendrerit\\. Mauris ipsum odio\\, dapibus quis rutrum nec\\, sollicitudin
         ac sapien\\. Praesent gravida est ipsum\\, a commodo risus vulputate eu\\.
-        Quisque sollicitudin ex in leo fermentum aliquet\\.","zaaktypen":[{"urn":"urn:nld:maykin:openzaak:ztc:zaaktype:uuid:81d4b529-5d7c-4ac9-b585-2f7dc260389b","url":null}],"verzoektypen":[],"processen":[]}'
+        Quisque sollicitudin ex in leo fermentum aliquet\\.","zaaktypen":[{"urn":"urn:nld:maykin:openzaak:ztc:zaaktype:uuid:81d4b529-5d7c-4ac9-b585-2f7dc260389b","url":null}],"verzoektypen":[],"processen":[]}]}'
     headers:
       API-version:
       - 1.8.0
       Allow:
-      - GET, PUT, PATCH, DELETE, HEAD, OPTIONS
+      - GET, POST, HEAD, OPTIONS
       Content-Language:
-      - nl
+      - en
       Content-Length:
-      - '5024'
+      - '5076'
       Content-Security-Policy:
-      - 'frame-src ''self''; font-src ''self'' fonts.gstatic.com; script-src ''self''
-        ''unsafe-inline''; img-src ''self'' data: cdn.redoc.ly; worker-src ''self''
-        blob:; base-uri ''self''; form-action ''self''; default-src ''self''; style-src
-        ''self'' ''unsafe-inline'' fonts.googleapis.com; frame-ancestors ''none'';
-        object-src ''none'''
+      - 'base-uri ''self''; font-src ''self'' fonts.gstatic.com; worker-src ''self''
+        blob:; object-src ''none''; form-action ''self''; script-src ''self'' ''unsafe-inline'';
+        img-src ''self'' data: cdn.redoc.ly; style-src ''self'' ''unsafe-inline''
+        fonts.googleapis.com; frame-src ''self''; default-src ''self''; frame-ancestors
+        ''none'''
       Content-Type:
       - application/json
       Cross-Origin-Opener-Policy:

@@ -185,6 +185,12 @@
       "value": "Remove"
     }
   ],
+  "/9hhHq": [
+    {
+      "type": 0,
+      "value": "There was an unknown problem retrieving the product type from the external source. Please check the service configuration"
+    }
+  ],
   "/GRLBW": [
     {
       "type": 0,
@@ -453,6 +459,12 @@
     {
       "type": 0,
       "value": "BRP Personen processing header value"
+    }
+  ],
+  "11PrAZ": [
+    {
+      "type": 0,
+      "value": "Internal organization"
     }
   ],
   "1AgCMs": [
@@ -1145,6 +1157,12 @@
       "value": "Number of months. Empty values are ignored."
     }
   ],
+  "5c5im9": [
+    {
+      "type": 0,
+      "value": "No"
+    }
+  ],
   "5dp5j+": [
     {
       "type": 1,
@@ -1577,6 +1595,12 @@
     {
       "type": 0,
       "value": "Whether to display the short progress summary, indicating the current step number and total amount of steps."
+    }
+  ],
+  "8gqbo2": [
+    {
+      "type": 0,
+      "value": "Reset form fields"
     }
   ],
   "8hSjw4": [
@@ -2271,6 +2295,12 @@
       "value": "Maximum length"
     }
   ],
+  "C7NqtC": [
+    {
+      "type": 0,
+      "value": "Collaboration partners"
+    }
+  ],
   "CD6UBS": [
     {
       "type": 0,
@@ -2409,6 +2439,18 @@
     {
       "type": 0,
       "value": "Use a variable for the price"
+    }
+  ],
+  "CnoOf6": [
+    {
+      "type": 0,
+      "value": "Clear all filters"
+    }
+  ],
+  "CsQQ6c": [
+    {
+      "type": 0,
+      "value": "By target group"
     }
   ],
   "CtjZFq": [
@@ -3023,6 +3065,12 @@
       "value": "Reset to default description"
     }
   ],
+  "G7aHZH": [
+    {
+      "type": 0,
+      "value": "Select a product type"
+    }
+  ],
   "G8OLZH": [
     {
       "type": 0,
@@ -3533,6 +3581,12 @@
     {
       "type": 0,
       "value": "Are you sure you want to delete this item?"
+    }
+  ],
+  "J1k0OC": [
+    {
+      "type": 0,
+      "value": "The product type source is set to \"local\" rather than external."
     }
   ],
   "J4o6nw": [
@@ -4523,6 +4577,12 @@
     {
       "type": 0,
       "value": "Include confirmation page content in PDF"
+    }
+  ],
+  "PUq96l": [
+    {
+      "type": 0,
+      "value": "Open Product is not configured, contact your technical administrator."
     }
   ],
   "PdaMqg": [
@@ -6689,6 +6749,12 @@
       "value": "Integer"
     }
   ],
+  "cpQj5d": [
+    {
+      "type": 0,
+      "value": "Citizens"
+    }
+  ],
   "crEWfn": [
     {
       "type": 0,
@@ -7089,10 +7155,22 @@
       "value": "Display options to fill in the field, based on earlier typed values."
     }
   ],
+  "ewRnr+": [
+    {
+      "type": 0,
+      "value": "Search based on product type names (case insensitive results)"
+    }
+  ],
   "ewzHfR": [
     {
       "type": 0,
       "value": "Email-address in this field will receive the confirmation email."
+    }
+  ],
+  "f1dRSh": [
+    {
+      "type": 0,
+      "value": "Companies and institutions"
     }
   ],
   "f590Rb": [
@@ -7571,6 +7649,12 @@
     {
       "type": 0,
       "value": "Registration backends"
+    }
+  ],
+  "iD4xxi": [
+    {
+      "type": 0,
+      "value": "Select product type"
     }
   ],
   "iNmPDd": [
@@ -8279,6 +8363,12 @@
     {
       "type": 0,
       "value": "Is sensitive data"
+    }
+  ],
+  "m3dCcL": [
+    {
+      "type": 0,
+      "value": "Filters"
     }
   ],
   "m83ECr": [
@@ -9383,6 +9473,12 @@
       "value": ")"
     }
   ],
+  "tQROqj": [
+    {
+      "type": 0,
+      "value": "By published"
+    }
+  ],
   "tRCXsR": [
     {
       "type": 0,
@@ -9619,6 +9715,12 @@
       "value": "Value"
     }
   ],
+  "vSCv0k": [
+    {
+      "type": 0,
+      "value": "Name"
+    }
+  ],
   "vaO0I+": [
     {
       "type": 0,
@@ -9747,6 +9849,12 @@
       "value": "Map settings"
     }
   ],
+  "wL6mzS": [
+    {
+      "type": 0,
+      "value": "Select product type"
+    }
+  ],
   "wLPbi4": [
     {
       "type": 0,
@@ -9793,6 +9901,12 @@
     {
       "type": 1,
       "value": "number"
+    }
+  ],
+  "wVxm/k": [
+    {
+      "type": 0,
+      "value": "All"
     }
   ],
   "wZ99FU": [
@@ -9997,6 +10111,12 @@
     {
       "type": 0,
       "value": "Plugin configuration: Objects API"
+    }
+  ],
+  "y2ALqv": [
+    {
+      "type": 0,
+      "value": "Yes"
     }
   ],
   "y4U0aW": [

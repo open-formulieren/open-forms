@@ -2920,6 +2920,35 @@ paths:
               $ref: '#/components/headers/X-Is-Form-Designer'
             Content-Language:
               $ref: '#/components/headers/Content-Language'
+  /api/v2/products/product-types:
+    get:
+      operationId: products_product_types_list
+      description: |-
+        List all external product types a user can choose when creating a product.
+
+        A service must be configured in order to talk to the external source/API.
+      tags:
+      - products
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductType'
+          description: ''
+          headers:
+            X-Session-Expires-In:
+              $ref: '#/components/headers/X-Session-Expires-In'
+            X-CSRFToken:
+              $ref: '#/components/headers/X-CSRFToken'
+            X-Is-Form-Designer:
+              $ref: '#/components/headers/X-Is-Form-Designer'
+            Content-Language:
+              $ref: '#/components/headers/Content-Language'
   /api/v2/public/categories:
     get:
       operationId: public_categories_list
@@ -9595,6 +9624,23 @@ components:
       description: |-
         * `local` - Local
         * `open_product` - Open product
+    ProductType:
+      type: object
+      properties:
+        value:
+          type: string
+          format: uuid
+          readOnly: true
+          title: ID
+          description: The value (UUID) of the product type.
+        label:
+          type: string
+          readOnly: true
+          title: Name
+          description: The label (name) of the product type.
+      required:
+      - label
+      - value
     PublicForm:
       type: object
       properties:

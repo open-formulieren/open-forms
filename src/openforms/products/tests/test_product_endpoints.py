@@ -1,13 +1,22 @@
 from uuid import uuid4
 
+from django.test import override_settings
+
 from rest_framework import status
 from rest_framework.reverse import reverse, reverse_lazy
 from rest_framework.test import APITestCase
+from zgw_consumers.models import Service
 
-from openforms.accounts.tests.factories import StaffUserFactory, UserFactory
+from openforms.accounts.tests.factories import (
+    StaffUserFactory,
+    SuperUserFactory,
+    UserFactory,
+)
+from openforms.utils.tests.vcr import OFVCRMixin
 
 from ..constants import ProductSourceChoices
-from .factories import ProductFactory
+from ..models import ProductConfiguration
+from .factories import OpenProductServiceFactory, ProductFactory
 
 
 class ProductListEndpointTests(APITestCase):
@@ -128,3 +137,103 @@ class ProductRetrieveEndpointTests(APITestCase):
                 "productSource": ProductSourceChoices.open_product,
             },
         )
+
+
+@override_settings(LANGUAGE_CODE="en")
+class ProductTypeListViewTests(OFVCRMixin, APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+
+        cls.user = SuperUserFactory.create()
+        cls.opt_service = OpenProductServiceFactory.create(for_test_docker_compose=True)
+        cls.config = ProductConfiguration.get_solo()
+        cls.config.open_product_service = cls.opt_service
+        cls.config.save()
+
+        cls.url = reverse("api:products:product-type-list")
+
+    def setUp(self):
+        super().setUp()
+
+        self.addCleanup(ProductConfiguration.clear_cache)
+
+    def test_auth_required(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_non_staff_user(self):
+        user = UserFactory.create()
+        assert user.is_staff is False
+        self.client.force_authenticate(user=user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_user_without_change_permission(self):
+        user = StaffUserFactory.create(user_permissions=["products.add_product"])
+        self.client.force_authenticate(user=user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_product_type_list_is_retrieved(self):
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.json(),
+            [
+                {
+                    "value": "5d42a943-065a-46e7-8f17-54a5edbc88eb",
+                    "label": "Identiteitskaart",
+                },
+                {
+                    "value": "9903945d-b639-49da-85ed-7305817f47ad",
+                    "label": "Parkeervergunning",
+                },
+            ],
+        )
+
+    def test_product_type_list_with_query_params(self):
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(
+            self.url,
+            {
+                "gepubliceerd": False,
+                "doelgroep": "interne_organisatie",
+                "naam__icontains": "park",
+            },
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.json(),
+            [
+                {
+                    "value": "9903945d-b639-49da-85ed-7305817f47ad",
+                    "label": "Parkeervergunning",
+                },
+            ],
+        )
+
+    def test_external_api_error_returns_503(self):
+        service = Service.objects.get()
+        service.header_value = "wrong"
+        service.save()
+
+        self.config.open_product_service = service  # pyright: ignore[reportAttributeAccessIssue]
+        self.config.save()
+
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+        self.assertEqual(response.json()["detail"], "Service is not available.")

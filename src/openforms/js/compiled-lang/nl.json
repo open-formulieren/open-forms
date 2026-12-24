@@ -185,6 +185,12 @@
       "value": "Verwijderen"
     }
   ],
+  "/9hhHq": [
+    {
+      "type": 0,
+      "value": "There was an unknown problem retrieving the product type from the external source. Please check the service configuration"
+    }
+  ],
   "/GRLBW": [
     {
       "type": 0,
@@ -453,6 +459,12 @@
     {
       "type": 0,
       "value": "BRP Personen 'verwerking' header-waarde"
+    }
+  ],
+  "11PrAZ": [
+    {
+      "type": 0,
+      "value": "Internal organization"
     }
   ],
   "1AgCMs": [
@@ -1149,6 +1161,12 @@
       "value": "Aantal maanden. Lege waarden worden genegeerd."
     }
   ],
+  "5c5im9": [
+    {
+      "type": 0,
+      "value": "No"
+    }
+  ],
   "5dp5j+": [
     {
       "type": 1,
@@ -1585,6 +1603,12 @@
     {
       "type": 0,
       "value": "Vink aan om het korte voortgangsoverzicht weer te geven. Dit overzicht toont de huidige stap en het totaal aantal stappen, typisch onder de formuliertitel."
+    }
+  ],
+  "8gqbo2": [
+    {
+      "type": 0,
+      "value": "Reset form fields"
     }
   ],
   "8hSjw4": [
@@ -2215,6 +2239,12 @@
       "value": "Maximale lengte"
     }
   ],
+  "C7NqtC": [
+    {
+      "type": 0,
+      "value": "Collaboration partners"
+    }
+  ],
   "CD6UBS": [
     {
       "type": 0,
@@ -2353,6 +2383,18 @@
     {
       "type": 0,
       "value": "Gebruik een variabele voor de prijs"
+    }
+  ],
+  "CnoOf6": [
+    {
+      "type": 0,
+      "value": "Clear all filters"
+    }
+  ],
+  "CsQQ6c": [
+    {
+      "type": 0,
+      "value": "By target group"
     }
   ],
   "CtjZFq": [
@@ -2988,6 +3030,12 @@
       "value": "Resetten naar standaardomschrijving"
     }
   ],
+  "G7aHZH": [
+    {
+      "type": 0,
+      "value": "Select a product type"
+    }
+  ],
   "G8OLZH": [
     {
       "type": 0,
@@ -3514,6 +3562,12 @@
     {
       "type": 0,
       "value": "Weet u zeker dat u dit item wilt verwijderen?"
+    }
+  ],
+  "J1k0OC": [
+    {
+      "type": 0,
+      "value": "The product type source is set to \"local\" rather than external."
     }
   ],
   "J4o6nw": [
@@ -4470,6 +4524,12 @@
     {
       "type": 0,
       "value": "Voeg de inhoud toe aan de PDF"
+    }
+  ],
+  "PUq96l": [
+    {
+      "type": 0,
+      "value": "Open Product is not configured, contact your technical administrator."
     }
   ],
   "PdaMqg": [
@@ -6611,6 +6671,12 @@
       "value": "Geheel getal (integer)"
     }
   ],
+  "cpQj5d": [
+    {
+      "type": 0,
+      "value": "Citizens"
+    }
+  ],
   "crEWfn": [
     {
       "type": 0,
@@ -7011,10 +7077,22 @@
       "value": "Toon opties om dit veld in te vullen, gebaseerd op eerder ingetypte waarden."
     }
   ],
+  "ewRnr+": [
+    {
+      "type": 0,
+      "value": "Search based on product type names (case insensitive results)"
+    }
+  ],
   "ewzHfR": [
     {
       "type": 0,
       "value": "Het e-mailadres in dit veld ontvangt de bevestigingsmail."
+    }
+  ],
+  "f1dRSh": [
+    {
+      "type": 0,
+      "value": "Companies and institutions"
     }
   ],
   "f590Rb": [
@@ -7493,6 +7571,12 @@
     {
       "type": 0,
       "value": "Registratieplugins"
+    }
+  ],
+  "iD4xxi": [
+    {
+      "type": 0,
+      "value": "Select product type"
     }
   ],
   "iNmPDd": [
@@ -8205,6 +8289,12 @@
     {
       "type": 0,
       "value": "(Privacy)gevoelige gegevens"
+    }
+  ],
+  "m3dCcL": [
+    {
+      "type": 0,
+      "value": "Filters"
     }
   ],
   "m83ECr": [
@@ -9305,6 +9395,12 @@
       "value": ")"
     }
   ],
+  "tQROqj": [
+    {
+      "type": 0,
+      "value": "By published"
+    }
+  ],
   "tRCXsR": [
     {
       "type": 0,
@@ -9545,6 +9641,12 @@
       "value": "(Standaard)tekst"
     }
   ],
+  "vSCv0k": [
+    {
+      "type": 0,
+      "value": "Name"
+    }
+  ],
   "vaO0I+": [
     {
       "type": 0,
@@ -9673,6 +9775,12 @@
       "value": "Kaartinstellingen"
     }
   ],
+  "wL6mzS": [
+    {
+      "type": 0,
+      "value": "Select product type"
+    }
+  ],
   "wLPbi4": [
     {
       "type": 0,
@@ -9719,6 +9827,12 @@
     {
       "type": 1,
       "value": "number"
+    }
+  ],
+  "wVxm/k": [
+    {
+      "type": 0,
+      "value": "All"
     }
   ],
   "wZ99FU": [
@@ -9923,6 +10037,12 @@
     {
       "type": 0,
       "value": "Plugin-instellingen: Objecten-API"
+    }
+  ],
+  "y2ALqv": [
+    {
+      "type": 0,
+      "value": "Yes"
     }
   ],
   "y4U0aW": [
