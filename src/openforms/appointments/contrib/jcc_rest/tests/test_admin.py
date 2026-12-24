@@ -1,9 +1,10 @@
 import json
 from unittest.mock import patch
 
+from django.core.exceptions import ValidationError
 from django.test import tag
 from django.urls import reverse
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext, gettext_lazy as _
 
 import requests_mock
 from django_webtest import WebTest
@@ -93,6 +94,43 @@ class JccRestAdminTests(WebTest):
             error_texts[2],
             _("Required keys are missing: {keys}.").format(keys="initial"),
         )
+
+    @tag("gh-6952")
+    def test_form_validation_when_using_jcc_rest_plugin_without_service(self):
+        # JCC rest config without a service
+        config = JccRestConfig.get_solo()
+        assert config.service is None
+
+        # Use JCC rest plugin for appointment config
+        config = AppointmentsConfig.get_solo()
+        config.plugin = "jcc_rest"
+
+        with self.assertRaisesMessage(
+            ValidationError,
+            gettext(
+                "This plugin cannot be used because no service has been configured."
+            ),
+        ):
+            config.full_clean()
+
+    @tag("gh-6952")
+    @requests_mock.Mocker()
+    def test_form_validation_when_using_jcc_rest_plugin_with_invalid_service(self, m):
+        config = JccRestConfig.get_solo()
+        config.service = ServiceFactory.create()
+        config.save()
+
+        m.get(requests_mock.ANY, exc=JccRestException)
+
+        # Use JCC rest plugin for appointment config
+        config = AppointmentsConfig.get_solo()
+        config.plugin = "jcc_rest"
+
+        with self.assertRaisesRegex(
+            ValidationError,
+            gettext("This plugin cannot be used because its configuration is invalid."),
+        ):
+            config.full_clean()
 
     @tag("gh-6952")
     def test_using_jcc_rest_plugin_without_service_does_not_block_access_to_appointment_config(
