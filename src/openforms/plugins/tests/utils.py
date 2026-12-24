@@ -1,7 +1,10 @@
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from typing import assert_never
 from unittest.mock import patch
 
+from openforms.appointments.fields import AppointmentBackendChoiceField
+from openforms.appointments.models import AppointmentsConfig
+from openforms.appointments.registry import Registry as AppointmentRegistry
 from openforms.authentication.fields import BackendChoiceField as AuthBackendChoiceField
 from openforms.authentication.registry import Registry as AuthenticationRegistry
 from openforms.forms.models import (
@@ -18,7 +21,10 @@ from openforms.registrations.registry import Registry as RegistrationRegistry
 
 @contextmanager
 def patch_registry(
-    register: AuthenticationRegistry | PaymentRegistry | RegistrationRegistry,
+    register: AuthenticationRegistry
+    | PaymentRegistry
+    | RegistrationRegistry
+    | AppointmentRegistry,
 ):
     """
     Test helper to install new registries.
@@ -31,21 +37,30 @@ def patch_registry(
         case AuthenticationRegistry():
             field = FormAuthenticationBackend._meta.get_field("backend")
             assert isinstance(field, AuthBackendChoiceField)
-            serializer_registry_to_patch = (
-                "openforms.forms.api.serializers.form.auth_register"
+            registries_to_patch = (
+                "openforms.forms.api.serializers.form.auth_register",
             )
         case PaymentRegistry():
             field = Form._meta.get_field("payment_backend")
             assert isinstance(field, PaymentBackendChoiceField)
-            serializer_registry_to_patch = (
-                "openforms.forms.api.v3.serializers.payment.register"
+            registries_to_patch = (
+                "openforms.forms.api.v3.serializers.payment.register",
             )
         case RegistrationRegistry():
             field = FormRegistrationBackend._meta.get_field("backend")
             assert isinstance(field, RegistrationBackendChoiceField)
-            serializer_registry_to_patch = (
-                "openforms.forms.api.serializers.form.registration_register"
+            registries_to_patch = (
+                "openforms.forms.api.serializers.form.registration_register",
             )
+        case AppointmentRegistry():
+            field = AppointmentsConfig._meta.get_field("plugin")
+            assert isinstance(field, AppointmentBackendChoiceField)
+            registries_to_patch = (
+                "openforms.appointments.admin.register",
+                "openforms.appointments.utils.register",
+                "openforms.appointments.models.register",
+            )
+
         case _:  # pragma: no cover
             assert_never(field)
 
@@ -60,6 +75,9 @@ def patch_registry(
     with (
         patch.object(field, "registry", new=register),
         patch.object(validator, "registry", new=register),
-        patch(serializer_registry_to_patch, new=register),
+        ExitStack() as stack,
     ):
+        for registry_to_patch in registries_to_patch:
+            stack.enter_context(patch(registry_to_patch, new=register))
+
         yield

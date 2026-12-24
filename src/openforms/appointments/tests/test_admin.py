@@ -1,6 +1,3 @@
-from contextlib import contextmanager
-from unittest.mock import patch
-
 from django.test import tag
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -14,34 +11,13 @@ from openforms.accounts.tests.factories import (
     SuperUserFactory,
     UserFactory,
 )
-from openforms.plugins.validators import PluginExistsValidator
+from openforms.plugins.tests.utils import patch_registry
 from openforms.utils.tests.cache import clear_caches
 
 from ..contrib.demo.plugin import DemoAppointment
-from ..fields import AppointmentBackendChoiceField
 from ..models import AppointmentsConfig
 from ..registry import Registry
 from .factories import AppointmentFactory, AppointmentInfoFactory
-
-
-@contextmanager
-def patch_registry(register):
-    field = AppointmentsConfig._meta.get_field("plugin")
-    assert isinstance(field, AppointmentBackendChoiceField)
-    validators = [
-        validator
-        for validator in field.validators
-        if isinstance(validator, PluginExistsValidator)
-    ]
-    assert len(validators) == 1, "Expected only one PluginValidator"
-    validator = validators[0]
-    with (
-        patch("openforms.appointments.admin.register", register),
-        patch("openforms.appointments.utils.register", register),
-        patch.object(field, "registry", register),
-        patch.object(validator, "registry", register),
-    ):
-        yield
 
 
 class TestPlugin(DemoAppointment):
