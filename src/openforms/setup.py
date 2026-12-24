@@ -14,6 +14,7 @@ import mimetypes
 import os
 import sys
 import warnings
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 
@@ -67,6 +68,7 @@ def setup_env():
     monkeypatch_requests()
     monkeypatch_mozilla_django_oidc_get_from_settings()
     monkeypatch_json_logic()
+    monkeypatch_model_translation()
 
     _env_setup_done = True
 
@@ -184,3 +186,23 @@ def monkeypatch_json_logic():
         return _original_get_date(arg, *extra)
 
     operations["date"] = patched_get_date
+
+
+def monkeypatch_model_translation():
+    """
+    Override a TranslationField's default value with statically translated string
+    of its language.
+    """
+    from modeltranslation.fields import TranslationField
+
+    def patched_deconstruct(self) -> tuple[str, str, Sequence, dict]:  # pragma:nocover
+        name, path, args, kwargs = self.translated_field.deconstruct()
+        if self.null is True:
+            kwargs.update({"null": True})
+        if "db_column" in kwargs:
+            kwargs["db_column"] = self.db_column
+        if kwargs.get("default"):
+            kwargs["default"] = self.get_default()
+        return self.name, path, args, kwargs
+
+    TranslationField.deconstruct = patched_deconstruct

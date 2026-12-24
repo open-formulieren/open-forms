@@ -58,6 +58,7 @@ jobs:
           optimize-postgres: 'no'
       - name: Run manage.py makemigrations --check --dry-run
         run: |
+          src/manage.py compilemessages
           src/manage.py makemigrations --check --dry-run
         env:
           DJANGO_SETTINGS_MODULE: openforms.conf.ci
