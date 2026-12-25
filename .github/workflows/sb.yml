@@ -45,7 +45,7 @@ jobs:
           API_BASE_URL: 'http://localhost:8000'
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ./storybook-static
 
@@ -100,7 +100,7 @@ jobs:
         working-directory: ./storybook-static
 
       - name: Publish to Chromatic
-        uses: chromaui/action@eebcb78905f6b78acdca530daa021bce5502cb90 # v18.19.1
+        uses: chromaui/action@9aca33c55a08693ae01e4242ffb6b4c9dea27cbd # v19.0.1
         if: github.event.pull_request.draft == false || github.event.push
         with:
           autoAcceptChanges: main
