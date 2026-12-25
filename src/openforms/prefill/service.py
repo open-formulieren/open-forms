@@ -39,6 +39,7 @@ from typing import Literal
 import structlog
 from opentelemetry import trace
 
+from formio.typing import MutableComponentValue
 from openforms.formio.service import (
     FormioConfigurationWrapper,
     FormioData,
@@ -47,7 +48,6 @@ from openforms.submissions.models import Submission
 from openforms.submissions.models.submission_value_variable import (
     SubmissionValueVariable,
 )
-from openforms.typing import JSONEncodable
 from openforms.variables.constants import FormVariableSources
 
 from .registry import Registry, register as default_register
@@ -131,7 +131,7 @@ def prefill_variables(
     with structlog.contextvars.bound_contextvars(submission_pk=submission.pk):
         variables_with_attribute: list[SubmissionValueVariable] = []
         variables_with_options: list[SubmissionValueVariable] = []
-        prefill_data: dict[str, JSONEncodable] = {}
+        prefill_data: dict[str, MutableComponentValue] = {}
 
         for variable in state.prefilled_variables.values():
             form_variable = variable.form_variable

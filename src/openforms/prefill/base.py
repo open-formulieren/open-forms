@@ -3,13 +3,14 @@ from typing import Any, ClassVar, TypedDict
 
 from rest_framework import serializers
 
+from formio.typing import MutableComponentValue
 from openforms.authentication.service import AuthAttribute
 from openforms.plugins.plugin import AbstractBasePlugin
 from openforms.submissions.models import Submission
 from openforms.submissions.models.submission_value_variable import (
     SubmissionValueVariable,
 )
-from openforms.typing import JSONEncodable, JSONObject, StrOrPromise
+from openforms.typing import JSONObject, StrOrPromise
 from openforms.utils.mixins import JsonSchemaSerializerMixin
 
 from .constants import IdentifierRoles
@@ -71,7 +72,7 @@ class BasePlugin[OptionsT: Options](AbstractBasePlugin):
         submission: Submission,
         attributes: list[str],
         identifier_role: IdentifierRoles = IdentifierRoles.main,
-    ) -> dict[str, JSONEncodable]:
+    ) -> dict[str, MutableComponentValue]:
         """
         Given the requested attributes, look up the appropriate values and return them.
 
@@ -111,7 +112,7 @@ class BasePlugin[OptionsT: Options](AbstractBasePlugin):
         submission: Submission,
         options: OptionsT,
         submission_value_variable: SubmissionValueVariable,
-    ) -> dict[str, JSONEncodable]:
+    ) -> dict[str, MutableComponentValue]:
         """
         Given the saved form variable, which contains the prefill_options, look up the appropriate
         values and return them.

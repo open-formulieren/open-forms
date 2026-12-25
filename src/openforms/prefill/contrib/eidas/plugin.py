@@ -5,6 +5,7 @@ from glom import Coalesce, glom
 from mozilla_django_oidc_db.models import OIDCClient
 from mozilla_django_oidc_db.typing import ClaimPath
 
+from formio.typing import MutableComponentValue
 from openforms.authentication.constants import AuthAttribute
 from openforms.authentication.contrib.digid_eherkenning_oidc.constants import (
     EIDAS_COMPANY_PLUGIN_ID,
@@ -19,7 +20,6 @@ from openforms.prefill.base import BasePlugin
 from openforms.prefill.constants import IdentifierRoles
 from openforms.prefill.registry import register
 from openforms.submissions.models import Submission
-from openforms.typing import JSONEncodable
 
 from .constants import (
     REQUIRED_CITIZEN_CLIENT_IDENTITY_SETTINGS,
@@ -52,7 +52,7 @@ class EIDASCitizenPrefill(BasePlugin):
         submission: Submission,
         attributes: list[str],
         identifier_role: IdentifierRoles = IdentifierRoles.main,
-    ) -> dict[str, JSONEncodable]:
+    ) -> dict[str, MutableComponentValue]:
         """
         Given the requested attributes, look up the appropriate values and return them.
 
@@ -131,7 +131,7 @@ class EIDASCompanyPrefill(BasePlugin):
         submission: Submission,
         attributes: list[str],
         identifier_role: IdentifierRoles = IdentifierRoles.main,
-    ) -> dict[str, JSONEncodable]:
+    ) -> dict[str, MutableComponentValue]:
         """
         Given the requested attributes, look up the appropriate values and return them.
 

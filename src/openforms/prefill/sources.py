@@ -10,13 +10,13 @@ from rest_framework.exceptions import ValidationError
 from structlog.typing import Context
 from zgw_consumers.concurrent import parallel
 
+from formio.typing import MutableComponentValue
 from openforms.logging import audit_logger
 from openforms.plugins.exceptions import PluginNotEnabled
 from openforms.submissions.models import Submission
 from openforms.submissions.models.submission_value_variable import (
     SubmissionValueVariable,
 )
-from openforms.typing import JSONEncodable
 
 from .base import BasePlugin
 from .constants import IdentifierRoles
@@ -31,7 +31,7 @@ def fetch_prefill_values_from_attribute(
     submission: Submission,
     register: Registry,
     submission_variables: list[SubmissionValueVariable],
-) -> dict[str, JSONEncodable]:
+) -> dict[str, MutableComponentValue]:
     # grouped_fields is a dict of the following shape:
     # {"plugin_id": {"identifier_role": [{"attr_1":"var1_key", "attr_2":"var2_key"}]}}
     # "identifier_role" is either "main" or "authorizee"
@@ -52,7 +52,7 @@ def fetch_prefill_values_from_attribute(
             {attribute_name: variable.form_variable.key}
         )
 
-    mappings: dict[str, JSONEncodable] = {}
+    mappings: dict[str, MutableComponentValue] = {}
 
     @tracer.start_as_current_span(
         name="invoke-plugin", attributes={"span.type": "app", "span.subtype": "prefill"}
@@ -60,7 +60,7 @@ def fetch_prefill_values_from_attribute(
     def invoke_plugin(
         structlog_ctx: Context,
         item: tuple[BasePlugin, IdentifierRoles, list[dict[str, str]]],
-    ) -> tuple[list[dict[str, str]], dict[str, JSONEncodable]]:
+    ) -> tuple[list[dict[str, str]], dict[str, MutableComponentValue]]:
         structlog.contextvars.bind_contextvars(**structlog_ctx)
         plugin, identifier_role, fields = item
         log = logger.bind(
@@ -127,8 +127,8 @@ def fetch_prefill_values_from_options(
     register: Registry,
     variables: list[SubmissionValueVariable],
     submission_phase: Literal["start", "resume"] = "start",
-) -> dict[str, JSONEncodable]:
-    values: dict[str, JSONEncodable] = {}
+) -> dict[str, MutableComponentValue]:
+    values: dict[str, MutableComponentValue] = {}
     for variable in variables:
         assert variable.form_variable is not None
         plugin = register[variable.form_variable.prefill_plugin]

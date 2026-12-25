@@ -6,13 +6,14 @@ from django.utils.translation import gettext, gettext_lazy as _
 import structlog
 from glom import Coalesce, glom
 
+from formio.typing import MutableComponentValue
 from openforms.authentication.constants import AuthAttribute
 from openforms.authentication.contrib.yivi_oidc.constants import (
     PLUGIN_ID as AUTH_PLUGIN_ID,
 )
 from openforms.prefill.constants import IdentifierRoles
 from openforms.submissions.models import Submission
-from openforms.typing import JSONEncodable, JSONObject
+from openforms.typing import JSONObject
 
 from ...base import BasePlugin
 from ...exceptions import PrefillSkipped
@@ -46,7 +47,7 @@ class YiviPrefill(BasePlugin[YiviOptions]):
         submission: Submission,
         attributes: list[str],
         identifier_role: IdentifierRoles = IdentifierRoles.main,
-    ) -> dict[str, JSONEncodable]:
+    ) -> dict[str, MutableComponentValue]:
         if identifier_role != IdentifierRoles.main:
             raise PrefillSkipped("Skipping prefill for non-main identifier role.")
 

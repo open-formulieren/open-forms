@@ -7,6 +7,7 @@ import requests
 import structlog
 from openklant_client.types.resources.digitaal_adres import DigitaalAdres
 
+from formio.typing import MutableComponentValue
 from openforms.authentication.service import AuthAttribute
 from openforms.contrib.customer_interactions.client import (
     get_customer_interactions_client,
@@ -19,7 +20,7 @@ from openforms.contrib.customer_interactions.transform import (
 )
 from openforms.plugins.exceptions import InvalidPluginConfiguration
 from openforms.submissions.models import Submission, SubmissionValueVariable
-from openforms.typing import JSONEncodable, JSONObject
+from openforms.typing import JSONObject
 
 from ...base import BasePlugin
 from ...constants import IdentifierRoles
@@ -48,7 +49,7 @@ class CommunicationPreferences(BasePlugin[CommunicationPreferencesOptions]):
         submission: Submission,
         options: CommunicationPreferencesOptions,
         submission_value_variable: SubmissionValueVariable,
-    ) -> dict[str, JSONEncodable]:
+    ) -> dict[str, MutableComponentValue]:
         if not (
             identifier_value := cls.get_identifier_value(
                 submission, identifier_role=IdentifierRoles.main
