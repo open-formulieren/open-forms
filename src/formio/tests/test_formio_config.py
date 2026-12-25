@@ -5,9 +5,9 @@ from unittest import TestCase
 from hypothesis import assume, example, given, note, strategies as st
 
 from .. import to_python
-from ..base_component import Component
+from ..base_component import Component, Conditional
 from ..components import AnyComponent, Column, Columns, EditGrid, Fieldset, TextField
-from ..datastructures import FormioConfig
+from ..datastructures import FormioConfig, FormioData
 from ..tree import InvalidFormioTree
 from ..typing import ComponentDict
 from .search_strategies import (
@@ -493,3 +493,33 @@ class FormioConfigTests(TestCase):
             columns = formio_config.components[1]
             assert isinstance(columns, Columns)
             self.assertEqual(columns.columns[1].components[0], replacement2)
+
+    def test_visibility_check_takes_parents_into_account(self):
+        hidden_fieldset = Fieldset(
+            key="hiddenFieldset",
+            hidden=True,
+            label="Hidden fieldset",
+            components=[TextField(key="textfield", label="Not hidden", hidden=False)],
+        )
+        formio_config = FormioConfig("tests", components=to_python([hidden_fieldset]))
+
+        textfield_hidden = formio_config.is_hidden("textfield", values=FormioData())
+
+        self.assertTrue(textfield_hidden)
+
+    def test_visibility_check_takes_conditionals_into_account(self):
+        reference = TextField(key="reference", label="Reference")
+        component = TextField(
+            key="textfield",
+            label="Text field",
+            hidden=True,
+            conditional=Conditional(show=True, when="reference", eq="show textfield"),
+        )
+        formio_config = FormioConfig(
+            "tests", components=to_python([reference, component])
+        )
+        data = FormioData({"reference": "show textfield"})
+
+        textfield_hidden = formio_config.is_hidden("textfield", values=data)
+
+        self.assertFalse(textfield_hidden)

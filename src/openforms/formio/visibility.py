@@ -1,18 +1,16 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Protocol
+from collections.abc import Sequence
+from typing import Protocol
 
-from openforms.typing import JSONObject
+from formio import (
+    AnyComponent,
+    FormioConfig,
+    FormioData,
+)
+from formio.visibility import is_hidden
 
 from .registry import register
-from .typing import Column, Component, ConditionalCompareValue
-
-if TYPE_CHECKING:
-    from .datastructures import FormioConfiguration
-    from .service import (
-        FormioConfigurationWrapper,
-        FormioData,
-    )
 
 
 class GetEvaluationData(Protocol):
@@ -21,78 +19,10 @@ class GetEvaluationData(Protocol):
         ...
 
 
-def get_conditional(
-    component: Component,
-) -> tuple[bool, str, ConditionalCompareValue] | None:
-    """
-    Get the conditional logic for this component. Will return ``None`` if the
-    conditional is not configured or complete.
-    """
-    conditional = component.get("conditional")
-    if not conditional:
-        return None
-
-    show = conditional.get("show")
-    when = conditional.get("when")
-    eq = conditional.get("eq")
-
-    if any([show in ["", None], when in ["", None], eq is None]):
-        return None
-
-    return show, when, eq
-
-
-def is_hidden(
-    component: Component,
-    data: FormioData,
-    configuration: FormioConfigurationWrapper,
-) -> bool:
-    """
-    Determine whether the component is hidden by checking the conditional and "hidden"
-    property (optional).
-
-    :param component: Component to check.
-    :param data: Data context required for the trigger component value.
-    :param configuration: Configuration context required for the trigger component
-      value.
-    :return: Whether the component is hidden.
-    """
-    conditional = get_conditional(component)
-
-    if conditional is None:
-        return component.get("hidden", False)
-
-    show, trigger_component_key, compare_value = conditional
-
-    # Be resilient on the component key lookup
-    if trigger_component_key in configuration:
-        trigger_component = configuration[trigger_component_key]
-    else:
-        trigger_component: Component = {
-            "type": "unknown",
-            "key": trigger_component_key,
-            "label": "unknown",
-        }
-    # Defaulting to an empty string when the value is nullish is what our renderer does,
-    # with a note that it may need some revision later because it's a left-over formio
-    # relic.
-    trigger_component_value = (
-        v if (v := data.get(trigger_component_key, None)) is not None else ""
-    )
-
-    triggered = register.test_conditional(
-        trigger_component, trigger_component_value, compare_value
-    )
-
-    # Note that we return whether the component is hidden, not shown, so we invert the
-    # return value
-    return not show if triggered else show
-
-
 def process_visibility(
-    configuration: FormioConfiguration | Component | Column | JSONObject,
+    components: Sequence[AnyComponent],
     data: FormioData,
-    wrapper: FormioConfigurationWrapper,
+    config: FormioConfig,
     *,
     parent_hidden: bool = False,
     get_evaluation_data: GetEvaluationData | None = None,
@@ -105,10 +35,11 @@ def process_visibility(
 
     Note that the data mutations are applied directly.
 
-    :param configuration: Configuration-like: can be a Formio configuration, component,
-      or column.
+    :param components: Components to process.
+    :param config: Wrapped formio configuration, ready for processing and component
+      lookups by key. Used for the root component nodes to start conditional evaluation
+      and as component key lookup store for keys referenced in conditional expressions.
     :param data: Data used for processing.
-    :param wrapper: Formio configuration wrapper. Required for component lookup.
     :param parent_hidden: Indicates whether the parent component was hidden. Note that
       the conditional will not be evaluated at all when this is set to ``True``.
     :param get_evaluation_data: Function used to get the evaluation data used during
@@ -116,14 +47,15 @@ def process_visibility(
     :param data_for_visible_state: The data used to restore values when flipping
       visibility states.
     """
-    for component in configuration.get("components", []):
-        key = component["key"]
-        clear_on_hide = component.get("clearOnHide", True)
+    for component in components:
+        key = component.key
+        # FIXME: only consider components that define clear_on_hide (e.g. exclude content)
+        clear_on_hide = getattr(component, "clear_on_hide", True)
 
         hidden = parent_hidden or is_hidden(
             component,
             get_evaluation_data(data) if get_evaluation_data else data,
-            wrapper,
+            config,
         )
 
         # Need to check whether the component holds submission data, as we do not have
@@ -148,7 +80,7 @@ def process_visibility(
         register.apply_visibility(
             component,
             data,
-            wrapper,
+            config,
             parent_hidden=hidden,
             get_evaluation_data=get_evaluation_data,
             data_for_visible_state=data_for_visible_state,

@@ -857,6 +857,7 @@ class ConditionalLogicTests(TestCase):
         """
         Ensure that items inside a fieldset inside an editgrid are properly handled.
         """
+        self.maxDiff = None
         submission = SubmissionFactory.from_components(
             components_list=[
                 {

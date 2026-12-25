@@ -1,10 +1,17 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from django.core.exceptions import ValidationError
+from django.utils.text import get_text_list
 from django.utils.translation import gettext_lazy as _
 
+import msgspec
+
+from formio import AnyComponent, InvalidFormioTree
+from formio.tree import get_duplicates
+from openforms.formio.service import get_branch_representation
 from openforms.formio.typing import FormioConfiguration
 from openforms.formio.variables import get_configuration_template_syntax_errors
 
@@ -48,7 +55,12 @@ def validate_template_expressions(configuration: FormioConfiguration) -> None:
     This runs syntax validation on template fragments inside Formio configuration
     objects.
     """
-    errors = get_configuration_template_syntax_errors(configuration)
+    try:
+        errors = get_configuration_template_syntax_errors(configuration["components"])
+    # tree structure needs to be valid before we can do anything meaningful
+    except InvalidFormioTree:
+        return
+
     if not errors:
         return
 
@@ -69,10 +81,27 @@ def validate_template_expressions(configuration: FormioConfiguration) -> None:
             property=error.property_name,
         )
         error_details.append(
-            ValidationError(
-                error_message,
-                code="invalid-template-syntax",
-            )
+            ValidationError(error_message, code="invalid-template-syntax")
         )
 
     raise ValidationError(error_details)
+
+
+def validate_no_duplicate_keys(configuration: FormioConfiguration) -> None:
+    components = msgspec.convert(
+        configuration["components"], type=Sequence[AnyComponent]
+    )
+    duplicates = get_duplicates(components)
+    errors = [
+        _('"{duplicate_key}" (in {paths})').format(
+            duplicate_key=duplicate_key,
+            paths=", ".join([get_branch_representation(branch) for branch in branches]),
+        )
+        for duplicate_key, branches in duplicates.items()
+    ]
+    if errors:
+        raise ValidationError(
+            _("Detected duplicate keys in configuration: {errors}").format(
+                errors=get_text_list(errors, ", ")
+            )
+        )

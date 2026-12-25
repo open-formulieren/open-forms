@@ -20,9 +20,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from openforms.accounts.tests.factories import TokenFactory, UserFactory
-from openforms.config.tests.factories import (
-    ThemeFactory,
-)
+from openforms.config.tests.factories import ThemeFactory
 
 from ..import_export.service import (
     AdditionalFormConfigurationOptions,

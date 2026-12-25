@@ -12,20 +12,29 @@ from typing import Protocol, cast  # noqa: TID251
 import structlog
 from glom import assign, glom
 
+from formio import (
+    Checkbox,
+    Columns,
+    ComponentDict,
+    CosignV1,
+    Currency,
+    FormioConfig,
+    Number,
+    SoftRequiredErrors,
+    to_python,
+)
 from of_datetime_utils import datetime_in_amsterdam
 from openforms.formio.constants import DataSrcOptions
-from openforms.formio.typing import ColumnsComponent, FileComponent
-from openforms.typing import JSONObject
+from openforms.formio.typing import ColumnsComponent, FileComponent, FormioConfiguration
 
-from .datastructures import FormioConfigurationWrapper
 from .service import get_component_empty_value
-from .typing import AddressNLComponent, Component, MapComponent
+from .typing import AddressNLComponent, MapComponent
 
 logger = structlog.stdlib.get_logger(__name__)
 
 
 class ComponentConverter(Protocol):
-    def __call__(self, component: Component) -> bool:
+    def __call__(self, component: ComponentDict) -> bool:
         """
         Mutate a component in place.
 
@@ -39,7 +48,7 @@ class ComponentConverter(Protocol):
         ...
 
 
-def move_time_validators(component: Component) -> bool:
+def move_time_validators(component: ComponentDict) -> bool:
     has_min_time = "minTime" in component
     has_max_time = "maxTime" in component
     if not (has_min_time or has_max_time):
@@ -60,7 +69,7 @@ def move_time_validators(component: Component) -> bool:
     return True
 
 
-def fix_min_max_time_default_values(component: Component) -> bool:
+def fix_min_max_time_default_values(component: ComponentDict) -> bool:
     if "validate" not in component:
         return False
 
@@ -74,7 +83,7 @@ def fix_min_max_time_default_values(component: Component) -> bool:
     return True
 
 
-def alter_prefill_default_values(component: Component) -> bool:
+def alter_prefill_default_values(component: ComponentDict) -> bool:
     """A converter that replaces ``prefill`` dict values from ``None`` to an empty string."""
     if not (prefill := component.get("prefill") or {}):
         return False
@@ -95,7 +104,7 @@ def alter_prefill_default_values(component: Component) -> bool:
     return altered
 
 
-def set_openforms_datasrc(component: Component) -> bool:
+def set_openforms_datasrc(component: ComponentDict) -> bool:
     # if a dataSrc is specified, there is nothing to do
     if glom(component, "openForms.dataSrc", default=None):
         return False
@@ -103,7 +112,7 @@ def set_openforms_datasrc(component: Component) -> bool:
     return True
 
 
-def fix_column_sizes(component: Component) -> bool:
+def fix_column_sizes(component: ComponentDict) -> bool:
     component = cast(ColumnsComponent, component)
 
     changed = False
@@ -133,13 +142,15 @@ def fix_column_sizes(component: Component) -> bool:
     return changed
 
 
-def fix_file_default_value(component: Component) -> bool:
+def fix_file_default_value(component: ComponentDict) -> bool:
     component = cast(FileComponent, component)
 
     if "defaultValue" not in component:
         return False
 
     default_value = component["defaultValue"]
+    del component["defaultValue"]
+
     empty_value = get_component_empty_value(component)
 
     match default_value:
@@ -150,10 +161,11 @@ def fix_file_default_value(component: Component) -> bool:
             component["defaultValue"] = empty_value
             return True
         case _:
+            component["defaultValue"] = default_value
             return False
 
 
-def ensure_extra_zip_mimetypes_exist_in_file_type(component: Component) -> bool:
+def ensure_extra_zip_mimetypes_exist_in_file_type(component: ComponentDict) -> bool:
     component = cast(FileComponent, component)
     if not (file_type := glom(component, "file.type", default=None)):
         return False
@@ -174,7 +186,7 @@ def ensure_extra_zip_mimetypes_exist_in_file_type(component: Component) -> bool:
     return True
 
 
-def ensure_licensplate_validate_pattern(component: Component) -> bool:
+def ensure_licensplate_validate_pattern(component: ComponentDict) -> bool:
     # assume that it's the correct pattern if it's set
     if "validate" in component and "pattern" in component["validate"]:
         return False
@@ -186,7 +198,7 @@ def ensure_licensplate_validate_pattern(component: Component) -> bool:
     return True
 
 
-def ensure_postcode_validate_pattern(component: Component) -> bool:
+def ensure_postcode_validate_pattern(component: ComponentDict) -> bool:
     # assume that it's the correct pattern if it's set
     if "validate" in component and "pattern" in component["validate"]:
         return False
@@ -198,7 +210,7 @@ def ensure_postcode_validate_pattern(component: Component) -> bool:
     return True
 
 
-def fix_empty_validate_lengths(component: Component) -> bool:
+def fix_empty_validate_lengths(component: ComponentDict) -> bool:
     if not (validate := component.get("validate")):
         return False
 
@@ -211,7 +223,7 @@ def fix_empty_validate_lengths(component: Component) -> bool:
     return changed
 
 
-def fix_multiple_empty_default_value(component: Component) -> bool:
+def fix_multiple_empty_default_value(component: ComponentDict) -> bool:
     # GH-4084
     if not component.get("multiple", False):
         return False
@@ -224,7 +236,7 @@ def fix_multiple_empty_default_value(component: Component) -> bool:
     return False
 
 
-def set_datatype_string(component: Component):
+def set_datatype_string(component: ComponentDict):
     # https://github.com/open-formulieren/open-forms/issues/4772
     if component.get("dataType") != "string":
         component["dataType"] = "string"
@@ -232,17 +244,17 @@ def set_datatype_string(component: Component):
     return False
 
 
-def convert_simple_conditionals(configuration: JSONObject) -> bool:
+def convert_simple_conditionals(configuration: FormioConfiguration) -> bool:
     config_modified = False
 
-    config = FormioConfigurationWrapper(configuration)
+    config = FormioConfig(name="<converter>", components=configuration["components"])
     for component in config:
-        if not (
-            comparison_component_key := component.get("conditional", {}).get("when", "")
+        if isinstance(component, Columns | SoftRequiredErrors | CosignV1) or not (
+            conditional := component.conditional
         ):
             continue
-
-        assert "conditional" in component
+        if not (comparison_component_key := conditional.when):
+            continue
 
         if comparison_component_key not in config:
             logger.warning(
@@ -253,37 +265,31 @@ def convert_simple_conditionals(configuration: JSONObject) -> bool:
             continue
 
         comparison_component = config[comparison_component_key]
-        eq = component["conditional"].get("eq")
-        if eq is None:
+        if (eq := conditional.eq) is None:
             continue
 
-        if comparison_component["type"] in ["number", "currency"]:
-            # only strings can be loaded
-            if not isinstance(eq, str):
-                continue
-            component["conditional"]["eq"] = json.loads(eq)
-            config_modified = True
+        match comparison_component:
+            case Number() | Currency() if isinstance(eq, str):
+                conditional.eq = json.loads(eq)
+                config_modified = True
+            case Checkbox() if isinstance(eq, str):
+                boolish_map = {"true": True, "false": False}
+                conditional.eq = boolish_map.get(eq, False)
+                config_modified = True
 
-        if comparison_component["type"] == "checkbox":
-            if isinstance(eq, bool):
-                continue
-
-            component["conditional"]["eq"] = {
-                "true": True,
-                "false": False,
-            }.get(eq, False)
-            config_modified = True
+    # serialize back down
+    if config_modified:
+        configuration["components"] = to_python(config.components)
 
     return config_modified
 
 
-def remove_empty_conditional_values(component: Component) -> bool:
+def remove_empty_conditional_values(component: ComponentDict) -> bool:
     config_modified = False
 
-    if "conditional" not in component:
+    if (conditional := component.get("conditional")) is None:
         return False
 
-    conditional = component["conditional"]
     known_keys = {"eq", "when", "show"}
     for known_key in known_keys:
         if not (known_key in conditional and conditional[known_key] == ""):
@@ -299,7 +305,7 @@ def remove_empty_conditional_values(component: Component) -> bool:
     return config_modified
 
 
-def ensure_addressnl_has_deriveAddress(component: Component) -> bool:
+def ensure_addressnl_has_deriveAddress(component: ComponentDict) -> bool:
     component = cast(AddressNLComponent, component)
 
     if "deriveAddress" in component:
@@ -309,7 +315,7 @@ def ensure_addressnl_has_deriveAddress(component: Component) -> bool:
     return True
 
 
-def ensure_map_has_interactions(component: Component) -> bool:
+def ensure_map_has_interactions(component: ComponentDict) -> bool:
     component = cast(MapComponent, component)
 
     if "interactions" in component:
@@ -326,29 +332,33 @@ def ensure_map_has_interactions(component: Component) -> bool:
     return True
 
 
-def rename_identifier_role_authorizee(component: Component) -> bool:
-    if "prefill" not in component:
+def rename_identifier_role_authorizee(component: ComponentDict) -> bool:
+    if not (prefill := component.get("prefill")):
         return False
-    if component["prefill"].get("identifierRole") != "authorised_person":
+    if prefill.get("identifierRole") != "authorised_person":
         return False
-    component["prefill"]["identifierRole"] = "authorizee"
+    prefill["identifierRole"] = "authorizee"
     return True
 
 
-def fix_empty_default_value(component: Component) -> bool:
+def fix_empty_default_value(component: ComponentDict) -> bool:
     if "defaultValue" not in component:
         return False
 
+    multiple = component.get("multiple", False)
     changed = False
     if component["defaultValue"] is None:
+        del component["defaultValue"]
+        if multiple:
+            component["defaultValue"] = []
+
         component["defaultValue"] = get_component_empty_value(component)
         changed = True
 
-    if component.get("multiple", False):
+    elif multiple:
         if not isinstance(component["defaultValue"], list):
             component["defaultValue"] = []
             changed = True
-
         for index, value in enumerate(component["defaultValue"]):
             if value is None:
                 component["defaultValue"][index] = ""
@@ -357,7 +367,7 @@ def fix_empty_default_value(component: Component) -> bool:
     return changed
 
 
-def fix_empty_date_datetime_or_time_default_value(component: Component) -> bool:
+def fix_empty_date_datetime_or_time_default_value(component: ComponentDict) -> bool:
     if "defaultValue" not in component:
         return False
 
@@ -379,7 +389,7 @@ def fix_empty_date_datetime_or_time_default_value(component: Component) -> bool:
         # before 4.1, the empty string was the empty value, we need to correct that now
         # to None
         case {"defaultValue": ""}:
-            component["defaultValue"] = get_component_empty_value(component)
+            component["defaultValue"] = None
             changed = True
         case _:
             pass
@@ -387,10 +397,10 @@ def fix_empty_date_datetime_or_time_default_value(component: Component) -> bool:
     return changed
 
 
-def replace_empty_datepicker_properties(component: Component) -> bool:
+def replace_empty_datepicker_properties(component: ComponentDict) -> bool:
     config_modified = False
 
-    date_picker_config = component.get("datePicker", {})
+    date_picker_config = component.get("datePicker") or {}
     if "minDate" not in date_picker_config and "maxDate" not in date_picker_config:
         return False
 
@@ -406,7 +416,7 @@ def replace_empty_datepicker_properties(component: Component) -> bool:
     return config_modified
 
 
-def empty_errors_property(component: Component) -> bool:
+def empty_errors_property(component: ComponentDict) -> bool:
     if "errors" not in component:
         return False
 
@@ -418,7 +428,7 @@ def empty_errors_property(component: Component) -> bool:
     return False
 
 
-def remove_default_value_translation(component: Component) -> bool:
+def remove_default_value_translation(component: ComponentDict) -> bool:
     config_modified = False
 
     translations = (component.get("openForms") or {}).get("translations", {})
@@ -435,7 +445,7 @@ def remove_default_value_translation(component: Component) -> bool:
     return config_modified
 
 
-def remove_unused_error_keys(component: Component) -> bool:
+def remove_unused_error_keys(component: ComponentDict) -> bool:
     config_modified = False
 
     error_translations = component.get("translatedErrors", {})
@@ -453,23 +463,23 @@ def remove_unused_error_keys(component: Component) -> bool:
     return config_modified
 
 
-def remove_empty_min_max_validation_spec(component: Component) -> bool:
-    if "openForms" not in component:
+def remove_empty_min_max_validation_spec(component: ComponentDict) -> bool:
+    if not (extensions := component.get("openForms")):
         return False
 
     changed = False
     for key in ("minDate", "maxDate"):
-        if key not in component["openForms"]:
+        if key not in extensions:
             continue
 
-        if "mode" not in component["openForms"][key]:
+        if "mode" not in extensions[key]:
             changed = True
             del component["openForms"][key]
 
     return changed
 
 
-def normalize_date_default_value(component: Component) -> bool:
+def normalize_date_default_value(component: ComponentDict) -> bool:
     if not (default_value := component.get("defaultValue")):
         return False
 
@@ -503,7 +513,7 @@ def normalize_date_default_value(component: Component) -> bool:
     return changed
 
 
-def normalize_time_default_value(component: Component):
+def normalize_time_default_value(component: ComponentDict):
     if not (default_value := component.get("defaultValue")):
         return False
 

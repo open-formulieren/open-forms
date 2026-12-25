@@ -25,6 +25,7 @@ from nutree import Node, SkipBranch, Tree
 from .components import AnyComponent, Columns, EditGrid, Fieldset
 from .tree import _calc_component_data_id, build_component_tree
 from .typing import ComponentDict, MutableComponentValue
+from .visibility import is_hidden
 
 logger = structlog.stdlib.get_logger(__name__)
 
@@ -59,7 +60,7 @@ def _backfill_arraylike[T](
         )
 
 
-class FormioData(UserDict):
+class FormioData(UserDict[str, MutableComponentValue]):
     """
     Handle formio (submission) data transparently.
 
@@ -355,13 +356,6 @@ class FormioData(UserDict):
             raise error
 
 
-def _is_hidden(*args, **kwargs):
-    raise NotImplementedError(
-        "Requires the formio.visibility module to be ported, which is scheduled for"
-        "a later time!"
-    )
-
-
 class FormioConfig:
     """
     Process formio configurations in the Python domain.
@@ -405,10 +399,8 @@ class FormioConfig:
         the result into a proper tree structure using the ``nutree`` package for easier
         handling later on (such as lookups, filtering. depth derivation...).
 
-        :raises: :class:`nutree.common.UniqueConstraintError` if non-unique component
-          keys are used.
-
-        .. todo:: Wrap errors in DuplicateKeyError
+        :raises: :class:`formio.InvalidFormioTree` if non-unique component keys are
+          used.
         """
         if self._tree is None:
             self._tree = build_component_tree(self.name, self.components)
@@ -509,12 +501,12 @@ class FormioConfig:
         Determine whether the component with key ``key`` is hidden.
 
         The component is hidden if its own visibility state is hidden, or if any of
-        it's parents/ancestors are hidden.
+        its parents/ancestors are hidden.
 
         .. todo: Complete the _is_hidden helper before taking this into production :)
         """
-        nodes = [*self.get_parents(key), self[key]]
-        return any(_is_hidden(node, values, self) for node in nodes)
+        nodes = self.get_parents(key, add_self=True)
+        return any(is_hidden(node, values, self) for node in nodes)
 
     def replace_component_with(
         self, *, original: AnyComponent, replacement: AnyComponent

@@ -12,6 +12,7 @@ from rest_framework.exceptions import ValidationError
 from openforms.celery import app
 from openforms.config.models import GlobalConfiguration
 from openforms.formio.registry import register as formio_registry
+from openforms.formio.service import _convert_legacy_component, dump_to_legacy
 from openforms.formio.typing.base import Component
 from openforms.logging import audit_logger
 from openforms.submissions.constants import (
@@ -427,13 +428,18 @@ def update_registration_with_confirmation_email(submission_id: int) -> None:
 def execute_component_pre_registration(
     submission_id: int, component: Component
 ) -> None:
-    component_key = component["key"]
+    component_type = component["type"]
+    # TODO: make sure the whole formio configuration wrapper operates on msgspec
+    # structs instead, and use a custom celery serializer maybe?
+    _component = _convert_legacy_component(component)
+
+    component_key = _component.key
     submission = Submission.objects.get(id=submission_id)
     audit_log = audit_logger.bind(
         action="formio.component_pre_registration",
         submission_uuid=str(submission.uuid),
         component_key=component_key,
-        component_type=component["type"],
+        component_type=component_type,
     )
     audit_log.info("component_pre_registration_start")
 
@@ -456,7 +462,7 @@ def execute_component_pre_registration(
     component_var.save(update_fields=["pre_registration_status"])
 
     try:
-        result = formio_registry.apply_pre_registration_hook(component, submission)
+        result = formio_registry.apply_pre_registration_hook(_component, submission)
     except Exception as exc:
         audit_log.warning("component_pre_registration_failure", exc_info=exc)
         component_var.pre_registration_status = ComponentPreRegistrationStatuses.failed
@@ -473,25 +479,25 @@ def execute_component_pre_registration(
 
 @app.task(bind=True, base=QueueOnce)
 def execute_component_pre_registration_group(task, submission_id: int) -> None:
+    # FIXME: doesn't work with data/components inside edit grids...
     submission = Submission.objects.get(id=submission_id)
 
     check_submission_logic(submission, evaluate_all_rules=True)
 
     # We need to access the configuration and submission variables after running
     # check_submission_logic, as check_submission_logic mutates them.
-    configuration_wrapper = submission.total_configuration_wrapper
+    formio_config = submission.formio_config
     submission_data = submission.variables_state.get_data(include_unsaved=True)
 
     # Only include visible components
     task_group = group(
         execute_component_pre_registration.si(
-            submission_id=submission_id, component=component
+            submission_id=submission_id,
+            component=dump_to_legacy(component),
         )
-        for component in configuration_wrapper
+        for component in formio_config
         if formio_registry.has_pre_registration_hook(component)
-        and not configuration_wrapper.is_hidden(
-            component["key"], values=submission_data
-        )
+        and not formio_config.is_hidden(component.key, values=submission_data)
     )
 
     task.replace(task_group)

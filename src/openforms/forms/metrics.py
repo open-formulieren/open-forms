@@ -73,8 +73,8 @@ def count_component_usage(
 
     for form in forms:
         for step in form.formstep_set.all():
-            for component in step.iter_components(recursive=True):
-                counter[component["type"]] += 1
+            for component in step.form_definition.formio_config:
+                counter[component.type] += 1
 
     return [
         metrics.Observation(
