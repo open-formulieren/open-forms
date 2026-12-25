@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Collection
+from collections.abc import Collection, MutableMapping
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
@@ -16,6 +16,7 @@ from django.utils.translation import gettext_lazy as _
 
 import structlog
 
+from formio.typing import MutableComponentValue
 from openforms.formio.service import (
     FormioData,
     get_component_data_subtype,
@@ -28,7 +29,6 @@ from openforms.formio.typing import Component
 from openforms.forms.models.form_variable import FormVariable
 from openforms.typing import (
     JSONEncodable,
-    JSONObject,
     JSONSerializable,
     JSONValue,
     VariableValue,
@@ -60,7 +60,9 @@ class SubmissionValueVariablesState:
     _variables: dict[str, SubmissionValueVariable] | None = field(
         init=False, default=None
     )
-    _static_data: dict[str, Any] | None = field(init=False, default=None)
+    _static_data: dict[str, MutableComponentValue] | None = field(
+        init=False, default=None
+    )
     _static_variables: dict[str, SubmissionValueVariable] | None = field(
         init=False, default=None
     )
@@ -293,7 +295,7 @@ class SubmissionValueVariablesState:
         self,
         other_registry: VariablesRegistry | None = None,
         is_confirmation_email: bool = False,
-    ):
+    ) -> dict[str, MutableComponentValue]:
         return {
             variable.key: variable.initial_value
             for variable in get_static_variables(
@@ -307,7 +309,7 @@ class SubmissionValueVariablesState:
         self,
         other_registry: VariablesRegistry | None = None,
         is_confirmation_email: bool = False,
-    ) -> JSONObject:
+    ) -> MutableMapping[str, MutableComponentValue]:
         # Ensure we do not accidentally cache the non-default registry
         if other_registry is not None:
             return self._get_static_data(
@@ -318,6 +320,7 @@ class SubmissionValueVariablesState:
             self._static_data = self._get_static_data(
                 is_confirmation_email=is_confirmation_email
             )
+        assert self._static_data is not None
         return self._static_data
 
     def save_prefill_data(self, data: FormioData) -> None:

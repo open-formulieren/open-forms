@@ -7,6 +7,7 @@ from django.test import TransactionTestCase
 from django.utils.crypto import get_random_string
 from django.utils.translation import gettext as _
 
+from formio.typing import MutableComponentValue
 from openforms.authentication.service import AuthAttribute
 from openforms.config.models import GlobalConfiguration
 from openforms.formio.service import FormioConfigurationWrapper
@@ -16,7 +17,6 @@ from openforms.logging.models import TimelineLogProxy
 from openforms.plugins.exceptions import PluginNotEnabled
 from openforms.submissions.models import Submission, SubmissionValueVariable
 from openforms.submissions.tests.factories import SubmissionFactory
-from openforms.typing import JSONEncodable
 
 from ..base import BasePlugin
 from ..constants import IdentifierRoles
@@ -535,7 +535,7 @@ class PrefillHookTests(TransactionTestCase):
             @classmethod
             def get_prefill_values(
                 cls, submission, attributes, identifier_role=IdentifierRoles.main
-            ) -> dict[str, JSONEncodable]:
+            ) -> dict[str, MutableComponentValue]:
                 return {"static": "1015CJ"}
 
         new_configuration = apply_prefill(

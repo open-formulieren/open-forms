@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 import structlog
 from glom import Path, PathAccessError, glom
 
+from formio.typing import MutableComponentValue
 from openforms.contrib.objects_api.checks import check_config
 from openforms.contrib.objects_api.clients import get_objects_client
 from openforms.contrib.objects_api.models import ObjectsAPIGroupConfig
@@ -14,7 +15,7 @@ from openforms.submissions.models import Submission
 from openforms.submissions.models.submission_value_variable import (
     SubmissionValueVariable,
 )
-from openforms.typing import JSONEncodable, JSONObject
+from openforms.typing import JSONObject
 
 from ...base import BasePlugin
 from ...registry import register
@@ -62,7 +63,7 @@ class ObjectsAPIPrefill(BasePlugin[ObjectsAPIOptions]):
         submission: Submission,
         options: ObjectsAPIOptions,
         submission_value_variable: SubmissionValueVariable,
-    ) -> dict[str, JSONEncodable]:
+    ) -> dict[str, MutableComponentValue]:
         with get_objects_client(options["objects_api_group"]) as client:
             obj = client.get_object(submission.initial_data_reference)
 

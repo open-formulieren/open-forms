@@ -1,4 +1,4 @@
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Mapping, MutableMapping, Sequence
 from copy import deepcopy
 from typing import Protocol, assert_never
 
@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 import structlog
 
+from formio.typing import MutableComponentValue
 from openforms.authentication.service import AuthAttribute
 from openforms.config.constants import FamilyMembersDataAPIChoices
 from openforms.config.models import GlobalConfiguration
@@ -18,7 +19,6 @@ from openforms.submissions.models import Submission
 from openforms.submissions.models.submission_value_variable import (
     SubmissionValueVariable,
 )
-from openforms.typing import JSONEncodable, JSONObject
 from stuf.stuf_bg.checks import check_config as check_stuf_bg_config
 from stuf.stuf_bg.models import StufBGConfig
 
@@ -36,7 +36,9 @@ PLUGIN_IDENTIFIER = "family_members"
 
 
 class HasDictDump(Protocol):
-    def model_dump(self, *args, **kwargs) -> JSONObject: ...
+    def model_dump(
+        self, *args, **kwargs
+    ) -> MutableMapping[str, MutableComponentValue]: ...
 
 
 class Handler(Protocol):
@@ -74,7 +76,7 @@ class FamilyMembersPrefill(BasePlugin[FamilyMemberOptions]):
         submission: Submission,
         options: FamilyMemberOptions,
         submission_value_variable: SubmissionValueVariable,
-    ) -> dict[str, JSONEncodable]:
+    ) -> dict[str, MutableComponentValue]:
         if not submission.is_authenticated or not (
             cls.requires_auth and submission.auth_info.attribute in cls.requires_auth
         ):
@@ -86,7 +88,7 @@ class FamilyMembersPrefill(BasePlugin[FamilyMemberOptions]):
         bsn = submission.auth_info.value
 
         handler = get_handler()
-        results: Sequence[JSONObject] = [
+        results: MutableComponentValue = [
             item.model_dump(by_alias=True) for item in handler(bsn, options, submission)
         ]
         # we need to update both variables (the one that contains the initial data and the
