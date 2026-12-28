@@ -13,7 +13,7 @@ from .. import (
     Textarea,
     TextField,
 )
-from ..base_component import Component
+from ..base_component import Component, Conditional
 from ..components.content import ContentHTML
 from ..transforms import dec_hook
 from .search_strategies import formio_key
@@ -123,3 +123,15 @@ class AnyComponentTests(ParametrizedTestCase):
         component.set_default_value(None)
 
         self.assertFalse(hasattr(component, "default_value"))
+
+    def test_legacy_broken_conditinal_rejected(self):
+        with self.assertRaises(msgspec.ValidationError):
+            # show is "" instead of None
+            msgspec.convert(
+                {
+                    "show": "",
+                    "when": None,
+                    "eq": "",
+                },
+                type=Conditional,
+            )
