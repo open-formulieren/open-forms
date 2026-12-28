@@ -422,7 +422,7 @@ class ZGWRegistration(BasePlugin[RegistrationOptions]):
             initiator_rol_data["betrokkeneType"] = "niet_natuurlijk_persoon"
             # NNP has bezoekadres string field rather than structured data for
             # verblijfsadres
-            if address := betrokkene_identificatie["verblijfsadres"]:
+            if address := betrokkene_identificatie.get("verblijfsadres", {}):
                 postcode = address["aoaPostcode"]
                 number = str(address["aoaHuisnummer"])
                 street_name = address["gorOpenbareRuimteNaam"]
