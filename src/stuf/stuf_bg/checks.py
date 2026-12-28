@@ -3,9 +3,10 @@ from django.utils.translation import gettext_lazy as _
 import requests
 from lxml import etree
 
+from of_xml import fromstring
+
 from .client import NoServiceConfigured, get_client
 from .exceptions import InvalidPluginConfiguration
-from .utils import fromstring
 
 
 def is_object_not_found_response(xml):

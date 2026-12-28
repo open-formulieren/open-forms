@@ -8,8 +8,8 @@ from django.utils import timezone
 
 from lxml import etree
 
+from of_xml import fromstring
 from stuf.models import StufService
-from stuf.xml import fromstring
 
 PATH_XSDS = (Path(settings.BASE_DIR) / "src" / "stuf" / "stuf_bg" / "xsd").resolve()
 STUF_BG_XSD = PATH_XSDS / "bg0310" / "vraagAntwoord" / "bg0310_namespace.xsd"

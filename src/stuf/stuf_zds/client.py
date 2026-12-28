@@ -24,6 +24,7 @@ from lxml import etree
 from lxml.etree import _Element
 from requests import RequestException
 
+from of_xml import fromstring
 from openforms.config.models import GlobalConfiguration
 from openforms.plugins.exceptions import InvalidPluginConfiguration
 from openforms.registrations.exceptions import RegistrationFailed
@@ -33,7 +34,6 @@ from ..client import BaseClient
 from ..constants import EndpointType
 from ..models import StufService
 from ..service_client_factory import ServiceClientFactory, get_client_init_kwargs
-from ..xml import fromstring
 from .constants import STUF_ZDS_EXPIRY_MINUTES
 from .models import StufZDSConfig
 
