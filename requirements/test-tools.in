@@ -10,6 +10,7 @@ factory-boy<3.3.3  # type-hints are messed up in 3.3.3
 maykin-common[axes,mfa,pdf,vcr]
 playwright>=1.61.0
 pyquery  # integrates with webtest
+pypdf
 requests-mock
 tblib
 tenacity

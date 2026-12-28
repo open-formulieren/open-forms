@@ -16,7 +16,9 @@ from rest_framework.test import APITestCase
 from openforms.config.models import GlobalConfiguration
 from openforms.config.tests.factories import ThemeFactory
 from openforms.formio.rendering.registry import register
+from openforms.forms.constants import StatementCheckboxChoices
 from openforms.utils.tests.cache import clear_caches
+from openforms.utils.tests.pdf import extract_pdf_text, get_pdf_pages
 
 from ..models import SubmissionReport
 from ..tasks import generate_submission_report
@@ -656,6 +658,55 @@ class DownloadSubmissionReportTests(APITestCase):
             )
         )
         self.assertEqual(tested_plugins, plugins, "Untested component plugins!")
+
+    @tag("gh-6442")
+    @patch("celery.app.task.Task.request")
+    def test_report_generation_overflowing_consent_label_wraps_to_next_page(
+        self, mock_request
+    ):
+        # Set a statement of truth that is too long for a single PDF summary page
+        global_config = GlobalConfiguration.get_solo()
+        global_config.statement_of_truth_label = """
+        First line of the statement of truth.
+        Chocolate halvah soufflé bonbon wafer candy tootsie roll. Jelly-o cake chocolate bar fruitcake apple pie sesame snaps cotton candy danish biscuit. Pie pudding powder cake caramels cake icing ice cream. Lollipop tart pie tiramisu croissant sesame snaps cake apple pie. Shortbread toffee oat cake tart danish carrot cake toffee jelly-o. Candy canes candy canes marzipan sweet roll pie topping lemon drops jelly-o sweet roll. Liquorice pastry marshmallow fruitcake tart sesame snaps cake sweet roll jelly. Pudding lollipop bonbon ice cream tootsie roll gingerbread sesame snaps croissant. Candy canes brownie sweet toffee gummi bears ice cream toffee candy. Cookie donut sweet danish oat cake. Pastry caramels dessert bonbon lollipop. Carrot cake powder ice cream shortbread sweet. Lemon drops apple pie cookie powder jelly sweet roll cotton candy.
+        Donut marzipan oat cake caramels biscuit jelly-o jelly chocolate bar. Sugar plum chocolate cake lemon drops chupa chups dessert shortbread. Topping jujubes chocolate cake croissant oat cake jelly-o cookie. Donut fruitcake chocolate bar wafer chocolate chocolate caramels. Liquorice cake lemon drops jelly-o gummies jelly lemon drops. Pie candy canes pudding tootsie roll toffee pudding lollipop shortbread pie. Pastry carrot cake chupa chups pudding apple pie. Powder liquorice liquorice marzipan icing. Pudding dessert chocolate pie cupcake marshmallow. Soufflé pudding biscuit soufflé cheesecake sesame snaps sesame snaps liquorice tootsie roll. Apple pie chocolate cake jelly-o tart jelly. Bonbon danish jelly croissant cheesecake dragée sweet danish oat cake. Biscuit gingerbread caramels shortbread jelly.
+        Apple pie lollipop marshmallow topping muffin. Pie cake tiramisu macaroon gummies sesame snaps carrot cake gummi bears. Lollipop tootsie roll icing sweet sweet croissant. Cotton candy danish halvah sugar plum candy oat cake. Cookie caramels carrot cake bear claw croissant cake brownie gummi bears croissant. Lollipop chocolate bar cupcake jelly pie sesame snaps halvah oat cake soufflé. Liquorice sweet roll cake marshmallow cake. Pie chocolate topping jelly beans wafer. Dessert soufflé pudding sweet gingerbread tart. Cake liquorice pie gummi bears topping candy halvah sesame snaps pie. Gummi bears tiramisu cupcake wafer danish gingerbread. Powder tootsie roll pie lollipop jelly beans jelly-o jujubes jelly beans cake. Bonbon powder ice cream cake gummies bear claw danish. Donut sweet roll biscuit ice cream biscuit donut.
+        Dragée liquorice jelly beans cotton candy cotton candy cake lollipop shortbread. Sugar plum tart liquorice jelly beans gingerbread. Sesame snaps sweet roll cupcake sweet cupcake toffee bear claw shortbread. Bear claw croissant sesame snaps marzipan icing shortbread cookie lollipop jelly-o. Icing biscuit croissant liquorice sugar plum sesame snaps. Jujubes wafer cotton candy marzipan sweet sweet marzipan. Topping oat cake pastry cookie liquorice brownie marzipan. Sesame snaps donut shortbread ice cream powder cake. Pastry cupcake soufflé cotton candy jelly pie lemon drops tart pudding. Tart cupcake jelly-o chupa chups fruitcake cotton candy marshmallow. Cake donut caramels cake fruitcake cake tootsie roll macaroon. Ice cream sesame snaps macaroon jelly-o pie donut tiramisu soufflé. Wafer sugar plum croissant chocolate cake pudding caramels.
+        Soufflé pudding bonbon donut gummi bears. Jujubes bonbon gingerbread cheesecake macaroon gummies. Ice cream halvah jelly pastry sweet roll. Tart pie sugar plum donut cake cupcake biscuit jelly. Candy candy canes biscuit fruitcake soufflé jelly-o. Chupa chups lollipop icing topping ice cream. Chocolate bar danish jujubes cake tiramisu halvah sweet roll. Candy canes powder soufflé dragée sweet roll. Brownie chocolate cake pastry muffin jelly beans dessert sweet soufflé. Chocolate danish shortbread wafer liquorice. Jelly beans chocolate cake halvah lollipop wafer. Gummi bears marshmallow tart danish cake.
+        Final line of the statement of truth.
+        """
+        global_config.save()
+
+        submission = SubmissionFactory.create(
+            completed=True,
+            form__ask_privacy_consent=StatementCheckboxChoices.required,
+            form__ask_statement_of_truth=StatementCheckboxChoices.required,
+            statement_of_truth_accepted=True,
+            privacy_policy_accepted=True,
+        )
+
+        mock_request.id = "some-id"
+
+        generate_submission_report(submission.id)
+
+        report = submission.report
+        html_report = report.generate_submission_report_pdf()
+
+        with self.subTest("Report HTML content"):
+            # Assert that the early and last lines are visible in the HTML version
+            self.assertIn("First line of the statement of truth.", html_report)
+            self.assertIn("Final line of the statement of truth.", html_report)
+
+        with self.subTest("Report PDF file content"):
+            pdf_pages = get_pdf_pages(report.content)
+            pdf_text = extract_pdf_text(report.content)
+
+            # For this test it's important that the report content doesn't fit on 1 page
+            assert len(pdf_pages) > 1
+
+            # Assert that the early and last lines are visible in the actual PDF file
+            self.assertIn("First line of the statement of truth.", pdf_text)
+            self.assertIn("Final line of the statement of truth.", pdf_text)
 
     @patch(
         "celery.result.AsyncResult._get_task_meta", return_value={"status": "SUCCESS"}

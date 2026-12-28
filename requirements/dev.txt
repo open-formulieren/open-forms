@@ -985,6 +985,10 @@ pyopenssl==26.4.0
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
     #   webauthn
+pypdf==7.4.2
+    # via
+    #   -c requirements/ci.txt
+    #   -r requirements/ci.txt
 pyphen==0.17.2
     # via
     #   -c requirements/ci.txt
