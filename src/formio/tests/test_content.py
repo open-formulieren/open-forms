@@ -2,6 +2,7 @@ from pathlib import Path
 from unittest import TestCase
 
 from .. import Content, get_template_trace_context, supports_multiple
+from ..components.content import ContentHTML
 from .helpers import ComponentAssertions, load_json
 
 TEST_FILES = Path(__file__).parent.resolve() / "files" / "content"
@@ -24,14 +25,14 @@ class ContentTests(ComponentAssertions, TestCase):
         self.assertRoundtripInvariant(TEST_FILES / "full.json")
 
     def test_render_templates(self):
-        component = Content(key="template", html="html template")
+        component = Content(key="template", html=ContentHTML("html template"))
 
         component.render_templates(do_render=lambda tpl: f"templated: {tpl}")
 
         self.assertEqual(component.html, "templated: html template")
 
     def test_template_testing(self):
-        component = Content(key="template", html="<p>Hello there</p>")
+        component = Content(key="template", html=ContentHTML("<p>Hello there</p>"))
         attributes: set[str] = set()
 
         def do_parse(source: str) -> None:

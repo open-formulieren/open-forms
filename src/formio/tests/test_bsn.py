@@ -58,26 +58,33 @@ class BSNTests(ComponentAssertions, TestCase):
             else "templated: default_value template",
         )
 
-    def test_template_testing(self):
+    @given(multiple=...)
+    def test_template_testing(self, multiple: bool):
+        default_value = "{{ foo }}"
         component = BSN(
             key="template",
             label="label",
             description="description",
             tooltip="tooltip",
-            default_value="default_value",
+            multiple=multiple,
+            default_value=[default_value] if multiple else default_value,
         )
         attributes: set[str] = set()
+        default_value_templates: set[str] = set()
 
         def do_parse(source: str) -> None:
             trace_context = get_template_trace_context()
             assert trace_context is not None
             attributes.add(trace_context.attribute)
+            if trace_context.attribute == "default_value":
+                default_value_templates.add(source)
 
         component.test_templates_with_trace(do_parse)
 
         self.assertEqual(
             attributes, {"label", "description", "tooltip", "default_value"}
         )
+        self.assertEqual(default_value_templates, {"{{ foo }}"})
 
     def test_validates_multiple_and_default_value(self):
         with (

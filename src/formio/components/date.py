@@ -94,8 +94,7 @@ class DatePickerConfig(FormioStruct):
 
 
 class Date(Component, tag="date"):
-    # # used in appointments, but not yet used by builder / renderer
-    # autocomplete: str = ""
+    autocomplete: str = ""
     clear_on_hide: bool = True
     conditional: Conditional | msgspec.UnsetType = msgspec.UNSET
     date_picker: DatePickerConfig | msgspec.UnsetType = msgspec.UNSET

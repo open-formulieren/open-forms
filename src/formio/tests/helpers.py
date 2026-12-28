@@ -5,14 +5,15 @@ from unittest import TestCase
 import msgspec
 
 from .. import AnyComponent
+from ..transforms import dec_hook, enc_hook
 
 if TYPE_CHECKING:  # pragma: no cover
     BaseTestCase = TestCase
 else:
     BaseTestCase = object
 
-component_decoder = msgspec.json.Decoder(type=AnyComponent)
-encoder = msgspec.json.Encoder()
+component_decoder = msgspec.json.Decoder(type=AnyComponent, dec_hook=dec_hook)
+encoder = msgspec.json.Encoder(enc_hook=enc_hook)
 
 plain_json_decoder = msgspec.json.Decoder()
 

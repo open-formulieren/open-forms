@@ -13,7 +13,9 @@ from .. import (
     Textarea,
     TextField,
 )
-from ..base_component import Component
+from ..base_component import Component, Conditional
+from ..components.content import ContentHTML
+from ..transforms import dec_hook
 from .search_strategies import formio_key
 
 SRC_DIR = Path(__file__).parent.parent.parent.resolve()
@@ -29,7 +31,7 @@ class FormioConfiguration(msgspec.Struct, kw_only=True):
     components: Sequence[AnyComponent]
 
 
-decoder = msgspec.json.Decoder(type=FormioConfiguration)
+decoder = msgspec.json.Decoder(type=FormioConfiguration, dec_hook=dec_hook)
 
 
 class AnyComponentTests(ParametrizedTestCase):
@@ -83,7 +85,7 @@ class AnyComponentTests(ParametrizedTestCase):
             self.assertEqual(label, "Hiya!")
 
         with self.subTest("component without label"):
-            content = Content(key="withoutLabel", html="")
+            content = Content(key="withoutLabel", html=ContentHTML(""))
 
             label = content.get_label()
 
@@ -110,7 +112,7 @@ class AnyComponentTests(ParametrizedTestCase):
     @parametrize(
         "component",
         [
-            Content(key="content", html=""),
+            Content(key="content", html=ContentHTML("")),
             Fieldset(key="fieldset", label="fieldset", components=[]),
         ],
     )
@@ -121,3 +123,15 @@ class AnyComponentTests(ParametrizedTestCase):
         component.set_default_value(None)
 
         self.assertFalse(hasattr(component, "default_value"))
+
+    def test_legacy_broken_conditinal_rejected(self):
+        with self.assertRaises(msgspec.ValidationError):
+            # show is "" instead of None
+            msgspec.convert(
+                {
+                    "show": "",
+                    "when": None,
+                    "eq": "",
+                },
+                type=Conditional,
+            )
