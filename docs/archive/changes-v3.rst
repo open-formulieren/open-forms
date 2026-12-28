@@ -9,6 +9,736 @@ Changes for major version 3 of Open Forms.
    The versions listed here no longer receive bugfixes, they are end-of-life. For
    maintained versions, see :ref:`changelog`.
 
+3.4.13 (2026-08-24)
+===================
+
+Final bugfix release - 3.4.x is end of life as 4.0 is being released.
+
+* [:backend:`6297`] Fixed hidden fields with ``multiple`` enabled and ``clearOnHide``
+  disabled triggering validation errors.
+* [:backend:`6468`] Fixed logic evaluation having different outcomes for admin and
+  non-admin users.
+* [:backend:`6142`, :backend:`4004`] Fixed layout components with conditional display
+  logic inside ``editgrid`` components not being shown on the submission summary page
+  and/or summary PDF.
+* [:backend:`6524`] Fixed a crash when an empty ``content`` field is present.
+
+3.4.12 (2026-07-27)
+===================
+
+Regular bugfix release.
+
+* Upgraded to SDK 3.4.6, which includes a number of fixes in the new renderer - see the
+  SDK release notes for details.
+* Upgraded backend dependencies with latest security fixes.
+
+3.4.11 (2026-07-20)
+===================
+
+Regular bugfix release.
+
+* Upgraded to SDK 3.4.5, which includes a number of fixes in the new renderer - see the
+  SDK release notes for details.
+* [:backend:`6082`] Fixed creating a digital address in Open Klant for one-time use from
+  existing (but non-default) customer profile addresses.
+* [:backend:`6155`] Fixed missing registry hooks for ``customerProfile`` component.
+* [:backend:`6113`, :backend:`5730`] Fixed broken table markup on introduction page
+  and/or start page.
+* [Sentry#482931] Fixed type error when session data contains ``None``.
+* [:backend:`6447`] Fixed visibility calculation during formio validation in editgrid
+  components.
+
+3.4.10 (2026-06-19)
+===================
+
+Regular bugfix release.
+
+* Upgraded to SDK 3.4.4, which includes a number of fixes in the new renderer - see the
+  SDK release notes for details.
+* Fixed typos in translations.
+* Added some workarounds for StUF-ZDS when using Onegov zaaksysteem:
+
+  - [:backend:`6230`] Expose the submission ``completed_on`` timestamp as registration
+    variable.
+  - [:backend:`5951`] Support adding ``extraElementen`` mappings at the initatior level.
+  - [:backend:`6242`] Added option to comma-separate serialize ``extraElement`` values
+    for array-type data.
+
+* [:backend:`6057`] Fixed missing configuration that caused ``application/hal+json``
+  responses not to be saved to the outgoing request logs.
+* [:backend:`6091`] Fixed Objects API and ZGW APIs registration backends using the
+  form's internal name for related documents like the confirmation PDF.
+* [:backend:`4699`] Fixed ``addressNL`` not using custom error messages for the
+  city/postcode during validation.
+* [:backend:`6259`] Fixed "cosign required" validation not taking into account whether a
+  form step is applicable or not.
+* [:backend:`6360`] Fixed validation error for valid uploads in the new renderer when
+  soft-hyphens are used, an issue similar to :backend:`5413`.
+* [:backend:`6389`] Fixed the form theme not being applied to cosign and form suspension
+  emails.
+* Upgraded dependencies to their latest security fixes:
+
+  - urllib3
+  - requests
+  - Tornado
+  - cryptography
+  - josepy
+  - js-cookie
+  - build toolchain (babel, esbuild)
+  - dompurify (where possible)
+
+* Fixed some test flakiness.
+
+3.4.9 (2026-04-28)
+==================
+
+Regular bugfix release.
+
+* [:backend:`5924`] Fixed validation messages being linked to the wrong (non-applicable)
+  steps, causing confusing error mesages in the public frontend.
+* [:backend:`6171`] Fixed missing required XML-attributes in StUF-ZDS messages.
+* [:backend:`6148`] Fixed crash in JSON schema generation when there's a fieldset inside
+  an editgrid.
+* [:backend:`6139`] Fixed wrong entity type in StUF-ZDS element for the cosigner details.
+* [:backend:`6181`] Fixed simple conditionals ("frontend logic") comparison not
+  interpreting "empty" file upload fields correctly. This patch is a workaround for a
+  more complex structural fix.
+* [:backend:`6128`] Fix dynamic radio/selectboxes/select options with empty labels being
+  rendered. This patch is a workaround for a more complex structural fix.
+* Fixed missing structlog context propagation across threads, causing prefill (audit)
+  logs not to be saved in the database.
+* [:backend:`6222`] Upgraded to SDK 3.4.3, which includes a number of fixes in the new
+  renderer - see the SDK release notes for details.
+* Applied latest available security patches of the libraries that we use.
+
+3.4.8 (2026-04-01)
+==================
+
+Hotfix release.
+
+* [:backend:`6140`] Fixed a crash when conditional logic is used inside a fieldset
+  inside a repeating group.
+
+3.4.7 (2026-03-30)
+==================
+
+Bugfix release.
+
+* [:backend:`5938`] Fixed incorrect DigiD error message being shown when the user
+  cancels a DigiD login via the "DigiD via OIDC" plugin.
+* [:backend:`6105`] Fixed failing tests due to expiring test certificates.
+* Pinned trivy-action to known good commit following the supply chain attacks.
+
+3.4.6 (2026-03-16)
+==================
+
+Bugfix release.
+
+* [:backend:`6068`] Fixed an issue where attachments would sometimes not be uploaded,
+  depending on the exact logic rule expression used.
+* [:backend:`5701`] Fixed a crash in the form designer when removing a selectboxes
+  component from the form while an Objects API (legacy config) registration backend is
+  used.
+* Updated the PyJWT and Tornado dependencies.
+
+3.4.5 (2026-03-10)
+==================
+
+Security and bugfix release.
+
+.. warning:: This release addresses a moderate security issue in Open Forms and we urge
+   everyone to update as soon as possible.
+
+**Security fix**
+
+* [:cve:`CVE-2026-28803`] Fixed a vulnerability where attackers could view form
+  submission data. See :ghsa:`GHSA-2g49-rfm6-5qj5` for details and instructions on how
+  to detect possible intrusions. This advisory will be published on Wednesday March 11th.
+
+**Bugfixes**
+
+* [:backend:`6016`] Fixed crashes in StUF-ZDS registration because of prohibited control
+  characters from the user input being included in the XML messages.
+* Upgraded lxml-html-clean and Django with their latest security patches.
+* [:backend:`5950`] Fixed BAG-error responses being cached.
+* [:backend:`6040`] Fixed fields inside editgrids unexpectedly being cleared.
+* [:backend:`6046`] Fixed the result of a variable action being overwritten by an
+  untriggered logic action on the same component that affects its visibility.
+* [:backend:`6028`] Fixed a regression causing fields to skip final validation if
+  they're made visible through backend logic.
+* [:backend:`6045`] Fixed infinite loop in logic check with the new renderer when a
+  repeating group with ``clearOnHide: false`` is hidden while a field inside it has
+  ``clearOnHide: true``.
+* [:backend:`5685`] Fixed infinite loop in logic check due to already submitted
+  repeating group data not being used in logic evaluation.
+* [:backend:`5967`] Fixed the theme-specific "back to main website"-link and favicon not
+  being applied correctly.
+
+3.4.4 (2026-02-27)
+==================
+
+Security and bugfix release.
+
+.. warning:: This release addresses a moderate security issue in Open Forms and we urge
+   everyone to update as soon as possible.
+
+**Security fix**
+
+* [:cve:`CVE-2026-28803`] Fixed a vulnerability where attackers could view form
+  submission data. See :ghsa:`GHSA-2g49-rfm6-5qj5` for details and instructions on how
+  to detect possible intrusions. This advisory will be published on Wednesday March 11th.
+
+**Bugfixes**
+
+This patch fixes the remaining issues that were reported due to the logic engine
+rework done in 3.4. We apologise for the disruptions these bugs have caused. The
+rework being done is quite substantial and we've put some controls in place to make
+reverting to old behaviour possible, but unfortunately some things still slip through.
+
+* [:backend:`6007`] Fixed hidden fields not being sent to the Objects API when using the
+  variable mapping (v2 configuration) configuration. Additionally, fixed other places
+  where the "unsaved variables" where not being included in the evaluation scope for
+  templates.
+* [:backend:`6014`] Fixed components using overlapping (nested) keys with their parent
+  component causing logic crashes.
+* [:backend:`6001`] Fixed components inside layout components (fieldset, columns) having
+  their value cleared despite having their visibility state managed through backend
+  logic rules.
+* [:backend:`5980`] Fixed components being listed in the form summary/overview despite
+  being hidden through logic rules.
+
+3.4.3 (2026-02-26)
+==================
+
+Hotfix release.
+
+* [:backend:`6005`] Fixed input values unintentionally being cleared when there are
+  multiple backend logic rules that specify the visibility state of the same component.
+
+3.4.2 (2026-02-20)
+==================
+
+Hotfix release.
+
+.. warning:: Manual intervention required.
+
+    Open Forms treated "failed" payment statuses as final, as that was the case in Ogone.
+    However, Worldline can still send valid status updates to mark the payment as
+    completed, but this didn't correctly register in Open Forms. As a result,
+    submissions that were awaiting registration until payment was received were never
+    sent to the registration backend, despite being paid. Similarly, submissions that
+    were registered never received the update signal that the payment status was now
+    completed. Which behaviour applies depends on the selected mode in the global
+    configuration options.
+
+    We've included a script to automatically re-check the payment status of failed
+    payments, and trigger the registration (or registration update) behaviour if the
+    payment turns out to be completed/successful after all. You can run this through:
+
+    .. code-block:: bash
+
+        # in the container via ``docker exec`` or ``kubectl exec``:
+        python /app/bin/fix_payment_status.py [--dry-run]
+
+    The optional ``--dry-run`` flag will report which payments/submisions are affected
+    without making any changes.
+
+    **Note** Depending on your submission retention configuration, it is possible that
+    there are more submission payments affected by this that are no longer present in
+    the database, so unfortunately we cannot verify and correct those. If you still have
+    the container logs, you can search for the ``payment_status_final`` event with log
+    level ``WARNING`` to find additional occurrences. The structured log data includes
+    the public order ID and wordline status that you can use to correlate payments in
+    the Worldline portal with your backoffice system. An example log line looks like:
+
+    .. code-block:: json
+
+      {
+        "payment": "<SubmissionPayment: #2026XXXX 'Voltooid en geregistreerd' YY.00>",
+        "worldline_status": "CAPTURED",
+        "public_order_id": "2026XXXX",
+        "event": "payment_status_final",
+        "request_id": "92b04554-5fd2-4f8e-81c0-cb35d27e15a7",
+        "plugin": "<openforms.payments.contrib.worldline.plugin.WorldlinePaymentPlugin object at 0x7f7fccae1f40>",
+        "submission_uuid": "b1648fe9-1805-4bfb-a57f-e9a8515d7a93",
+        "entrypoint": "browser",
+        "user_id": null,
+        "payment_uuid": "e4689825-ad05-469d-848d-abf91e5c05ff",
+        "timestamp": "2026-01-01T00:00:00Z",
+        "logger": "openforms.payments.contrib.worldline.plugin",
+        "level": "warning"
+      }
+
+* [:backend:`5942`] Fixed failed Worldline payments not being updatable to success state.
+* [:backend:`5685`] Fixed an infinite logic check loop when the new renderer is used
+  and components are hidden that have both ``clearOnHide`` enabled and a default value.
+* Fixed the CI workflow for i18n-message extraction.
+* Fixed the CI workflow for Open API specification checks.
+* Fixed the ClamAV image version used in docker-compose - the old version was removed.
+
+3.4.1 (2026-02-04)
+==================
+
+Bugfix release.
+
+* [:backend:`5888`] Fixed empty dates presenting as ``None`` in service fetch rather
+  than an empty string.
+* [:backend:`5885`] Fixed a crash in the date field value normalization when it has
+  prefill configuration, observed in the summary page.
+* [:backend:`5827`] Fixed a registration crash when a form contains children or partners
+  components that are hidden or part of a non-applicable step.
+* [:backend:`5892`] Fixed not being able to use a component key with a ``.`` in it as
+  StUF-ZDS initiator information.
+* Updated dependencies to their latest security releases, such as Django and urllib3.
+
+3.4.0 "Gemeentegoed" (2025-01-05)
+=================================
+
+Open Forms 3.4.0 is a feature release.
+
+.. epigraph::
+
+   "Gemeentegoed" is a pun on the Dutch word for "municipality" and "gemeengoed", loosely
+   translating to "common property". It highlights the roots in the local governments and
+   emphasizes that Open Formulieren belongs to all of us. Parallel to the technical
+   improvements, the past months have seen big efforts to build up the community around
+   Open Formulieren and establish "source control management (broncodebeheer)" to keep
+   the Open Source project healthy.
+
+This contains the changes from the alpha releases and fixes applied until the stable version.
+BEFORE upgrading to 3.4.0, please read the release notes carefully and review the following
+instructions.
+
+Upgrade procedure
+-----------------
+
+To upgrade to 3.4, please:
+
+* ⚠️ Ensure you are currently on Open Forms 3.3.x or newer.
+* Review the :ref:`detailed release notes <installation_upgrade_340>` in the
+  documentation under **Installation** > **Upgrade details to Open Forms 3.4.0** and
+  prepare accordingly, especially if you've built custom NL DS themes, please review
+  the above upgrade details.
+
+.. warning:: If you've built dashboards using the metrics telemetry, you'll need to
+   update them with the updated metric names. The new names are in the documentation.
+
+Major features
+--------------
+
+**⚙️ New render engine**
+
+We have replaced the engine responsible for displaying the form fields, managing the
+submission data and keeping track of part of the form logic. The result is snappier
+user interaction, improved accessibility and (lightly) updating styling, while
+integrating more closely with NL Design System.
+
+Both the old and new render engines are available, and you can enable the new engine on
+an individual form basis.
+
+We now have a solid foundation to pick up some long-standing issues and feature requests.
+
+**🗨️ Open Klant 2 integration**
+
+It's now possible to specify communication preferences in form submissions, making it
+easier to comply with WMEBV requirements. While the pattern is generic and open to
+support other vendors, we specifically support Open Klant 2 at this point.
+
+Deprecations
+------------
+
+See the :ref:`detailed release notes <installation_upgrade_340>`.
+
+Detailed changes
+----------------
+
+**New features**
+
+* New render engine:
+
+  - Implemented all remaining existing components in the new renderer.
+  - Optimized performance.
+  - Accessibility of the ``textfield`` and ``textarea`` components with
+    ``showCharCount: true`` is improved.
+  - In the email verificaton flow you now have feedback that the email is verified.
+  - Some custom validation error messages set in the backend are now supported.
+  - The default validation error messages are improved and provide better user feedback.
+  - Validation errors for an item in a repeating group are now displayed "for the item"
+    rather than near the first field in the item.
+  - Components that are "read only" are now marked as such in an accessible manner
+    instead of being "disabled" and removed from the accessibility tree.
+  - Applied a number of quality-of-life improvements to components that weren't possible
+    before, notably for ``addressNL`` .
+  - Added support for the new ``customerProfile`` component for interaction with Open
+    Klant 2/customer interaction services.
+  - Map component geometry validation now restricts geometries to the bounds of The
+    Netherlands.
+  - The date picker for ``date`` and ``datetime`` components is now accessible through
+    keyboard navigation and for screen reader users.
+  - Added preparations to lazy-load more functionality to improve loading times for users
+    on slow network connections.
+  - Accessibility of ``number`` components with prefix/suffix is improved.
+  - [:backend:`5815`] Added a management command to enable the new renderer in bulk for
+    DevOps.
+  - [:backend:`5814`] Implemented shims for backwards compatibility due to new design
+    tokens being used.
+
+* Customer profile/communication preferences:
+
+  - Supports BSN and KVK based authentication and customer profiles.
+  - [:backend:`5707`] Implemented prefill plugin to retrieve the preferences for the
+    customer profile from customer interaction APIs like Open Klant.
+  - [:backend:`5772`] Added API endpoint to retrieve customer profile communication
+    preferences from prefilled data.
+  - [:backend:`5708`] Added new ``customerProfile`` form component where users can
+    specify there communication preferences.
+  - [:backend:`5711`] Implemented writing back component data to Open Klant when updates
+    are requested.
+  - [:backend:`5795`] Added a global configuration options for the "portal" URL where
+    users can update their preferences.
+
+* Admin interface:
+
+  - [:backend:`5704`] You can now filter forms based on the payment backend used.
+  - [:backend:`4357`] You can now use theme-specific favicons, organization names and
+    logos.
+
+* Registration:
+
+  - [:backend:`5643`] Added ``heeftAlsAanspreekpunt`` to the StUF-ZDS registration plugin.
+  - The registration flow now supports a per-component registration hook.
+  - [:backend:`5776`] You can now map any static or user defined variable to a StUF-ZDS
+    ``extraElementen`` entry.
+
+* [:backend:`5683`] The form import endpoint now returns the UUID of the imported form.
+* [:backend:`5546`] Improved the accessibility toolbar layout:
+
+  - Moved the "print page" button to the footer.
+  - Aligned the "back to top" link with the navigation controls.
+  - Added an optional visual separator between the form and accessibility toolbar.
+  - Fixed the toolbar not being shown on mobile devices.
+  - Added the missing navigation role label.
+  - The appearance can be tweaked with a number of new design tokens.
+
+* [:backend:`5598`] It is no longer possible to cosign your own submission.
+
+* Performance:
+
+  - [:backend:`2409`] User-defined variables are now persisted upon step submission
+    rather than only when the submission is completed. In case of issues, the old
+    behaviour can be reinstated with the
+    ``PERSIST_USER_DEFINED_VARIABLES_UPON_STEP_COMPLETION=False`` feature flag.
+  - [:backend:`5747`] Rework how submission variables are stored to prepare for further
+    improvements.
+
+* Appointments:
+
+  - [:backend:`5687`] Added the initial structure of JCC (REST) API appointment plugin,
+    which will eventually replace the SOAP API variant.
+  - [:backend:`5694`] Address details for appointment locations are now available for display.
+
+**Bugfixes**
+
+* [:backend:`5134`] Fixed deriving the correct "empty value" value for date/time/datetime
+  variables.
+* Fixed a crash when trying to save a form with a component where the ``multiple``
+  property was changed.
+* [:backend:`3640`] Fixed a theoretical case where a submission would be able to be
+  suspended while registration is in progress or completed.
+* [:backend:`5429`] Fixed component label being truncated in the preview panel of the
+  configuration modal.
+* [:backend:`5391`] Fixed submission logs (incorrectly) reporting empty results for
+  skipped prefill operations.
+* [:backend:`3544`] Fixed submission pruning potentially deleting submissions that still
+  have future appointments associated with them.
+* Fixed a crash in the upgrade migrations for form variables pointing to a component
+  that cannot be resolved.
+* [:backend:`5722`] Fixed Worldline configuration not taking into account multiple
+  webhook key ID + secret combinations when multiple PSPIDs are used.
+* [Sentry#453174] Fixed a crash in the configuration overview for invalid Worldline
+  merchants.
+* [:backend:`5737`] Fixed a crash in the form builder UI when the "synchronize variables"
+  logic action is used and fieldset components are present.
+* [:backend:`5735`] Fixed a crash when converting raw JSON data to the Python types when
+  variables don't exist in the database in certain circumstances.
+* [:cve:`2025-64515`] Fixed missing logic evaluation before validating (step data)
+  user input. See :ghsa:`GHSA-cp63-63mq-5wvf` for details.
+* Fixed the performance of the email verifications page in the admin.
+* Fixed some crashes due to enabling certain optimizations, notably when:
+
+  - Looking up the nearest address for map coordinates.
+  - Looking up addresses in the Kadaster API.
+  - Processing (single) file attachments in the generic registration plugin.
+
+* [:backend:`5757`] Fixed a crash when attempting to submit a submission step with file
+  upload attachments.
+* [:backend:`5754`] Fixed a date/datetime/time formatting regression in the
+  ``extraElementen`` of the StUF-ZDS registration plugin.
+* Fixed crash in the MS Graph/Sharepoint registration plugin because it couldn't handle
+  date/datetime/time objects in the JSON serialization.
+* Fixed a bug in the OpenID library breaking our legacy callback endpoint compatibility
+  layer.
+* Fixed a crash in the processing of family members components data because of a
+  difference in data format between StUF-BG and Haal Centraal Personen bevragen.
+* [:backend:`5748`] Fixed the handling of a difference in data between Haal Centraal
+  Personen Bevragen API and StUF-BG when retrieving family members data, preventing
+  valid submission data from being accepted in children and partners components.
+* [:backend:`5756`] Fixed an issue where at most one child would be retrieved for the
+  children prefill when using StUF-BG.
+* [:backend:`5765`] Fixed a regression introduced in the 3.3.3 security fix that would
+  prevent valid values from being accepted in radio, select and selectboxes components
+  with options sourced from a variable.
+* Fixed the Token Exchange extension no longer functioning due to the OpenID library rework.
+* [:backend:`5770`] Fixed a crash when registering data for the ``partners`` component
+  with StUF-ZDS.
+* [:backend:`5778`] Fixed crashes during registration with Objects API when there are
+  date or datetime fields inside a repeating group.
+* [:backend:`5784`] Fixed Worldline credit card payments authorization mode not being
+  set to ``SALE``.
+* [:backend:`5733`] Fixed outgoing requests for the Generic JSON registration not being logged.
+* [:backend:`5803`] Worked around date/time/datetime objects in submission data being automatically
+  formatted according to the locale in Objects API V1 templates.
+* [:backend:`5818`] Added missing ``bsn`` element in StUF-BG XML request to retrieve
+  children.
+* [:backend:`5840`] Fixed ``null`` values being sent to ZGW APIs when nested values are
+  empty in partners/children data.
+* [:backend:`5835`] Fixed the Worldline webhook admin not displaying the PSPID.
+
+**Project maintenance**
+
+* Updated and improved the form embedding documentation.
+* Removed the deprecated privacy policy config endpoint.
+* Removed some stale documentation.
+* Updated compatible versions (backend/API/SDK) documentation.
+* [:sdk:`445`] Updated the references to the new static assets locations in the SDK.
+* [:backend:`5134`] Addressed some edge cases where logic rule evaluations could yield
+  unexpected results, by fixing the ``clearOnHide`` behaviour implementation.
+* Renamed the metrics to comply with OTel naming conventions.
+* Updated zgw-consumers to support OAUTH2-enabled services.
+* The container image is now also published to
+  `ghcr.io <https://github.com/open-formulieren/open-forms/pkgs/container/open-forms>`_.
+* Removed incorrect deprecation marker on address autocomplete endpoint.
+* Upgraded frontend dependencies with their latest security updates, affecting
+  development tooling.
+* Upgraded to mozilla-django-oidc-db and its improved type annotations.
+* Added ``openforms.authentication``, ``openforms.data_removal`` and ``openforms.emails``
+  to type-checked packages in CI.
+* Added documentation on how to develop UI components.
+* Bumped security update versions:
+
+  - Django
+  - brotli
+  - fonttools
+  - urllib3
+
+* [DH#817] Added more logging and error information captures in case the Worldline
+  payment flow errors.
+* Updated (development) frontend dependencies with their latest security fixes.
+* Tweaked the CI pipeline to include a test run with stripped out ``assert`` statements.
+* Enabled a linter rule that checks for possible bugs due to stripped out ``assert``
+  statements.
+* Banned ``typing.cast`` usage through linter rule.
+* Enabled an option in the type checker to error when error suppression is no longer
+  necessary.
+* Cleaned up CI pipelines by using our own reusable actions.
+* Docker Hub image description generation is now a fully standalone script, run with
+  ``uv``.
+* Updated VCR checklist template and added utility script to spin up all necessary
+  scripts, using isolated port numbers.
+* [:backend:`5739`] Removed/cleaned up obsolete migrations.
+* Removed obsoleted fix/diagnostics scripts.
+* Switched to django-test-migrations to test migrations.
+* Removed NLX from the repo submodules.
+* Added guards to recycle application worker processes in the event of memory leaks.
+  We're investigating root causes.
+
+3.4.0-alpha.2 (2025-12-04)
+==========================
+
+This is an alpha release, meaning it is not finished yet or suitable for production use.
+
+Upgrade procedure
+-----------------
+
+To upgrade to 3.4, please:
+
+* ⚠️ Ensure you are currently on Open Forms 3.2.x or newer.
+* if you've built custom NL DS themes, please review the deprecations in the SDK
+  changelog.
+
+.. warning:: If you've built dashboards using the metrics telemetry, you'll need to
+   update them with the updated metric names. The new names are in the documentation.
+
+New features
+------------
+
+* [:backend:`5704`] You can now filter forms in the admin based on the payment backend
+  used.
+* [:backend:`5643`] Added ``heeftAlsAanspreekpunt`` to the StUF-ZDS registration plugin.
+* [:backend:`5707`] Implemented prefill plugin to retrieve the preferences for the
+  customer profile from customer interaction APIs like Open Klant.
+* Included the latest SDK with the latest (beta version of the) renderer. We'd like
+  everyone to actively test this now. Some known limitations at this point:
+
+  * the map component integration is not available yet.
+  * the customer profile component integration is not available yet.
+  * the datepicker (``date`` and ``datetime`` components) has known (UX) issues.
+  * themes may be broken due to missing design token values in custom themes.
+
+Bugfixes
+--------
+
+* [:backend:`5737`] Fixed a crash in the form builder UI when the "synchronize variables"
+  logic action is used and fieldset components are present.
+* [:backend:`5735`] Fixed a crash when converting raw JSON data to the Python types when
+  variables don't exist in the database in certain circumstances.
+* [:cve:`2025-64515`] Fixed missing logic evaluation before validating (step data)
+  user input. See :ghsa:`GHSA-cp63-63mq-5wvf` for details.
+* Fixed the performance of the email verifications page in the admin.
+* Fixed some crashes due to enabling certain optimizations, notably when:
+
+  - Looking up the nearest address for map coordinates.
+  - Looking up addresses in the Kadaster API.
+  - Processing (single) file attachments in the generic registration plugin.
+
+* [:backend:`5757`] Fixed a crash when attempting to submit a submission step with file
+  upload attachments.
+* [:backend:`5754`] Fixed a date/datetime/time formatting regression in the
+  ``extraElementen`` of the StUF-ZDS registration plugin.
+* Fixed crash in the MS Graph/Sharepoint registration plugin because it couldn't handle
+  date/datetime/time objects in the JSON serialization.
+* Fixed a bug in the OpenID library breaking our legacy callback endpoint compatibility
+  layer.
+* Fixed a crash in the processing of family members components data because of a
+  difference in data format between StUF-BG and Haal Centraal Personen bevragen.
+* [:backend:`5748`] Fixed the handling of a difference in data between Haal Centraal
+  Personen Bevragen API and StUF-BG when retrieving family members data, preventing
+  valid submission data from being accepted in children and partners components.
+* [:backend:`5756`] Fixed an issue where at most one child would be retrieved for the
+  children prefill when using StUF-BG.
+* [:backend:`5765`] Fixed a regression introduced in the 3.3.3 security fix that would
+  prevent valid values from being accepted in radio, select and selectboxes components
+  with options sourced from a variable.
+* Fixed the Token Exchange extension no longer functioning due to the OpenID library rework.
+* [:backend:`5770`] Fixed a crash when registering data for the ``partners`` component
+  with StUF-ZDS.
+* [:backend:`5778`] Fixed crashes during registration with Objects API when there are
+  date or datetime fields inside a repeating group.
+* [:backend:`5784`] Fixed Worldline credit card payments authorization mode not being
+  set to ``SALE``.
+
+Project maintenance
+-------------------
+
+* Updated (development) frontend dependencies with their latest security fixes.
+* Tweaked the CI pipeline to include a test run with stripped out ``assert`` statements.
+* Enabled a linter rule that checks for possible bugs due to stripepd out ``assert``
+  statements.
+* Banned ``typing.cast`` usage through linter rule.
+* Enabled an option in the type checker to error when error suppression is no longer
+  necessary.
+* Cleaned up CI pipelines by using our own reusable actions.
+* Updated backend dependencies with their latest security fixes:
+
+  - fonttools
+  - Django
+
+3.4.0-alpha.1 (2025-11-10)
+==========================
+
+This is an alpha release, meaning it is not finished yet or suitable for production use.
+
+Upgrade procedure
+-----------------
+
+To upgrade to 3.4, please:
+
+* ⚠️ Ensure you are currently on Open Forms 3.2.x or newer.
+
+.. warning:: If you've built dashboards using the metrics telemetry, you'll need to
+   update them with the updated metric names. The new names are in the documentation.
+
+New features
+------------
+
+* [:backend:`5687`] Added the initial structure of JCC (REST) API appointment plugin,
+  which will replace the SOAP API variant.
+* [:backend:`5694`] Address details for appointment locations are now available for display.
+* [:backend:`5683`] The form import endpoint now returns the UUID of the imported form.
+* [:backend:`4357`] You can now use theme-specific favicons, organization names and
+  logos.
+* [:backend:`5546`] Improved the accessibility toolbar layout:
+
+  - Moved the "print page" button to the footer.
+  - Aligned the "back to top" link with the navigation controls.
+  - Added an optional visual separator between the form and accessibility toolbar.
+  - Fixed the toolbar not being shown on mobile devices.
+  - Added the missing navigation role label.
+  - The appearance can be tweaked with a number of new design tokens.
+
+Bugfixes
+--------
+
+* Fixed a crash in the upgrade migrations for form variables pointing to a component
+  that cannot be resolved.
+* [:backend:`5722`] Fixed Worldline configuration not taking into account multiple
+  webhook key ID + secret combinations when multiple PSPIDs are used.
+* [Sentry#453174] Fixed a crash in the configuration overview for invalid Worldline
+  merchants.
+
+Project maintenance
+-------------------
+
+* Renamed the metrics to comply with OTel naming conventions.
+* Updated zgw-consumers to support OAUTH2-enabled services.
+* The container image is now also published to
+  `ghcr.io <https://github.com/open-formulieren/open-forms/pkgs/container/open-forms>`_.
+* Removed incorrect deprecation marker on address autocomplete endpoint.
+* Upgraded frontend dependencies with their latest security updates, affecting
+  development tooling.
+* Upgraded to mozilla-django-oidc-db and its improved type annotations.
+* Added ``openforms.authentication``, ``openforms.data_removal`` and ``openforms.emails``
+  to type-checked packages in CI.
+* Added documentation on how to develop UI components.
+* Bumped security update versions:
+
+  - Django
+  - brotli
+
+* [DH#817] Added more logging and error information captures in case the Worldline
+  payment flow errors.
+
+3.4.0-alpha.0 (2025-10-10)
+==========================
+
+This is an alpha release, meaning it is not finished yet or suitable for production use.
+
+Bugfixes
+--------
+
+* [:backend:`5134`] Fixed deriving the correct "empty value" value for date/time/datetime
+  variables.
+* Fixed a crash when trying to save a form with a component where the ``multiple``
+  property was changed.
+* [:backend:`3640`] Fixed a theoretical case where a submission would be able to be
+  suspended while registration is in progress or completed.
+* [:backend:`5429`] Fixed component label being truncated in the preview panel of the
+  configuration modal.
+* [:backend:`5391`] Fixed submission logs (incorrectly) reporting empty results for
+  skipped prefill operations.
+* [:backend:`3544`] Fixed submission pruning potentially deleting submissions that still
+  have future appointments associated with them.
+
+Project maintenance
+-------------------
+
+* Removed the deprecated privacy policy config endpoint.
+* Removed some stale documentation.
+* Updated compatible versions (backend/API/SDK) documentation.
+* [:sdk:`445`] Updated the references to the new static assets locations in the SDK.
+* [:backend:`5134`] Addressed some edge cases where logic rule evaluations could yield
+  unexpected results, by fixing the ``clearOnHide`` behaviour implementation.
+
 3.3.16 (2026-04-21)
 ===================
 
