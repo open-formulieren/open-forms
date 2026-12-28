@@ -53,6 +53,19 @@ class FileOptions(FormioStruct):
     type: Sequence[MimeType]
 
 
+class LegacyFileRegistrationDocumentType(FormioStruct, frozen=True):
+    description: str = ""
+
+
+class LegacyFileRegistration(FormioStruct):
+    document_type: LegacyFileRegistrationDocumentType = (
+        LegacyFileRegistrationDocumentType()
+    )
+    bronorganisatie: str = ""
+    doc_vertrouwelijkheidaanduiding: str = ""
+    titel: str = ""
+
+
 class File(Component, tag="file"):
     clear_on_hide: bool = True
     conditional: Conditional | msgspec.UnsetType = msgspec.UNSET
@@ -65,6 +78,12 @@ class File(Component, tag="file"):
     is_sensitive_data: bool = True
     label: str
     open_forms: FileExtensions | msgspec.UnsetType = msgspec.UNSET
+    registration: LegacyFileRegistration | msgspec.UnsetType = msgspec.UNSET
+    """
+    Legacy file registration options.
+
+    Deprecated, only exists for import conversion.
+    """
     show_in_email: bool = False
     show_in_pdf: bool = msgspec.field(name="showInPDF", default=True)
     show_in_summary: bool = True

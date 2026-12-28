@@ -29,8 +29,7 @@ class PhoneNumberValidate(FormioStruct):
     required: bool = False
     pattern: str = ""
     plugins: Sequence[str] = []
-    # not in the TS type defs!
-    # max_length: int | None = None
+    max_length: int | msgspec.UnsetType = msgspec.UNSET
 
 
 class PhoneNumber(Component, tag="phoneNumber"):

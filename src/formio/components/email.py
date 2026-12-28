@@ -29,8 +29,8 @@ class EmailExtensions(BaseOpenFormsExtensions[EmailTranslatableProperties]):
 
 class EmailValidate(FormioStruct):
     required: bool = False
-    # max_length: int | None = None  used in JCC appointments plugin
     plugins: Sequence[str] = []
+    max_length: int | msgspec.UnsetType = msgspec.UNSET
 
 
 class Email(Component, tag="email"):
