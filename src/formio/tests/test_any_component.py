@@ -15,6 +15,7 @@ from .. import (
 )
 from ..base_component import Component
 from ..components.content import ContentHTML
+from ..transforms import dec_hook
 from .search_strategies import formio_key
 
 SRC_DIR = Path(__file__).parent.parent.parent.resolve()
@@ -30,7 +31,7 @@ class FormioConfiguration(msgspec.Struct, kw_only=True):
     components: Sequence[AnyComponent]
 
 
-decoder = msgspec.json.Decoder(type=FormioConfiguration)
+decoder = msgspec.json.Decoder(type=FormioConfiguration, dec_hook=dec_hook)
 
 
 class AnyComponentTests(ParametrizedTestCase):

@@ -7,11 +7,6 @@ with comonent types supported by Open Forms.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from typing import overload
-
-import msgspec
-
 from .base_component import Option, supports_multiple
 from .components import (
     BSN,
@@ -50,6 +45,7 @@ from .components import (
 )
 from .datastructures import FormioConfig, FormioData
 from .templating import get_template_trace_context
+from .transforms import convert_component, convert_components, to_python
 from .tree import InvalidFormioTree
 from .typing import ComponentDict
 
@@ -61,6 +57,7 @@ __all__ = [  # noqa: RUF022
     "InvalidFormioTree",
     # Components
     "AnyComponent",
+    "ComponentDict",
     # General purpose functionality
     "Option",
     "supports_multiple",
@@ -104,36 +101,3 @@ __all__ = [  # noqa: RUF022
     "Fieldset",
     "SoftRequiredErrors",
 ]
-
-
-def convert_component(component_dict: ComponentDict) -> AnyComponent:
-    """
-    Convert a single component definition to a msgspec struct.
-    """
-    return msgspec.convert(component_dict, type=AnyComponent)
-
-
-def convert_components(
-    component_dicts: Sequence[ComponentDict],
-) -> Sequence[AnyComponent]:
-    """
-    Convert multiple component definitions to msgspec structs.
-    """
-    return msgspec.convert(component_dicts, type=Sequence[AnyComponent])
-
-
-@overload
-def to_python(obj: AnyComponent) -> ComponentDict: ...
-
-
-@overload
-def to_python(obj: Sequence[AnyComponent]) -> Sequence[ComponentDict]: ...
-
-
-def to_python(
-    obj: AnyComponent | Sequence[AnyComponent],
-) -> ComponentDict | Sequence[ComponentDict]:
-    """
-    Convert back from Python to base types, suitable for JSON serialization.
-    """
-    return msgspec.to_builtins(obj)

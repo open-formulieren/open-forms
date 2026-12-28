@@ -17,12 +17,12 @@ from datetime import date, datetime, time
 from itertools import pairwise
 from typing import assert_never
 
-import msgspec
 import structlog
 from dateutil.relativedelta import relativedelta
 from nutree import Node, SkipBranch, Tree
 
 from .components import AnyComponent, Columns, EditGrid, Fieldset
+from .transforms import convert_components
 from .tree import _calc_component_data_id, build_component_tree
 from .typing import ComponentDict, MutableComponentValue
 from .visibility import is_hidden
@@ -383,9 +383,8 @@ class FormioConfig:
     @property
     def components(self) -> Sequence[AnyComponent]:
         if self._converted_components is None:
-            self._converted_components = msgspec.convert(
-                self._components,
-                type=MutableSequence[AnyComponent],
+            self._converted_components = convert_components(
+                self._components, into=MutableSequence[AnyComponent]
             )
         return self._converted_components
 
