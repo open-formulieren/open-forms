@@ -1034,7 +1034,7 @@ sqids==0.5.2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
-sqlparse==0.6.0
+sqlparse==0.6.1
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -1178,7 +1178,7 @@ xmltodict==1.0.3
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
-zeep==4.3.3
+zeep==5.0.1
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
