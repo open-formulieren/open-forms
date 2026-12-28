@@ -1,4 +1,4 @@
-import flatpickr from 'flatpickr';
+import type {Meta, StoryObj} from '@storybook/react-vite';
 
 import {AdminChangeFormDecorator} from 'components/admin/form_design/story-decorators';
 
@@ -16,9 +16,9 @@ import {
 export default {
   title: 'Admin/Django/Inputs',
   component: Input,
-};
+} satisfies Meta<typeof Input>;
 
-export const CheckboxStory = {
+export const CheckboxStory: StoryObj<typeof Checkbox> = {
   name: 'Checkbox',
   render: args => <Checkbox {...args} />,
 
@@ -37,7 +37,7 @@ export const CheckboxStory = {
   },
 };
 
-export const DateInputStory = {
+export const DateInputStory: StoryObj<typeof DateInput> = {
   name: 'DateInput',
   render: args => <DateInput {...args} />,
 
@@ -46,7 +46,7 @@ export const DateInputStory = {
   },
 };
 
-export const DateTimeInputStory = {
+export const DateTimeInputStory: StoryObj<typeof DateTimeInput> = {
   name: 'DateTimeInput',
   render: args => <DateTimeInput {...args} />,
 
@@ -56,7 +56,7 @@ export const DateTimeInputStory = {
   },
 };
 
-export const InputStory = {
+export const InputStory: StoryObj<typeof Input> = {
   name: 'Input',
   render: args => <Input {...args} />,
 
@@ -66,7 +66,7 @@ export const InputStory = {
   },
 };
 
-export const NumberInputStory = {
+export const NumberInputStory: StoryObj<typeof NumberInput> = {
   name: 'NumberInput',
   render: args => <NumberInput {...args} />,
 
@@ -75,7 +75,7 @@ export const NumberInputStory = {
   },
 };
 
-export const RadioStory = {
+export const RadioStory: StoryObj<typeof Radio> = {
   name: 'Radio',
   render: args => <Radio {...args} />,
 
@@ -83,11 +83,10 @@ export const RadioStory = {
     name: 'Radio',
     idFor: 'foo',
     label: 'Radio',
-    helpText: 'Foo bar baz',
   },
 };
 
-export const TextAreaStory = {
+export const TextAreaStory: StoryObj<typeof TextArea> = {
   name: 'TextArea',
   render: args => <TextArea {...args} />,
 
@@ -98,7 +97,7 @@ export const TextAreaStory = {
   },
 };
 
-export const TextInputStory = {
+export const TextInputStory: StoryObj<typeof TextInput> = {
   name: 'TextInput',
   render: args => <TextInput {...args} />,
 
