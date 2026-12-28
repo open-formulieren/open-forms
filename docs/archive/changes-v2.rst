@@ -9,6 +9,588 @@ Changes for major version 2 of Open Forms.
    The versions listed here no longer receive bugfixes, they are end-of-life. For
    maintained versions, see :ref:`changelog`.
 
+2.8.8 (2025-04-16)
+==================
+
+Final bugfix release in the ``2.8.x`` series.
+
+.. warning:: Manual interventions required
+
+    We included a script to remove corrupt API group configuration to make the upgrade
+    to Open Forms 3.0 easier. This script removes API groups (Objects API and ZGW APIs)
+    for which *no* services have been configured.
+
+    In this bugfix release we fixed a bug regarding the default values of some components
+    being ``null``. We added a script to fix any forms that still might be affected by
+    these issues. You should run this script after deploying the patch release, to make
+    sure the default values of affected components are fixed.
+
+    .. code-block:: bash
+
+        # in the container via ``docker exec`` or ``kubectl exec``:
+        python /app/bin/delete_empty_api_groups.py
+        python /app/bin/fix_component_default_values.py
+
+**Bugfixes**
+
+* [:backend:`5181`] Fixed incorrect ``null`` default values in components.
+* [:backend:`5239`] Fixed ``kvkNummer`` attribute not being sent in ZGW API's registration.
+* [:backend:`4662`, :backend:`5147`] Fixed not-required selectboxes field preventing
+  pausing the form.
+
+2.8.7 (2025-03-17)
+==================
+
+Regular bugfix release.
+
+.. warning:: Manual intervention required
+
+    In the 2.8.4 bugfix release we fixed a bug regarding Objects API registration not
+    being shown in the variables tab, and in 2.8.7 we fixed a bug regarding the default
+    values of radio fields being ``null``. In this bugfix we added scripts to fix any forms
+    that still might be affected by these issues. You should run these scripts after
+    deploying the patch release, to make sure all Objects API registrations are correctly
+    configured, and the default values of radio fields are fixed.
+
+    .. code-block:: bash
+
+        # in the container via ``docker exec`` or ``kubectl exec``:
+        python /app/bin/fix_objects_api_form_registration_variables_mapping.py
+        python /app/bin/fix_radio_component_default_values.py
+
+    Alternatively, you can also manually edit all the affected forms in the
+    admin interface. For the Objects API, this would require you to remove the Objects API
+    registrations, and re-define them. For the radio fields, this would require you to change
+    the ``defaultValue`` of all radio components from ``null`` to an empty string ``""``.
+
+**Bugfixes**
+
+* [:backend:`5158`] Fixed not being able to delete ZGW API groups.
+* [:backend:`5142`] Fixed logic tab crashing and incorrectly displaying 0 component
+  variables when removing fields from the form.
+* [:backend:`5124`] Fixed hidden prefill fields triggering validation.
+* [:backend:`5031`] Fixed missing ``variables_mapping`` in the Objects API registration
+  plugin.
+* [:backend:`5104`] Fixed ``null`` default values for radio fields.
+
+2.8.6 (2025-03-03)
+==================
+
+Regular bugfix release.
+
+* Worked around some performance issues while evaluating form logic.
+* [:backend:`5089`] Fixed service fetch configuration automatically changing from
+  snake-case to camel-case.
+
+2.8.5 (2025-02-06)
+==================
+
+Hotfix release for performance problems in the admin.
+
+* [:backend:`5084`] Fixed the performance issues when saving form steps/definitions with
+  large numbers of components (30-100), especially if they are reusable form definitions
+  used in many (20+) forms. This was caused by an earlier patch for :backend:`5058`.
+
+2.8.4 (2025-01-31)
+==================
+
+Regular bugfix release
+
+* [:backend:`5035`] Fixed duplicate values being sent by legacy Objects API registration
+  plugin.
+* [:backend:`5058`] Fixed race conditions and database errors being caused when editing
+  forms, originally because of :backend:`4900`.
+
+2.8.3 (2025-01-09)
+==================
+
+Regular bugfix release
+
+* Backported check scripts for 3.0 upgrade.
+* [:backend:`4795`] Fixed not always being able to upload ``.msg`` files.
+* [:backend:`4900`] Fixed submission value variables recoupling for reusable form
+  definitions.
+* [:backend:`4579`] Fixed wrong steps being blocked when logic uses the "trigger from
+  step" option.
+* [:backend:`4825`] Fixed logging to only log empty retrieved data for the
+  authentication flow that is used in the submission.
+* [:backend:`4863`] Fixed authentication flow of an employee via OIDC.
+* [:backend:`4955`] Fixed the order of coordinates in Objects API and in ZGW APIs.
+* [:backend:`4821`] Fixed email digest for addressNL component, in combination with BRK
+  validator.
+* [:backend:`4886`] Fixed certain variants of CSV files not passing validation.
+* [:backend:`4949`] Fixed modal close button on dark mode.
+* [:backend:`4832`] Fixed json schema matcher in Objects API.
+* [:backend:`4853`] Fixed registration backends serializers concerning non required
+  fields.
+* [:backend:`4824`] Ensured that the form variables are in line with the state of the
+  form definitions after saving a form.
+* [:backend:`4874`] Updated Dockerfile with missing scripts.
+* Bumped packages to their latest (security) releases.
+* [:backend:`4862`] Fixed unintended hashing of identifying attributes when the cosigner
+  logs out.
+
+2.8.2 (2024-11-25)
+==================
+
+Regular bugfix release
+
+.. warning:: Manual intervention required
+
+    We fixed a bug that would mess with the default values of selectboxes components.
+    A script is included to fix the forms that are affected - you need to run this
+    after deploying the patch release.
+
+    .. code-block:: bash
+
+        # in the container via ``docker exec`` or ``kubectl exec``:
+        python /app/bin/fix_selectboxes_component_default_values.py
+
+    Alternatively, you can also manually open and save all the affected forms in the
+    admin interface.
+
+**Bugfixes**
+
+* [:backend:`4732`] Fixed CSP issues for Expoints and Govmetric analytics.
+* [:backend:`4745`] Fixed missing registration variable to the Objects API with all
+  the attachment URLs.
+* [:backend:`4810`] Fixed uppercase component variable values turing lowercase. See the
+  remark above for additional instructions.
+* [:backend:`4823`] Fixed uploaded files with leading or trailing whitespaces in the
+  filename.
+* [:backend:`4727`] Fixed crash when a user defined variable was changed to an array
+  datatype.
+* [:backend:`4320`] Fixed ambiguous langugage in the summary PDF when the submission
+  still requires cosigning.
+
+2.8.1 (2024-10-29)
+==================
+
+Regular bugfix release.
+
+* [:backend:`4628`] Fixed a crash when copying a form with a "block next step" logic
+  action.
+* [:backend:`4713`] Fixed pre-request hook not running for all "Haal Centraal BRP
+  Personen bevragen" operations (fixes Token Exchange extension).
+* [:backend:`3629`] Fixed submission bulk export crashing when the form has repeating
+  groups.
+* [:backend:`4528`] Fixed vague error/log out situation when logging in with OIDC.
+* [:backend:`4764`] Added ability to configure a form variable to use for the
+  (calculated) submission price.
+* [:backend:`4744`] Fixed a performance regression in the logic check calls and general
+  submission processing.
+* [:backend:`4774`] Fixed ``textfield`` data not being converted to a string when
+  numeric data is received from a prefill plugin.
+
+2.8.0 "Drupa" (2024-10-02)
+==========================
+
+Open Forms 2.8.0 is a feature release.
+
+.. epigraph::
+
+   "Drupa" is an establishment close to the offices of the Open Forms development team.
+   They have provided us with the necessary caffeinated beverages and occasional snack,
+   and thus indirectly and unknowingly powered the development of Open Forms 😉.
+
+   -- ☕
+
+Upgrade notes
+-------------
+
+There are no manual actions required - all upgrades and migrations are automatic.
+
+.. note:: The UX rework in the ZGW APIs registration plugin is not entirely finished
+   yet. The Objects API integration in particular can be a bit confusing since it's not
+   possible yet to select which Objects API should be used. The plugin now uses the API
+   group that's listed first in the admin interface (**Admin** > **Miscellaneous** >
+   **Objects API Groups**).
+
+Major features
+--------------
+
+**📧 Email verification**
+
+We added an additional (optional) layer of robustness for (confirmation) email delivery
+and provide stronger guarantees about ownership of an email address.
+
+You can now require email verification on email fields. Users submitting the form
+receive a verification code on the provided email address, which they must enter to
+confirm that it is indeed their email address. Forms with unverified email addresses
+fail to submit and display useful error messages to the user.
+
+**📜 Introduction page**
+
+You can now define an optional introduction page that is shown *before* the users
+starts the form submission. This is the ideal place to inform the users of the required
+documents, what the procedure looks like or how long it typically takes to fill out the
+form, for example.
+
+**🚸 User experience (UX) improvements**
+
+With Open Forms, we have every ambition to make work easier for form designers.
+When setting up the registration plugins that process the form submissions especially
+we knew we could make substantial improvements. For the Objects API's and ZGW API's
+plugins, we have reduced the need to copy-and-paste "magic" hyperlinks and aim to remove
+this need entirely in the future.
+
+For the ZGW API's, this even means you don't have to worry anymore of updating the
+configuration when you publish a new version of a "zaaktype" - the right version will
+now automatically be selected.
+
+Detailed changes
+----------------
+
+This contains the changes from the alpha, beta and fixes applied between the beta and
+stable version.
+
+
+**New features**
+
+* [:backend:`4267`, :backend:`4567`, :backend:`4577`] Improved the UX of the Objects
+  API registration options:
+
+    - Configuration is now in a modal and changes in configuration require an explicit
+      confirmation, meaning you can now explore more without potentially breaking the
+      configuration.
+    - Upgraded the API group, object type and object type version dropdowns with search
+      functionality.
+    - Configuration fields are now logically grouped. Optional settings are shown in a
+      collapsed group to declutter the UI.
+    - You can now select a catalogue from a dropdown (with search functionality) that
+      contains the document types to use.
+    - API groups (admin): you can now specify a catalogue and the descriptions of
+      document types to use rather than entering the API URL to a specific version.
+
+  These UX and configuration improvements are still work-in-progress, more will become
+  available in next releases and we will also rework the ZGW API registration options.
+* [:backend:`4051`] Added a better JSON-editor in a number of places, bringing them up
+  to parity with the editor in the form builder:
+
+    - Editing JSON logic triggers.
+    - Editing JSON logic variable assignment expressions.
+    - Editing service fetch mapping expressions.
+    - Viewing the JSON-definition of logic rules and/or actions.
+* [:backend:`4555`] Improved the UX of pre-fill configuration on the variables tab:
+
+    - There is now a single summary column for the prefill configuration, instead of
+      three separate columns.
+    - Improved the wording/language used to differentiate between authorizee/authorised
+      roles.
+    - Editing the configuration is now done in a separate modal.
+
+* [:backend:`4456`] The admin interface now clearly displays which environment you are
+  on. You can disable displaying this information, and you can change the text and
+  colors to easily differentiate between acceptance/production environments.
+* [:backend:`4488`] The submisson report PDF now no longer opens in a new tab/window,
+  the browser is forced to download it.
+* [:backend:`4432`] Improved robustness in form designer interface when crashes occur
+  because of external systems.
+* [:backend:`4442`] Improved certificate handling and DigiD/eHerkenning via SAML
+  configuration:
+
+    - You can now upload password-protected private keys.
+    - You can now configure multiple certificates for DigiD/eHerkenning. The "next"
+      certificate will be included in the generated metadata so you can seamlessly
+      transition when your old certificate is about to expire.
+    - The metadata files are now forced as download to prevent formatting and copy/paste
+      errors.
+
+* You can now configure some django-log-outgoing-requests settings with environment
+  variables.
+* [:backend:`4575`] You can now configure the ``SENDFILE_BACKEND`` with an environment
+  variable.
+* [:backend:`4577`] We improved the user experience when configuring the Objects API
+  registration plugin. Copy-pasting URLs is being phased out - you can now select the
+  relevant configurations in dropdowns.
+* [:backend:`4606`] Improved the user experience of the ZGW APIs registration plugin.
+  We're making this consistent with the Objects API. More improvements will be done in
+  the future.
+* [:backend:`4542`] Email components now support optional verification - when enabled,
+  users must verify their email address before they can continue submitting the form.
+* [:backend:`4582`] The SAML metadata for the DigiD/eHerkenning identity providers is
+  now automatically refreshed on a weekly basis.
+* [:backend:`4380`] The StUF-ZDS registration plugin now supports sending payment
+  details in the ``extraElementen`` data. For 2.7 this was available in an extension,
+  which has been merged in core - migrating is automatic.
+* [:backend:`4545`] You can now optionally configure an introduction page, which is
+  displayed before the start of the form.
+* [:backend:`4543`] You can now optionally enable a short progress summary showing the
+  current step number and the total number of steps in a form.
+
+.. note:: The ``addressNL`` component is not yet a fully capable replacement for
+   individual address fields. Currently, it's only recommended for BRK-validation
+   purposes.
+
+**Bugfixes**
+
+* Fixed a crash in the validation of form variables used in logic rules.
+* [:backend:`4516`] Fixed imports (and error feedback) of legacy exports with Objects
+  API registration backends. It should now be more clear that admins possibly need to
+  check the Objects API groups configuration.
+* [:backend:`4191`] Fixed a couple of bugs when adding a company as initator in the
+  ZGW API's registration plugin:
+
+    - Fixed the datatype of ``vestiging`` field in ZGW registration rollen/betrokkenen.
+    - Fixed the ``aoaIdentificatie`` being empty - this is not allowed.
+
+* [:backend:`4533`] Fixed Objects API registration options checkboxes not toggling.
+* [:backend:`4502`] Fixed a problem where the registration-backend routing logic is not
+  calculated again after pausing and resuming a submission.
+* [:backend:`4334`] Fixed the email registration plugin not sending a payment-received
+  email when "wait for payment to register" is enabled. This behaviour is to ensure that
+  financial departments can always be informed of payment administration.
+* [:backend:`4519`] Fixed form variable dropdowns taking up too much horizontal space.
+* Backend checks of form component validation configuration are mandatory. All components
+  support the same set of validation mechanism in frontend and backend.
+* [:backend:`4560`] Fixed more PDF generation overlapping content issues. The layout no
+  longer uses two columns, but just stacks the labels and answers below each other since
+  a compromise was not feasible.
+* Fixed upgrade check scripts for 2.7.x.
+* [:backend:`4597`] Revert message for not-filled-in-fields in confirmation PDF back to
+  just empty space.
+* Fixed processing of empty file upload components in the Objects API registration plugin.
+* Fixed an upgrade check incorrectly reporting problems.
+* [:backend:`4627`] Fixed a crash in the eHerkenning-via-OIDC plugin if no ActingSubjectID
+  claim is present.
+* [:backend:`4602`] Fixed missing Dutch translation for minimum required checked items
+  error message in the selectboxes component.
+* [:backend:`4587`] Fixed the product not being copied along when copying a form.
+
+**Project maintenance**
+
+* [:backend:`4267`] Converted more existing tests from mocks to VCR.
+* Added static type checking to the CI pipeline. We will continue to improve the
+  type-safety of the code, which should result in fewer bugs and improve the developer
+  experience.
+* Upgraded a number of third-party packages.
+* Simplified testing tools to test translation-enabled forms.
+* [:backend:`4492`] Upload IDs are no longer stored in the session, which was obsoleted
+  by relating uploads to a submission.
+* [:backend:`4534`] Applied some memory-usage optimizations when interacting with the
+  Catalogi API.
+* Swapped out pip-tools with `uv <https://github.com/astral-sh/uv>`_ because it has much
+  better performance.
+* [:backend:`3197`] Upgraded to Python 3.12 from Python 3.10.
+* Fixed some more sources of test flakiness.
+* The random state from factory boy is now reported in CI to help reproduce test
+  flakiness issues.
+* [:backend:`4380`] There is now a mock service (docker-compose based) for a StUF-ZDS
+  server.
+* Added CI job to test upgrade check scripts/machinery.
+* Addressed broken test isolation in CI leading to flaky tests.
+* Upgraded a number of dependencies to their latest (security) releases.
+* Improved the static type annotations in the codebase.
+* Failing end-to-end tests now produce Playwright traces in CI to help debug the problem.
+* Added a utility script to find VCR cassette directories.
+* [:backend:`4646`, :backend:`4396`] Restructured the Objects API configuration to be
+  in a shared code package, which can be used by the registration and prefill plugins.
+* [:backend:`4648`] Corrected the documentation about the minimum PostgreSQL version
+  (v12) and confirmed support for PostgreSQL 15.
+* Squashed migrations.
+
+2.8.0-beta.0 (2024-09-17)
+=========================
+
+The (first) beta version for 2.8.0 is available for testing now.
+
+.. warning:: We encourage you to test out this beta version on non-production
+   environments and report your findings back to use. This release is not suitable for
+   production yet though.
+
+Upgrade notes
+-------------
+
+There are no manual actions required - all upgrades and migrations are automatic.
+
+.. note:: The UX rework in the ZGW APIs registration plugin is not entirely finished
+   yet. The Objects API integration in particular can be a bit confusing since it's not
+   possible yet to select which Objects API should be used. The plugin now uses the API
+   group that's listed first in the admin interface (**Admin** > **Miscellaneous** >
+   **Objects API Groups**).
+
+Detailed changes
+----------------
+
+**New features**
+
+* [:backend:`4577`] We improved the user experience when configuring the Objects API
+  registration plugin. Copy-pasting URLs is being phased out - you can now select the
+  relevant configurations in dropdowns.
+* [:backend:`4606`] Improved the user experience of the ZGW APIs registration plugin.
+  We're making this consistent with the Objects API. More improvements will be done in
+  the future.
+* [:backend:`4542`] Email components now support optional verification - when enabled,
+  users must verify their email address before they can continue submitting the form.
+* [:backend:`4582`] The SAML metadata for the DigiD/eHerkenning identity providers is
+  now automatically refreshed on a weekly basis.
+* [:backend:`4380`] The StUF-ZDS registration plugin now supports sending payment
+  details in the ``extraElementen`` data. For 2.7 this was available in an extension,
+  which has been merged in core - migrating is automatic.
+* [:backend:`4545`] You can now optionally configure an introduction page, which is
+  displayed before the start of the form.
+* [:backend:`4543`] You can now optionally enable a short progress summary showing the
+  current step number and the total number of steps in a form.
+
+.. note:: The ``addressNL`` component is not yet a fully capable replacement for
+   individual address fields. Currently, it's only recommended for BRK-validation
+   purposes.
+
+**Bugfixes**
+
+* [:backend:`4597`] Revert message for not-filled-in-fields in confirmation PDF back to
+  just empty space.
+* Fixed processing of empty file upload components in the Objects API registration plugin.
+* Fixed an upgrade check incorrectly reporting problems.
+* [:backend:`4627`] Fixed a crash in the eHerkenning-via-OIDC plugin if no ActingSubjectID
+  claim is present.
+* [:backend:`4602`] Fixed missing Dutch translation for minimum required checked items
+  error message in the selectboxes component.
+* [:backend:`4587`] Fixed the product not being copied along when copying a form.
+
+**Project maintenance**
+
+* Addressed broken test isolation in CI leading to flaky tests.
+* Upgraded a number of dependencies to their latest (security) releases.
+* Improved the static type annotations in the codebase.
+* Failing end-to-end tests now produce Playwright traces in CI to help debug the problem.
+* Added a utility script to find VCR cassette directories.
+* [:backend:`4646`, :backend:`4396`] Restructured the Objects API configuration to be
+  in a shared code package, which can be used by the registration and prefill plugins.
+* [:backend:`4648`] Corrected the documentation about the minimum PostgreSQL version
+  (v12) and confirmed support for PostgreSQL 15.
+* Squashed migrations.
+
+2.8.0-alpha.0 (2024-08-09)
+==========================
+
+This is an alpha release, meaning it is not finished yet or suitable for production use.
+
+Detailed changes
+----------------
+
+**New features**
+
+* [:backend:`4267`, :backend:`4567`, :backend:`4577`] Improved the UX of the Objects
+  API registration options:
+
+    - Configuration is now in a modal and changes in configuration require an explicit
+      confirmation, meaning you can now explore more without potentially breaking the
+      configuration.
+    - Upgraded the API group, object type and object type version dropdowns with search
+      functionality.
+    - Configuration fields are now logically grouped. Optional settings are shown in a
+      collapsed group to declutter the UI.
+    - You can now select a catalogue from a dropdown (with search functionality) that
+      contains the document types to use.
+    - API groups (admin): you can now specify a catalogue and the descriptions of
+      document types to use rather than entering the API URL to a specific version.
+
+  These UX and configuration improvements are still work-in-progress, more will become
+  available in next releases and we will also rework the ZGW API registration options.
+* [:backend:`4051`] Added a better JSON-editor in a number of places, bringing them up
+  to parity with the editor in the form builder:
+
+    - Editing JSON logic triggers.
+    - Editing JSON logic variable assignment expressions.
+    - Editing service fetch mapping expressions.
+    - Viewing the JSON-definition of logic rules and/or actions.
+* [:backend:`4555`] Improved the UX of pre-fill configuration on the variables tab:
+
+    - There is now a single summary column for the prefill configuration, instead of
+      three separate columns.
+    - Improved the wording/language used to differentiate between authorizee/authorised
+      roles.
+    - Editing the configuration is now done in a separate modal.
+
+* [:backend:`4456`] The admin interface now clearly displays which environment you are
+  on. You can disable displaying this information, and you can change the text and
+  colors to easily differentiate between acceptance/production environments.
+* [:backend:`4488`] The submisson report PDF now no longer opens in a new tab/window,
+  the browser is forced to download it.
+* Support pre-filling form fields from existing data in the Objects API:
+
+    - [:backend:`4397`] Added ability to store an object reference on the submission so
+      that the information can be retrieve and pre-filled.
+    - [:backend:`4395`] Added a flag to specify if an existing object needs to be
+      updated during registration, or a new record should be created.
+
+  This feature is currently under heavy development.
+* [:backend:`4432`] Improved robustness in form designer interface when crashes occur
+  because of external systems.
+* [:backend:`4442`] Improved certificate handling and DigiD/eHerkenning via SAML
+  configuration:
+
+    - You can now upload password-protected private keys.
+    - You can now configure multiple certificates for DigiD/eHerkenning. The "next"
+      certificate will be included in the generated metadata so you can seamlessly
+      transition when your old certificate is about to expire.
+    - The metadata files are now forced as download to prevent formatting and copy/paste
+      errors.
+
+* [:backend:`4380`] You can now include more payment details/information in the StUF-ZDS
+  and Objects API registration plugins:
+
+    - Added support for storing and including the payment ID from the payment provider.
+    - Added support to send the order ID, payment status and payment amount as
+      ``extraElementen`` in StUF-ZDS.
+
+  .. note:: Currently this requires the ``open-forms-ext-stuf-zds-payments`` extension,
+     but it will land in Open Forms core in the future.
+
+* You can now configure some django-log-outgoing-requests settings with environment
+  variables.
+* [:backend:`4575`] You can now configure the ``SENDFILE_BACKEND`` with an environment
+  variable.
+
+**Bugfixes**
+
+* Fixed a crash in the validation of form variables used in logic rules.
+* [:backend:`4516`] Fixed imports (and error feedback) of legacy exports with Objects
+  API registration backends. It should now be more clear that admins possibly need to
+  check the Objects API groups configuration.
+* [:backend:`4191`] Fixed a couple of bugs when adding a company as initator in the
+  ZGW API's registration plugin:
+
+    - Fixed the datatype of ``vestiging`` field in ZGW registration rollen/betrokkenen.
+    - Fixed the ``aoaIdentificatie`` being empty - this is not allowed.
+
+* [:backend:`4533`] Fixed Objects API registration options checkboxes not toggling.
+* [:backend:`4502`] Fixed a problem where the registration-backend routing logic is not
+  calculated again after pausing and resuming a submission.
+* [:backend:`4334`] Fixed the email registration plugin not sending a payment-received
+  email when "wait for payment to register" is enabled. This behaviour is to ensure that
+  financial departments can always be informed of payment administration.
+* [:backend:`4519`] Fixed form variable dropdowns taking up too much horizontal space.
+* Backend checks of form component validation configuration are mandatory. All components
+  support the same set of validation mechanism in frontend and backend.
+* [:backend:`4560`] Fixed more PDF generation overlapping content issues. The layout no
+  longer uses two columns, but just stacks the labels and answers below each other since
+  a compromise was not feasible.
+* Fixed upgrade check scripts for 2.7.x.
+
+**Project maintenance**
+
+* [:backend:`4267`] Converted more existing tests from mocks to VCR.
+* Added static type checking to the CI pipeline. We will continue to improve the
+  type-safety of the code, which should result in fewer bugs and improve the developer
+  experience.
+* Upgraded a number of third-party packages.
+* Simplified testing tools to test translation-enabled forms.
+* [:backend:`4492`] Upload IDs are no longer stored in the session, which was obsoleted
+  by relating uploads to a submission.
+* [:backend:`4534`] Applied some memory-usage optimizations when interacting with the
+  Catalogi API.
+* Swapped out pip-tools with `uv <https://github.com/astral-sh/uv>`_ because it has much
+  better performance.
+* [:backend:`3197`] Upgraded to Python 3.12 from Python 3.10.
+* Fixed some more sources of test flakiness.
+* The random state from factory boy is now reported in CI to help reproduce test
+  flakiness issues.
+* [:backend:`4380`] There is now a mock service (docker-compose based) for a StUF-ZDS
+  server.
+* Added CI job to test upgrade check scripts/machinery.
+
 2.7.11 (2025-01-09)
 ===================
 
