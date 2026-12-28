@@ -3,7 +3,7 @@ from collections.abc import Collection, Mapping, Sequence
 from datetime import datetime
 from functools import partial, wraps
 from io import BytesIO
-from typing import Any, TypedDict
+from typing import Any, ClassVar, TypedDict
 
 from django.urls import reverse
 from django.utils.text import Truncator
@@ -244,7 +244,7 @@ class ZGWRegistration(BasePlugin[RegistrationOptions]):
     verbose_name = _("ZGW API's")
     configuration_options = ZaakOptionsSerializer
 
-    rol_mapping = {
+    rol_mapping: ClassVar = {
         # Initiator
         # Natuurlijk Persoon
         "betrokkeneIdentificatie.voorletters": RegistrationAttribute.initiator_voorletters,
@@ -271,19 +271,18 @@ class ZGWRegistration(BasePlugin[RegistrationOptions]):
             RegistrationAttribute.initiator_adres,
             transform=transform_addressnl_to_verblijfsadres,
         ),
-        # Vestiging
+        # Niet Natuurlijk Persoon / Vestiging - note this requires the standard +
+        # implementations to be updated, see: https://github.com/VNG-Realisatie/gemma-zaken/issues/2626
+        #
+        "betrokkeneIdentificatie.statutaireNaam": RegistrationAttribute.initiator_handelsnaam,
+        "betrokkeneIdentificatie.kvkNummer": FieldConf(
+            submission_auth_info_attribute="kvk"
+        ),
+        # Vestiging - also uses "betrokkeneIdentificatie.kvkNummer" from NNP
         "betrokkeneIdentificatie.vestigingsNummer": RegistrationAttribute.initiator_vestigingsnummer,
         "betrokkeneIdentificatie.handelsnaam": FieldConf(
             attribute=RegistrationAttribute.initiator_handelsnaam,
             transform=lambda v: [v],
-        ),
-        "betrokkeneIdentificatie.kvkNummer": FieldConf(
-            submission_auth_info_attribute="kvk"
-        ),
-        # Niet Natuurlijk Persoon
-        "betrokkeneIdentificatie.statutaireNaam": RegistrationAttribute.initiator_handelsnaam,
-        "betrokkeneIdentificatie.innNnpId": FieldConf(
-            submission_auth_info_attribute="kvk"
         ),
         # Identifiers
         "betrokkeneIdentificatie.inpBsn": FieldConf(
@@ -298,7 +297,7 @@ class ZGWRegistration(BasePlugin[RegistrationOptions]):
         "contactpersoonRol.emailadres": RegistrationAttribute.initiator_emailadres,
     }
 
-    zaak_mapping = {
+    zaak_mapping: ClassVar = {
         "zaakgeometrie": FieldConf(RegistrationAttribute.locatie_coordinaat),
     }
 
@@ -410,7 +409,7 @@ class ZGWRegistration(BasePlugin[RegistrationOptions]):
             )
 
         betrokkene_identificatie = initiator_rol_data.get("betrokkeneIdentificatie", {})
-        kvk = betrokkene_identificatie.get("innNnpId")
+        kvk = betrokkene_identificatie.get("kvkNummer")
 
         if submission.is_authenticated:
             auth_context = submission.auth_info.to_auth_context_data()
@@ -425,11 +424,11 @@ class ZGWRegistration(BasePlugin[RegistrationOptions]):
             # verblijfsadres
             if address := betrokkene_identificatie["verblijfsadres"]:
                 postcode = address["aoaPostcode"]
-                number = address["aoaHuisnummer"]
+                number = str(address["aoaHuisnummer"])
                 street_name = address["gorOpenbareRuimteNaam"]
                 city = address["wplWoonplaatsNaam"]
-                house_letter = address["aoaHuisletter"]
-                number_addition = address["aoaHuisnummertoevoeging"]
+                house_letter = address.get("aoaHuisletter", "")
+                number_addition = address.get("aoaHuisnummertoevoeging", "")
                 full_number = " ".join(
                     _bit
                     for bit in [number, house_letter, number_addition]
