@@ -98,9 +98,9 @@ class PhoneNumber(Component, tag="phoneNumber"):
         test_with_trace(self.tooltip, attribute="tooltip")
 
         normalized = (
-            self.default_value
-            if isinstance(self.default_value, Sequence)
-            else [self.default_value]
+            [self.default_value]
+            if isinstance(self.default_value, str)
+            else self.default_value
         )
         for _value in normalized:
             test_with_trace(_value, attribute="default_value")
