@@ -1,7 +1,17 @@
 from pathlib import Path
 from unittest import TestCase
 
-from .. import SoftRequiredErrors, get_template_trace_context, supports_multiple
+from hypothesis import given
+
+from .. import (
+    FormioConfig,
+    FormioData,
+    SoftRequiredErrors,
+    get_template_trace_context,
+    supports_multiple,
+    to_python,
+)
+from ..visibility import is_hidden
 from .helpers import ComponentAssertions, load_json
 
 TEST_FILES = Path(__file__).parent.resolve() / "files" / "soft_required_errors"
@@ -44,3 +54,15 @@ class SoftRequiredErrorsTests(ComponentAssertions, TestCase):
         component.test_templates_with_trace(do_parse)
 
         self.assertEqual(attributes, set())
+
+    @given(hidden=...)
+    def test_soft_required_errors_is_never_hidden(self, hidden: bool):
+        component_dict = to_python(
+            SoftRequiredErrors(key="softRequired", html="<p>errors</p>")
+        )
+        component_dict["hidden"] = hidden
+        config = FormioConfig(name="<test>", components=[component_dict])
+
+        result = is_hidden(config["softRequired"], FormioData(), config)
+
+        self.assertFalse(result)

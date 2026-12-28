@@ -562,10 +562,12 @@ class SynchronizeVariablesAction(ActionOperation):
                     for mapping in self.data_mappings
                 ]
 
+                # probably it's a good idea to use msgspec for the values too at some
+                # point, so we no longer need to suppress type checker errors
                 return {
                     self.destination_variable: self._map_children_data(
-                        source_data,
-                        destination_data,
+                        source_data,  # pyright: ignore[reportArgumentType]
+                        destination_data,  # pyright: ignore[reportArgumentType]
                         mappings,
                         self.identifier_variable,
                     )

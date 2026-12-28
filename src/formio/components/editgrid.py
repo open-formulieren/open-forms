@@ -7,7 +7,6 @@ import msgspec
 
 from ..base_component import (
     Component,
-    Conditional,
     FAQItem,
     FormioStruct,
     SupportedLanguage,
@@ -55,7 +54,7 @@ class EditGrid(Component, tag="editgrid"):
     clear_on_hide: bool = True
     # added in __init__.py because of circular import challenges
     # components: Sequence[AnyComponentSchema]
-    conditional: Conditional | msgspec.UnsetType = msgspec.UNSET
+    # conditional is not yet supported, see #2537
     # no default_value - can't be set in the builder, nor is prefill supported
     description: str = ""
     disable_adding_removing_rows: bool = False

@@ -1,14 +1,14 @@
-from collections.abc import Collection
+from collections.abc import Collection, MutableMapping
 
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 import structlog
 
+from formio.typing import MutableComponentValue
 from openforms.authentication.service import AuthAttribute
 from openforms.plugins.exceptions import InvalidPluginConfiguration
 from openforms.submissions.models import Submission
-from openforms.typing import JSONEncodable, JSONObject
 from suwinet.client import NoServiceConfigured, SuwinetClient, get_client
 from suwinet.constants import SERVICES
 from suwinet.models import SuwinetConfig
@@ -52,14 +52,14 @@ class SuwinetPrefill(BasePlugin):
         submission: Submission,
         attributes: list[str],
         identifier_role: IdentifierRoles = IdentifierRoles.main,
-    ) -> dict[str, JSONEncodable]:
+    ) -> dict[str, MutableComponentValue]:
         if not (client := _get_client()):
             return {}
 
         if not (bsn := cls.get_identifier_value(submission, identifier_role)):
             raise PrefillSkipped("Missing BSN.")
 
-        def get_value(attr: str) -> JSONObject | None:
+        def get_value(attr: str) -> MutableMapping[str, MutableComponentValue] | None:
             service_name, operation = attr.split(".")
             service = getattr(client, service_name)
             perform_soap_call = getattr(service, operation)

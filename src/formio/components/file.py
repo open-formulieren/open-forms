@@ -16,6 +16,7 @@ from ..base_component import (
     TranslatedErrors,
 )
 from ..templating import TestWithTrace
+from ..typing import ComponentValue, Value
 
 type MimeType = Annotated[str, Meta(pattern=r"(\w+/[\w.*\-_]+)|(\*)")]
 
@@ -87,3 +88,10 @@ class File(Component, tag="file"):
         test_with_trace(self.label, attribute="label")
         test_with_trace(self.description, attribute="description")
         test_with_trace(self.tooltip, attribute="tooltip")
+
+    def matches_value(self, *, reference: Value, own: ComponentValue) -> bool:
+        # legacy situation - empty file uploads fiels have an empty array as value,
+        # and the reference value being the empty string is how formio.js works (and
+        # how our renderer still treats it). This can be refactored, but must be done
+        # everywhere all at once, and import conversion/data migrations are relevant.
+        return reference == "" and own == []

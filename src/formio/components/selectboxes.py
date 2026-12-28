@@ -19,7 +19,7 @@ from ..base_component import (
     TranslatedErrors,
 )
 from ..templating import TestWithTrace
-from ..typing import ComponentValue
+from ..typing import ComponentValue, Value
 
 type SelectboxesValidatorKeys = Literal[
     "required", "minSelectedCount", "maxSelectedCount"
@@ -142,3 +142,22 @@ class Selectboxes(Component, tag="selectboxes"):
 
         for option in self.values:
             test_with_trace(option.label, attribute="values")
+
+    def matches_value(self, *, reference: Value, own: ComponentValue) -> bool:
+        # Selectboxes need some special attention as we need to check whether the
+        # value corresponding to the key ``compare_value`` is set to ``True`` in the
+        # dictionary.
+        #
+        # Note that the own value is not guaranteed to be a dict, since hidden
+        # selectboxes with clear on hide enabled will not have a value in their formio
+        # data at all, at which point the ``is_hidden`` check falls back to the empty
+        # string. See f600862dc82d770dfae8e6ceb2da088dba43e18d.
+        if not own:
+            return False
+
+        assert isinstance(reference, str)
+        # Mapping[str, bool] for the checked state of each option.
+        assert isinstance(own, dict)
+        result = own.get(reference, False)
+        assert isinstance(result, bool)
+        return result

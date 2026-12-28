@@ -33,11 +33,6 @@
       }
     }
   ],
-  "conditional": {
-    "eq": "",
-    "show": null,
-    "when": ""
-  },
   "description": "",
   "disableAddingRemovingRows": false,
   "faqItems": [

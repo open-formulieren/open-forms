@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Literal
+from typing import ClassVar, Literal
 
 import msgspec
 
@@ -12,6 +12,7 @@ type SoftRequiredErrorsExtensions = BaseOpenFormsExtensions[Literal["html"]]
 
 
 class SoftRequiredErrors(Component, tag="softRequiredErrors"):
+    hidden: ClassVar[bool] = False
     html: str
     open_forms: SoftRequiredErrorsExtensions | msgspec.UnsetType = msgspec.UNSET
 
