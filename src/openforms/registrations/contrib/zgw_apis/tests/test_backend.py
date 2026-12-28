@@ -2938,7 +2938,7 @@ class RolAndBetrokkeneTests(BaseRegistrationTestCase):
         )
 
 
-class PaymentStatusTests(ParametrizedTestCase, BaseRegistrationTestCase):
+class PaymentStatusTests(BaseRegistrationTestCase):
     def test_register_and_update_paid_product(self):
         submission = SubmissionFactory.from_components(
             [{"type": "textfield", "key": "voornaam", "label": "Voornaam"}],
@@ -3001,6 +3001,8 @@ class PaymentStatusTests(ParametrizedTestCase, BaseRegistrationTestCase):
             self.assertIsNotNone(timestamp_str)
             self.assertGreater(datetime.fromisoformat(timestamp_str), before_update)
 
+
+class AddressNLRegistrationTests(ParametrizedTestCase, BaseRegistrationTestCase):
     def test_addressnl_registration_attribute_initiator_address(self):
         submission = SubmissionFactory.from_components(
             [
