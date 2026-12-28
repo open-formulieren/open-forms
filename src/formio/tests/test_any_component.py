@@ -14,6 +14,7 @@ from .. import (
     TextField,
 )
 from ..base_component import Component
+from ..components.content import ContentHTML
 from .search_strategies import formio_key
 
 SRC_DIR = Path(__file__).parent.parent.parent.resolve()
@@ -83,7 +84,7 @@ class AnyComponentTests(ParametrizedTestCase):
             self.assertEqual(label, "Hiya!")
 
         with self.subTest("component without label"):
-            content = Content(key="withoutLabel", html="")
+            content = Content(key="withoutLabel", html=ContentHTML(""))
 
             label = content.get_label()
 
@@ -110,7 +111,7 @@ class AnyComponentTests(ParametrizedTestCase):
     @parametrize(
         "component",
         [
-            Content(key="content", html=""),
+            Content(key="content", html=ContentHTML("")),
             Fieldset(key="fieldset", label="fieldset", components=[]),
         ],
     )
