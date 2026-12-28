@@ -2573,6 +2573,71 @@ class RolAndBetrokkeneTests(BaseRegistrationTestCase):
                 rol_data["betrokkeneIdentificatie"], expected_identificatie
             )
 
+    def test_niet_natuurlijk_persoon_initiator_without_address(self):
+        submission = SubmissionFactory.from_components(
+            [],
+            submitted_data={},
+            kvk="12345678",
+            completed=True,
+            # Pin to a known case & document type version
+            completed_on=datetime(2024, 6, 9, 15, 30, 0).replace(tzinfo=UTC),
+            with_report=True,
+        )
+
+        options: RegistrationOptions = {
+            "zgw_api_group": self.zgw_group,
+            "catalogue": {
+                "domain": "TEST",
+                "rsin": "000000000",
+            },
+            "case_type_identification": "ZT-001",
+            "document_type_description": "Attachment Informatieobjecttype",
+            "organisatie_rsin": "000000000",
+            "zaak_vertrouwelijkheidaanduiding": "",
+            "medewerker_roltype": "",
+            "objects_api_group": None,
+            "product_url": "",
+            "partners_roltype": "",
+            "partners_description": "",
+            "children_roltype": "",
+            "children_description": "",
+            "summary_documents": [],
+        }
+
+        plugin = ZGWRegistration("zgw")
+        _run_preregistration(submission, plugin, options)
+
+        with self.subTest("full registration"):
+            result = plugin.register_submission(submission, options)
+            assert result
+
+        # Open Zaak should not officially support NNP.kvkNummer yet, but it seems to
+        # happily store the details anyway?
+        with (
+            self.subTest("verify created rol"),
+            get_zaken_client(self.zgw_group) as client,
+        ):
+            rol_data = client.get(result["initiator_rol"]["url"]).json()
+
+            self.assertEqual(rol_data["omschrijvingGeneriek"], "initiator")
+            self.assertEqual(rol_data["zaak"], result["zaak"]["url"])
+            self.assertEqual(rol_data["betrokkene"], "")
+            self.assertEqual(rol_data["betrokkeneType"], "niet_natuurlijk_persoon")
+            expected_identificatie = {
+                "annIdentificatie": "",
+                "bezoekadres": "",
+                "innNnpId": "",
+                "innRechtsvorm": "",
+                "kvkNummer": "12345678",
+                "statutaireNaam": "",
+                "subVerblijfBuitenland": None,
+                "verblijfsadres": None,
+                "vestigingsNummer": "",
+            }
+            self.assertEqual(
+                rol_data["betrokkeneIdentificatie"], expected_identificatie
+            )
+
     def test_vestiging_initiator(self):
         submission = SubmissionFactory.from_components(
             [
