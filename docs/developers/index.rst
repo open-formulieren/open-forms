@@ -14,6 +14,7 @@ See the table of contents below for articles documenting use cases.
    :maxdepth: 1
 
    embedding
+   responsive-theming
    analytics
    public-api
    initial-data
