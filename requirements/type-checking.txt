@@ -1409,7 +1409,7 @@ xmltodict==1.0.3
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
-zeep==4.3.3
+zeep==5.0.1
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
