@@ -77,7 +77,7 @@ Model file fields
 XML
 ---
 
-.. automodule:: openforms.utils.xml
+.. automodule:: of_xml
    :members:
 
 Variables

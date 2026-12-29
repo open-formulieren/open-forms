@@ -8,22 +8,10 @@ for the deprecated defusedxml.lxml module and the defaults applied in defusedxml
 import re
 from typing import Any
 
-from lxml.etree import XMLParser, fromstring as _fromstring
-
 from openforms.utils.helpers import recursively_apply_function
 
 # See invalid XML characters: https://www.w3.org/TR/xml/#charsets
 INVALID_XML_CHARS = re.compile(r"[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD]")
-
-
-def fromstring(content: str | bytes):
-    """
-    Create an LXML etree from the string content without resolving entities.
-
-    Resolving entities is a security risk, which is why we disable it.
-    """
-    parser = XMLParser(resolve_entities=False)
-    return _fromstring(content, parser=parser)
 
 
 def strip_invalid_xml_chars(value: str) -> str:

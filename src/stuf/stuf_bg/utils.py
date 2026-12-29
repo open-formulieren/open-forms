@@ -1,5 +1,3 @@
-from lxml.etree import XMLParser, fromstring as _fromstring
-
 from openforms.utils.date import format_date_value
 
 from .typing import StufBgIncompleteDateType
@@ -25,15 +23,3 @@ def normalize_date_of_birth(date_input: str | StufBgIncompleteDateType) -> str |
 
     date_text = date_input.get("#text")
     return date_text if date_text else None
-
-
-def fromstring(content: str | bytes):
-    """
-    Create an LXML etree from the string content without resolving entities.
-
-    Resolving entities is a security risk, which is why we disable it.
-    Inspired by https://github.com/mvantellingen/python-zeep/pull/1179/ as their solution
-    for the deprecated defusedxml.lxml module and the defaults applied in defusedxml.lxml.
-    """
-    parser = XMLParser(resolve_entities=False)
-    return _fromstring(content, parser=parser)

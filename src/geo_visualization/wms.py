@@ -11,6 +11,7 @@ from django.core.cache import cache
 import requests
 import structlog
 from lxml import etree
+from of_xml import fromstring
 
 from .typing import SupportedCrs
 
@@ -33,7 +34,7 @@ def _check_wms_version(session: requests.Session, url: str) -> SupportedVersion:
     )
     try:
         capabilities_response.raise_for_status()
-        capabilities_root = etree.fromstring(capabilities_response.content)
+        capabilities_root = fromstring(capabilities_response.content)
     except (requests.RequestException, etree.XMLSyntaxError) as exc:
         logger.warning("wms_version_extraction_failure", exc_info=exc)
         raise VersionError("Could not determine WMS version") from exc
@@ -125,7 +126,7 @@ def get_map(
         # otherwise we expect errors
         assert content_type == "" or content_type.startswith("text/xml")
 
-        root = etree.fromstring(response.content)
+        root = fromstring(response.content)
         error: etree._Element | None
         match version:
             case "1.3.0":

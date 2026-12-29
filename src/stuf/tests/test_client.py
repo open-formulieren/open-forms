@@ -15,12 +15,12 @@ import requests_mock
 from ape_pie import InvalidURLError
 from privates.test import temp_private_root
 
+from of_xml import fromstring
 from soap.constants import EndpointSecurity
 
 from ..client import BaseClient
 from ..models import StufService
 from ..service_client_factory import ServiceClientFactory, get_client_init_kwargs
-from ..xml import fromstring
 from .factories import StufServiceFactory
 
 
