@@ -1014,7 +1014,6 @@ pytz==2025.2
     #   -r requirements/ci.txt
     #   django-yubin
     #   flower
-    #   zeep
 pyyaml==6.0.3
     # via
     #   -c requirements/ci.txt
@@ -1425,7 +1424,7 @@ xmltodict==1.0.3
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
-zeep==4.3.2
+zeep==5.0.1
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt

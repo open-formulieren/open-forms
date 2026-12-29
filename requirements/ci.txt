@@ -958,7 +958,6 @@ pytz==2025.2
     #   -r requirements/base.txt
     #   django-yubin
     #   flower
-    #   zeep
 pyyaml==6.0.3
     # via
     #   -c requirements/base.txt
@@ -1291,7 +1290,7 @@ xmltodict==1.0.3
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
-zeep==4.3.2
+zeep==5.0.1
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt

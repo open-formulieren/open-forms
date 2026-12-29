@@ -549,7 +549,6 @@ pytz==2025.2
     # via
     #   django-yubin
     #   flower
-    #   zeep
 pyyaml==6.0.3
     # via
     #   drf-spectacular
@@ -720,7 +719,7 @@ xmlsec==1.3.17
     # via maykin-python3-saml
 xmltodict==1.0.3
     # via -r requirements/base.in
-zeep==4.3.2
+zeep==5.0.1
     # via -r requirements/base.in
 zgw-consumers==1.2.1
     # via -r requirements/base.in
