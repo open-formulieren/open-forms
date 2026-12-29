@@ -25,6 +25,8 @@ from ..visibility import is_hidden
 if TYPE_CHECKING:
     from openforms.submissions.rendering import Renderer
 
+    from .default import EditGridGroupNode
+
 
 @dataclass
 class RenderConfiguration:
@@ -127,8 +129,11 @@ class ComponentNode(Node):
         # by logic rules or by frontend logic!
         # We only pass the step data, since frontend logic only has access to the
         # current step data.
-        if isinstance(self.parent_node, EditGridGroupNode):
-            if not self._is_visible_in_editgrid_item(formio_config_wrapper):
+        parent_editgrid_group_node = self._get_parent_editgrid_group_node()
+        if isinstance(parent_editgrid_group_node, EditGridGroupNode):
+            if not self._is_visible_in_editgrid_item(
+                formio_config_wrapper, parent_editgrid_group_node
+            ):
                 return False
         elif is_hidden(
             self.component,
@@ -150,18 +155,36 @@ class ComponentNode(Node):
         )
         return should_render
 
-    def _is_visible_in_editgrid_item(
-        self, formio_config_wrapper: FormioConfigurationWrapper
-    ) -> bool:
+    def _get_parent_editgrid_group_node(self) -> EditGridGroupNode | None:
+        """
+        Fetch the closest parent node of the type `EditGridGroupNode`.
+        """
         from .default import EditGridGroupNode
 
-        assert isinstance(self.parent_node, EditGridGroupNode)
+        parent = self.parent_node
+        while True:
+            if isinstance(parent, EditGridGroupNode):
+                return parent
+            elif isinstance(parent, ComponentNode) and (
+                grandparent := parent.parent_node
+            ):
+                parent = grandparent
+            else:
+                return None
+
+    def _is_visible_in_editgrid_item(
+        self,
+        formio_config_wrapper: FormioConfigurationWrapper,
+        editgrid_group_node: EditGridGroupNode,
+    ) -> bool:
         # Frontend logic for repeating group does not specify the index of the
         # iteration. So we need to look at the data for a specific iteration to
         # figure out if a field within the iteration is visible
         artificial_repeating_group_data = copy.deepcopy(self.step_data)
         current_iteration_data = self.step_data.get(self.path, None)
-        artificial_repeating_group_data[self.parent_node.path] = current_iteration_data
+        artificial_repeating_group_data[editgrid_group_node.path] = (
+            current_iteration_data
+        )
         return not is_hidden(
             self.component,
             artificial_repeating_group_data,
@@ -220,6 +243,7 @@ class ComponentNode(Node):
                     if self.json_renderer_path
                     else self.key
                 ),
+                parent_node=self,
             )
 
     def __iter__(self) -> Iterator[ComponentNode]:
