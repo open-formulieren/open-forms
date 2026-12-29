@@ -74,9 +74,16 @@
       inline-size: var(--of-header-logo-width);
       block-size: var(--of-header-logo-height);
 
+      // DEPRECATED - remove in OF 5.0
       @include responsive.mobile-only {
-        --_of-logo-min-inline-size: var(--of-page-header-logo-return-url-mobile-min-inline-size);
-        --_of-logo-min-block-size: var(--of-page-header-logo-return-url-mobile-min-block-size);
+        --_of-logo-min-inline-size: var(
+          --of-page-header-logo-return-url-mobile-min-inline-size,
+          var(--of-page-header-logo-return-url-min-inline-size)
+        );
+        --_of-logo-min-block-size: var(
+          --of-page-header-logo-return-url-mobile-min-block-size,
+          var(--of-page-header-logo-return-url-min-block-size)
+        );
       }
     }
   }
