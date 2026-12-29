@@ -1,3 +1,5 @@
+@use '../../lib/responsive';
+
 @use 'a11y-toolbar';
 @use 'cookie-group';
 @use 'cookie-notice';
@@ -16,4 +18,51 @@
   @include page-footer.theme-styles;
   @include page-header.theme-styles;
   @include page.theme-styles;
+}
+
+// Responsive theme token values overrides per viewport
+
+@include responsive.mobile-only {
+  .openforms-theme {
+    --utrecht-page-header-padding-block-end: 10px;
+    --utrecht-page-header-padding-block-start: 10px;
+    --utrecht-page-header-padding-inline-end: 15px;
+    --utrecht-page-header-padding-inline-start: 10px;
+
+    --utrecht-page-content-padding-block-end: 0;
+    --utrecht-page-content-padding-block-start: 0;
+
+    --utrecht-page-footer-padding-block-end: 10px;
+    --utrecht-page-footer-padding-block-start: 10px;
+    --utrecht-page-footer-padding-inline-end: 15px;
+    --utrecht-page-footer-padding-inline-start: 15px;
+  }
+}
+
+@include responsive.tablet {
+  .openforms-theme {
+    --utrecht-page-footer-padding-block-end: 10px;
+    --utrecht-page-footer-padding-block-start: 10px;
+    --utrecht-page-footer-padding-inline-end: 15px;
+    --utrecht-page-footer-padding-inline-start: 15px;
+  }
+}
+
+@include responsive.laptop {
+  .openforms-theme {
+    --utrecht-page-footer-padding-block-end: 20px;
+    --utrecht-page-footer-padding-block-start: 20px;
+    --utrecht-page-footer-padding-inline-end: 20px;
+    --utrecht-page-footer-padding-inline-start: 20px;
+  }
+}
+
+@include responsive.desktop {
+  .openforms-theme {
+    --utrecht-page-footer-padding-block-end: 20px;
+    --utrecht-page-footer-padding-block-start: 20px;
+    --utrecht-page-footer-padding-inline-end: 20px;
+    --utrecht-page-footer-padding-inline-start: 20px;
+    --of-utrecht-page-footer-max-inline-size: 1200px;
+  }
 }
