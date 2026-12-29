@@ -790,3 +790,135 @@ class SubmissionCompletionTests(SubmissionsMixin, APITestCase):
         self.assertEqual(
             upload_summary_item["value"][0]["url"], str(expected_download_url)
         )
+
+    @tag("gh-7020")
+    def test_summary_with_fieldset_items_that_have_conditional_visibility_inside_editgrid(
+        self,
+    ):
+        submission = SubmissionFactory.from_components(
+            [
+                {
+                    "type": "editgrid",
+                    "key": "editgrid1",
+                    "label": "Editgrid with positive conditional visibility",
+                    "groupLabel": "Item",
+                    "components": [
+                        {
+                            "type": "fieldset",
+                            "key": "fieldset1",
+                            "label": "Fieldset",
+                            "components": [
+                                {
+                                    "type": "checkbox",
+                                    "key": "trigger1",
+                                    "label": "Trigger1",
+                                },
+                                {
+                                    "type": "textfield",
+                                    "key": "textfield1",
+                                    "label": "Textfield1",
+                                    "conditional": {
+                                        "eq": True,
+                                        "show": True,
+                                        "when": "editgrid1.trigger1",
+                                    },
+                                },
+                            ],
+                        },
+                    ],
+                },
+                {
+                    "type": "editgrid",
+                    "key": "editgrid2",
+                    "label": "Editgrid with negative conditional visibility",
+                    "groupLabel": "Item",
+                    "components": [
+                        {
+                            "type": "fieldset",
+                            "key": "fieldset2",
+                            "label": "Fieldset",
+                            "components": [
+                                {
+                                    "type": "checkbox",
+                                    "key": "trigger2",
+                                    "label": "Trigger2",
+                                },
+                                {
+                                    "type": "textfield",
+                                    "key": "textfield2",
+                                    "label": "Textfield2",
+                                    "conditional": {
+                                        "eq": False,
+                                        "show": False,
+                                        "when": "editgrid2.trigger2",
+                                    },
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ],
+            submitted_data={
+                "editgrid1": [
+                    {
+                        "trigger1": True,
+                        "textfield1": "hello",
+                    },
+                    {
+                        "trigger1": False,
+                    },
+                ],
+                "editgrid2": [
+                    {
+                        "trigger2": True,
+                        "textfield2": "hello",
+                    },
+                    {
+                        "trigger2": False,
+                    },
+                ],
+            },
+            with_report=True,
+        )
+        self._add_submission_to_session(submission)
+
+        with self.subTest("summary endpoint data"):
+            url = reverse("api:submission-summary", kwargs={"uuid": submission.uuid})
+
+            response = self.client.get(url)
+
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+            summary_data = response.json()[0]["data"]
+
+            expected = [
+                ("Editgrid with positive conditional visibility", None),
+                ("Item 1", None),
+                ("Fieldset", None),
+                ("Trigger1", True),
+                ("Textfield1", "hello"),
+                ("Item 2", None),
+                ("Fieldset", None),
+                ("Trigger1", False),
+                ("Editgrid with negative conditional visibility", None),
+                ("Item 1", None),
+                ("Fieldset", None),
+                ("Trigger2", True),
+                ("Textfield2", "hello"),
+                ("Item 2", None),
+                ("Fieldset", None),
+                ("Trigger2", False),
+            ]
+            self.assertEqual(len(summary_data), len(expected))
+            for index, (name, value) in enumerate(expected):
+                with self.subTest(label=name, expected_value=value):
+                    summary_item = summary_data[index]
+                    self.assertEqual(summary_item["name"], name)
+                    self.assertEqual(summary_item["value"], value)
+
+        with self.subTest("summary pdf generation"):
+            html = submission.report.generate_submission_report_pdf()
+
+            self.assertIn("Trigger1", html)
+            self.assertIn("Textfield1", html)
+            self.assertIn("Trigger2", html)
+            self.assertIn("Textfield2", html)
