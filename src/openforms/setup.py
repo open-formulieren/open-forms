@@ -11,6 +11,7 @@ they are available for Django settings initialization.
 """
 
 import mimetypes
+import multiprocessing
 import os
 import sys
 import warnings
@@ -42,6 +43,8 @@ def setup_env():
     if _env_setup_done:
         return
 
+    set_mp_start_method()
+
     # install defusedxml - note that this monkeypatches the stdlib and is experimental.
     # xmltodict only supports defusedexpat, which hasn't been updated since python 3.3
     defusedxml.defuse_stdlib()
@@ -69,6 +72,14 @@ def setup_env():
     monkeypatch_json_logic()
 
     _env_setup_done = True
+
+
+def set_mp_start_method():
+    # Pre Python 3.14 default - as of 3.14, the default is 'forkserver', which Django
+    # only supports on 6.0+, see https://code.djangoproject.com/ticket/36531
+    #
+    # This is only relevant for running tests in parallel.
+    multiprocessing.set_start_method("fork")
 
 
 def load_self_signed_certs() -> None:
