@@ -183,7 +183,7 @@ class QueryParameterValidator:
             raise ValidationError(errors)
 
 
-def validate_request_body(configuration: "ServiceFetchConfiguration") -> None:
+def validate_request_body(configuration: ServiceFetchConfiguration) -> None:
     if configuration.body in ("", None):
         return
 
@@ -197,7 +197,7 @@ def validate_request_body(configuration: "ServiceFetchConfiguration") -> None:
         )
 
 
-def validate_mapping_expression(configuration: "ServiceFetchConfiguration") -> None:
+def validate_mapping_expression(configuration: ServiceFetchConfiguration) -> None:
     mapping_type = configuration.data_mapping_type
     expression = configuration.mapping_expression
 

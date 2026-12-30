@@ -64,7 +64,7 @@ class JoinArgs:
 
 
 class TemplatedArgs:
-    def __init__(self, template: "_StrPromise", arg_names: Sequence[str]):
+    def __init__(self, template: _StrPromise, arg_names: Sequence[str]):
         self.template = template
         self.arg_names = arg_names
 
@@ -84,7 +84,7 @@ class TemplatedArgs:
 
 
 class FunctionLike(TemplatedArgs):
-    def __init__(self, template: "_StrPromise"):
+    def __init__(self, template: _StrPromise):
         self.template = template
         super().__init__(template, arg_names=[])
 

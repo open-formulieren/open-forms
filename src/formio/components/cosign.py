@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from typing import Literal, override
+from warnings import deprecated
 
 import msgspec
-from typing_extensions import deprecated
 
 from ..base_component import (
     BaseOpenFormsExtensions,

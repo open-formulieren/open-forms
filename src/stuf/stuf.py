@@ -41,7 +41,7 @@ class InvolvedParty:
         cls,
         service: StufService,
         prefix: Literal["zender", "ontvanger"],
-    ) -> "InvolvedParty":
+    ) -> InvolvedParty:
         kwargs = {name: getattr(service, f"{prefix}_{name}", "") for name in cls.NAMES}
         return cls(**kwargs)
 

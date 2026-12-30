@@ -18,13 +18,13 @@ from typing import (
     ClassVar,
     Literal,
     Protocol,
+    TypeIs,
     TypeVar,
     dataclass_transform,
 )
 
 import msgspec
 import structlog
-from typing_extensions import TypeIs
 
 from .templating import TestWithTrace, trace
 from .typing import ComponentValue, Value

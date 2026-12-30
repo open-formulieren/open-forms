@@ -33,7 +33,7 @@ def convert_attachment_metadata(apps: StateApps, _) -> None:
     ).iterator(chunk_size=BATCH_SIZE)
 
     # memory-efficient batch preparation for the bulk updates
-    for batch in batched(qs, BATCH_SIZE):
+    for batch in batched(qs, BATCH_SIZE, strict=False):
         to_update = []
         for attachment in batch:
             # ensure the _data_path is populated. For items inside edit grids, it must have

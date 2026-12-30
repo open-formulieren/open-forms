@@ -1,11 +1,11 @@
 from collections.abc import Mapping
+from warnings import deprecated
 
 from django.utils.translation import gettext as _
 
 from json_logic.meta import JSONLogicExpression, Operation
 from rest_framework import serializers
 from rest_framework.exceptions import ErrorDetail, ValidationError
-from typing_extensions import deprecated
 
 from openforms.api.utils import get_from_serializer_data_or_instance
 from openforms.appointments.utils import get_plugin

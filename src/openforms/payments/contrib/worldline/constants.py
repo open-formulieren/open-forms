@@ -64,7 +64,7 @@ class StatusCategory(models.TextChoices):
     refunded = "REFUNDED"
 
     @classmethod
-    def from_payment_status(cls, worldline_status: PaymentStatus) -> "StatusCategory":
+    def from_payment_status(cls, worldline_status: PaymentStatus) -> StatusCategory:
         return next(
             category
             for category, items in CATEGORY_TO_STATUS.items()
@@ -72,9 +72,7 @@ class StatusCategory(models.TextChoices):
         )
 
     @classmethod
-    def to_of_status(
-        cls, worldline_status_category: "StatusCategory"
-    ) -> OFPaymentStatus:
+    def to_of_status(cls, worldline_status_category: StatusCategory) -> OFPaymentStatus:
         return CATEGORY_TO_OF_STATUS[worldline_status_category]
 
 
@@ -85,7 +83,7 @@ class HostedCheckoutStatus(models.TextChoices):
     client_not_eligible = "CLIENT_NOT_ELIGIBLE_FOR_SELECTED_PAYMENT_PRODUCT"
 
     @classmethod
-    def to_payment_status(cls, value: "HostedCheckoutStatus") -> PaymentStatus:
+    def to_payment_status(cls, value: HostedCheckoutStatus) -> PaymentStatus:
         return CHECKOUT_STATUS_TO_STATUS[value]
 
 

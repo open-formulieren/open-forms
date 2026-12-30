@@ -60,7 +60,7 @@ CONFIGURATION: FormioConfiguration = {
 
 
 def apply_prefill(
-    configuration: FormioConfiguration, submission: "Submission", register=None
+    configuration: FormioConfiguration, submission: Submission, register=None
 ) -> FormioConfiguration:
     # apply_prefill used to be a public function in openforms.prefill, which became
     # obsolete after introducing the variables feature and has therefore been removed.

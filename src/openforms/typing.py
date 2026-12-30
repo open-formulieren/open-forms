@@ -4,7 +4,7 @@ import datetime
 import decimal
 import uuid
 from collections.abc import MutableMapping, Sequence
-from typing import TYPE_CHECKING, Any, NewType, Protocol
+from typing import TYPE_CHECKING, Any, NewType, Protocol, TypeIs
 
 from django.http import HttpRequest
 from django.http.response import HttpResponseBase
@@ -12,7 +12,6 @@ from django.utils.functional import Promise
 
 from dateutil.relativedelta import relativedelta
 from rest_framework.request import Request
-from typing_extensions import TypeIs
 
 if TYPE_CHECKING:
     from django.utils.functional import _StrOrPromise

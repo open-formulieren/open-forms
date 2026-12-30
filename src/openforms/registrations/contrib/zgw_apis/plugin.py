@@ -303,7 +303,7 @@ class ZGWRegistration(BasePlugin[RegistrationOptions]):
 
     @wrap_api_errors
     def pre_register_submission(
-        self, submission: "Submission", options: RegistrationOptions
+        self, submission: Submission, options: RegistrationOptions
     ) -> PreRegistrationResult:
         """
         Create a Zaak, so that we can have a registration ID.
