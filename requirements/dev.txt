@@ -1393,7 +1393,7 @@ waitress==3.0.2
     #   webtest
 wcmatch==13.0.1
     # via bump-my-version
-wcwidth==0.8.2
+wcwidth==0.9.6
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt

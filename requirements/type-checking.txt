@@ -1380,7 +1380,7 @@ waitress==3.0.2
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
     #   webtest
-wcwidth==0.8.2
+wcwidth==0.9.6
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt

@@ -1138,7 +1138,7 @@ vine==5.1.0
     #   amqp
     #   celery
     #   kombu
-wcwidth==0.8.2
+wcwidth==0.9.6
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
