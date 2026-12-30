@@ -21,7 +21,7 @@ Prerequisites
 
 You need the following libraries and/or programs:
 
-* `Python`_ 3.12
+* `Python`_ 3.14
 * `uv`_ or similar virtualenv tooling
 * `PostgreSQL`_ 14 or newer
 * `Redis`_ for `Celery`_ to work
@@ -75,7 +75,7 @@ machine.
 
    .. code-block:: bash
 
-       $ uv venv env --python 3.12
+       $ uv venv env --python 3.14
        $ source env/bin/activate
        $ uv pip install -r requirements/dev.txt
 
