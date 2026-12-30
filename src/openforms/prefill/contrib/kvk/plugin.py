@@ -90,7 +90,7 @@ class KVK_KVKNumberPrefill(BasePlugin):
             with client_function() as client:
                 result = client.get_profile(kvk_value)
                 cls.modify_result(result, client)
-        except (RequestException, NoServiceConfigured):
+        except RequestException, NoServiceConfigured:
             return {}
 
         values = dict()

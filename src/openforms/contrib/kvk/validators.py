@@ -79,7 +79,7 @@ class KVKRemoteValidatorMixin:
                 default=partial(get_kvk_search_results, query),
                 timeout=KVK_LOOKUP_CACHE_TIMEOUT,
             )
-        except (RequestException, NoServiceConfigured):
+        except RequestException, NoServiceConfigured:
             raise ValidationError(
                 self.error_messages["not_found"],
                 params={"type": self.value_label},

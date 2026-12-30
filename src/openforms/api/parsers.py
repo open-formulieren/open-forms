@@ -26,7 +26,7 @@ class MaxFilesizeMultiPartParser(parsers.MultiPartParser):
         # to parse.
         try:
             content_length = int(request.headers.get("content-length", 0))
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             content_length = 0
 
         # check that content length is not greater than what is allowed

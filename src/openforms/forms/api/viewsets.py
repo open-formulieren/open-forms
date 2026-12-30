@@ -292,7 +292,7 @@ class FormViewSet(
         try:
             UUID(lookup_value)
             self.lookup_field = "uuid"
-        except (TypeError, ValueError, AttributeError):  # not a valid UUID
+        except TypeError, ValueError, AttributeError:  # not a valid UUID
             self.lookup_field = "slug"
 
         return request

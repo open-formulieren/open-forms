@@ -123,7 +123,7 @@ class ResumeFormMixin(TemplateResponseMixin):
                 self.request, submission.auth_info.plugin
             )
             plugin_id = get_authentication_plugin(self.request, submission.form)
-        except (ValueError, KeyError):
+        except ValueError, KeyError:
             return False
 
         if not meets_plugin_requirements(self.request, submission.form, plugin_id):
@@ -326,7 +326,7 @@ class SearchSubmissionForCosignFormView(ThrottleMixin, UserPassesTestMixin, Form
         try:
             plugin_id = get_authentication_plugin(self.request, self.form)
             return meets_plugin_requirements(self.request, self.form, plugin_id)
-        except (ValueError, KeyError):
+        except ValueError, KeyError:
             return False
 
     def handle_no_permission(self):
@@ -475,7 +475,7 @@ class CosignOTPFormView(ThrottleMixin, UserPassesTestMixin, FormView):
             plugin_id = get_authentication_plugin(self.request, form)
             if not meets_plugin_requirements(self.request, form, plugin_id):
                 return False
-        except (ValueError, KeyError):
+        except ValueError, KeyError:
             return False
 
         # check that the submission is in the session...

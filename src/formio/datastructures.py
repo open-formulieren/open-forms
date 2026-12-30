@@ -122,7 +122,7 @@ class FormioData(UserDict[str, MutableComponentValue]):
             elif isinstance(value, list):
                 try:
                     value = value[int(k)]
-                except (ValueError, IndexError):
+                except ValueError, IndexError:
                     raise_error = True
             else:
                 raise_error = True
@@ -315,7 +315,7 @@ class FormioData(UserDict[str, MutableComponentValue]):
             elif isinstance(value, list):
                 try:
                     value = value[int(k)]
-                except (ValueError, IndexError):
+                except ValueError, IndexError:
                     return False
             else:
                 return False
@@ -350,7 +350,7 @@ class FormioData(UserDict[str, MutableComponentValue]):
         elif isinstance(container, list):
             try:
                 container.pop(int(last))
-            except (ValueError, IndexError):
+            except ValueError, IndexError:
                 raise error
         else:
             raise error
