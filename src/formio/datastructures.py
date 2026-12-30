@@ -2,8 +2,6 @@
 Datastructures tailored to work with Formio-shaped form definitions.
 """
 
-from __future__ import annotations
-
 import copy
 from collections import UserDict
 from collections.abc import (

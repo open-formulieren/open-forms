@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from django.utils.translation import get_language
 
 from maykin_api_clients.contrib.open_product import OpenProductClient, PaginationParams

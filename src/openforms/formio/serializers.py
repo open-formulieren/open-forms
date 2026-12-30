@@ -6,8 +6,6 @@ Formio.js 4.13.x:
 https://github.com/formio/formio.js/blob/4.13.x/src/validator/Validator.js.
 """
 
-from __future__ import annotations
-
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 

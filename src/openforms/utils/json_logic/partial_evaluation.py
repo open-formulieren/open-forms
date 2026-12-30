@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from json_logic import jsonLogic
 from json_logic.meta.expressions import (
     JSONLogicExpression,

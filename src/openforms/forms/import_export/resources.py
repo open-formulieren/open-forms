@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import re
 from abc import ABC, ABCMeta, abstractmethod
 from collections.abc import MutableMapping, Sequence

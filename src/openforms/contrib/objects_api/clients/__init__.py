@@ -9,8 +9,6 @@ The clients used are:
   in the form builder
 """
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING
 
 from zgw_consumers.client import build_client

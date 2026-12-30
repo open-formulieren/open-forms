@@ -2,8 +2,6 @@
 Base building blocks for Formio component type definitions.
 """
 
-from __future__ import annotations
-
 from abc import ABCMeta, abstractmethod
 from collections.abc import (
     Callable,

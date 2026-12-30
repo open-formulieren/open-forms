@@ -16,8 +16,6 @@ Currently there are two versions of cosigning, with a third in the making:
 * v3: will probably be similar to v2, but more rigid and without Formio components.
 """
 
-from __future__ import annotations
-
 from datetime import timedelta
 from functools import cached_property
 from typing import TYPE_CHECKING, Literal, NotRequired, TypedDict
