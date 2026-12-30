@@ -2,7 +2,7 @@
 -r base.txt
 
 # Documentation
-sphinx<9  # sphinx-tabs is not yet compatible
+sphinx>=9
 sphinx-rtd-theme
 sphinx-tabs
 sphinxcontrib-mermaid
