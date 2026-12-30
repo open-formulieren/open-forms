@@ -43,6 +43,9 @@
 }
 
 // Open Forms extensions - add opt-in support for responsive spacing.
+//
+// DEPRECATED - instead use viewport-specific overrides for the utrecht-page-footer
+// token values.
 .utrecht-page-footer {
   @include responsive.mobile-only {
     @include add-responsive-styles('mobile');

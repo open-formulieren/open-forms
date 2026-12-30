@@ -1,7 +1,9 @@
 @use '../lib/responsive';
 
 // Extensions of the utrecht-page-content component
-// TODO: deprecate in favour of stylesheet/viewport-specific overrides of design tokens
+//
+// DEPRECATED - instead use viewport-specific overrides for the utrecht-page-content
+// token values.
 .utrecht-page-content {
   @include responsive.mobile-only {
     padding-block-end: var(
