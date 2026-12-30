@@ -3,7 +3,7 @@ import tempfile
 from pathlib import Path
 
 from django.conf import settings
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 
 from django_webtest import WebTest
@@ -166,3 +166,19 @@ class AdminTests(WebTest):
         self.assertEqual(response.status_code, 302)
         theme.refresh_from_db()
         self.assertEqual(theme.stylesheet_file, "config/themes/my-theme.css")
+
+
+class ThemeClassNameTests(SimpleTestCase):
+    def test_css_selector(self):
+        cases = (
+            ("", ".openforms-theme"),
+            ("my-theme", ".my-theme"),
+            ("my-theme my-theme--dark-mode", ".my-theme.my-theme--dark-mode"),
+            (" my-theme  my-theme--dark-mode ", ".my-theme.my-theme--dark-mode"),
+        )
+
+        for classname, expected in cases:
+            with self.subTest(classname=classname):
+                theme = ThemeFactory.build(classname=classname)
+
+                self.assertEqual(theme.get_css_selector(), expected)
