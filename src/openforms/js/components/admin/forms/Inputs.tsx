@@ -1,58 +1,88 @@
 import classNames from 'classnames';
 import flatpickr from 'flatpickr';
-import PropTypes from 'prop-types';
-import React, {useContext, useEffect, useRef} from 'react';
+import {useContext, useEffect, useRef} from 'react';
 import {defineMessage, useIntl} from 'react-intl';
 
-import {FAIcon} from 'components/admin/icons';
+import {FAIcon} from '@/components/admin/icons';
 
 import {PrefixContext} from './Context';
 
-const Input = ({type = 'text', name, ...extraProps}) => {
+type InputProps = React.ComponentProps<'input'>;
+
+const Input: React.FC<InputProps> = ({type = 'text', name, ...extraProps}) => {
   const prefix = useContext(PrefixContext);
   name = prefix ? `${prefix}-${name}` : name;
   return <input type={type} name={name} {...extraProps} />;
 };
 
-Input.propTypes = {
-  type: PropTypes.string.isRequired,
-  name: PropTypes.string.isRequired,
-};
+interface BaseTextInputProps {
+  noVTextField: boolean;
+}
 
-const TextInput = ({noVTextField, ...props}) => (
+type TextInputProps = BaseTextInputProps & Omit<InputProps, 'type'>;
+
+const TextInput: React.FC<TextInputProps> = ({noVTextField, ...props}) => (
   <Input type="text" className={noVTextField ? '' : 'vTextField'} {...props} />
 );
 
-const TextArea = ({name, rows = 5, cols = 10, ...extraProps}) => {
+type TextAreaProps = React.ComponentProps<'textarea'>;
+
+const TextArea: React.FC<TextAreaProps> = ({name, rows = 5, cols = 10, ...extraProps}) => {
   const prefix = useContext(PrefixContext);
   name = prefix ? `${prefix}-${name}` : name;
   return <textarea name={name} rows={rows} cols={cols} {...extraProps} />;
 };
 
-const NumberInput = ({value, ...props}) => {
+type NumberInputProps = Omit<InputProps, 'type'>;
+
+const NumberInput: React.FC<NumberInputProps> = ({value, ...props}) => {
   // don't pass null or undefined values!
   const normalizedValue = value == null ? '' : value;
   return <Input type="number" value={normalizedValue} {...props} />;
 };
 
-const DateInput = props => <Input type="date" {...props} />;
+type DateInputProps = Omit<InputProps, 'type'>;
 
-const DateTimeInput = ({name, value, formatDatetime, onChange, ...extraProps}) => {
-  const datetimePickerRef = useRef();
+const DateInput: React.FC<DateInputProps> = props => <Input type="date" {...props} />;
+
+interface BaseDateTimeInputProps {
+  name: string;
+  value: string;
+  onChange: React.ChangeEventHandler<HTMLInputElement>;
+  formatDatetime?: (date: Date) => string;
+  placeholder?: string;
+}
+
+// The flatpickr options types aren't exposed directly, so we need to fetch them through
+// the method.
+type FlatpickrOptions = Parameters<typeof flatpickr>[1];
+type DateTimeInputProps = BaseDateTimeInputProps & FlatpickrOptions;
+
+const DateTimeInput: React.FC<DateTimeInputProps> = ({
+  name,
+  value,
+  formatDatetime,
+  onChange,
+  placeholder,
+  ...extraProps
+}) => {
+  const datetimePickerRef = useRef<HTMLInputElement | null>(null);
   const intl = useIntl();
 
-  const wrappedOnChange = (selectedDates, dateStr, instance) => {
+  const wrappedOnChange = (selectedDates: Date[], dateStr: string) => {
     let formattedDatetime = dateStr;
-    if (formatDatetime) formattedDatetime = formatDatetime(selectedDates[0]);
+    if (formatDatetime) {
+      formattedDatetime = formatDatetime(selectedDates[0]);
+    }
 
     const fakeEvent = {
       target: {name: name, value: formattedDatetime},
-    };
+    } as React.ChangeEvent<HTMLInputElement>;
     onChange(fakeEvent);
   };
 
   useEffect(() => {
-    const flatpickrInstance = flatpickr(datetimePickerRef.current, {
+    const flatpickrInstance = flatpickr(datetimePickerRef.current!, {
       onChange: wrappedOnChange,
       ...extraProps,
     });
@@ -63,7 +93,7 @@ const DateTimeInput = ({name, value, formatDatetime, onChange, ...extraProps}) =
   }, []);
 
   const placeHolder =
-    extraProps.placeholder ??
+    placeholder ??
     intl.formatMessage(
       defineMessage({
         description: 'datetime input widget placeholder',
@@ -86,21 +116,27 @@ const DateTimeInput = ({name, value, formatDatetime, onChange, ...extraProps}) =
         })}
         icon="times"
         onClick={() => {
-          onChange({target: {name, value: ''}});
+          const e = {
+            target: {name, value: ''},
+          } as React.ChangeEvent<HTMLInputElement>;
+          onChange(e);
         }}
       />
     </div>
   );
 };
 
-DateTimeInput.propTypes = {
-  name: PropTypes.string,
-  value: PropTypes.string,
-  formatDatetime: PropTypes.func,
-  onChange: PropTypes.func,
-};
+interface BaseCheckboxProps {
+  name: string;
+  label?: React.ReactNode; // pass label or aria-label
+  helpText?: React.ReactNode;
+  noVCheckbox?: boolean;
+  fullWidth?: boolean;
+}
 
-const Checkbox = ({
+type CheckboxProps = BaseCheckboxProps & Omit<InputProps, 'type'>;
+
+const Checkbox: React.FC<CheckboxProps> = ({
   name,
   label,
   helpText,
@@ -131,17 +167,18 @@ const Checkbox = ({
   );
 };
 
-Checkbox.propTypes = {
-  name: PropTypes.string.isRequired,
-  label: PropTypes.node, // pass label or aria-label
-  helpText: PropTypes.node,
-  noVCheckbox: PropTypes.bool,
-  fullWidth: PropTypes.bool,
-};
+interface BaseRadioProps {
+  name: string;
+  label: React.ReactNode;
+  idFor?: string;
+}
 
-const Radio = ({name, idFor, label, helpText, ...extraProps}) => {
-  const {disabled = false} = extraProps;
+type RadioProps = BaseRadioProps & Omit<InputProps, 'type'>;
+
+const Radio: React.FC<RadioProps> = ({name, idFor, label, ...extraProps}) => {
   const prefix = useContext(PrefixContext);
+  const {disabled = false} = extraProps;
+
   name = prefix ? `${prefix}-${name}` : name;
   idFor = idFor ? idFor : `id_${name}`;
   if (disabled) {
@@ -156,13 +193,9 @@ const Radio = ({name, idFor, label, helpText, ...extraProps}) => {
   );
 };
 
-Radio.propTypes = {
-  name: PropTypes.string.isRequired,
-  label: PropTypes.node.isRequired,
-  helpText: PropTypes.node,
-};
+type ImageUploadProps = Omit<InputProps, 'type' | 'accept'>;
 
-const ImageUpload = props => (
+const ImageUpload: React.FC<ImageUploadProps> = props => (
   <Input type="file" accept="image/png,image/jpeg,image/webp" {...props} />
 );
 
