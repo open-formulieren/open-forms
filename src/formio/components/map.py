@@ -1,4 +1,4 @@
-import uuid
+import uuid as _uuid
 from collections.abc import Callable, Sequence
 from typing import Annotated, Literal, NewType
 
@@ -30,7 +30,7 @@ class Overlay(FormioStruct):
     layers: Sequence[str]
     type: Literal["wms", "wfs"]
     url: str = ""  # dynamically set by the backend code
-    uuid: uuid.UUID | None = None  # can get cleared during import (!)
+    uuid: _uuid.UUID | None = None  # can get cleared during import (!)
 
 
 type MapValidatorKeys = Literal["required"]
