@@ -97,7 +97,7 @@ class BasePlugin[OptionsT: Options](ABC, AbstractBasePlugin):
         """
         return []
 
-    def get_variables(self) -> list[FormVariable]:
+    def get_variables(self) -> list["FormVariable"]:  # noqa: UP037
         """
         Return the static variables for this registration plugin.
         """

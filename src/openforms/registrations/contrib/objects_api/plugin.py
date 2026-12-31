@@ -203,7 +203,7 @@ class ObjectsAPIRegistration(BasePlugin[RegistrationOptions]):
             return response.json()
 
     @override
-    def get_variables(self) -> list[FormVariable]:
+    def get_variables(self) -> list["FormVariable"]:  # noqa: UP037
         return get_static_variables(variables_registry=variables_registry)
 
     @staticmethod
