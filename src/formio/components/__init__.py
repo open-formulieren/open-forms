@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from collections.abc import Iterator, MutableSequence, Sequence
 
 from .address_nl import AddressNL

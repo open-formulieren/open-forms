@@ -11,15 +11,15 @@ formats:
   - pdf
 
 build:
-  os: 'ubuntu-22.04'
+  os: 'ubuntu-26.04'
   apt_packages:
-    - libxml2-dev
-    - libxmlsec1-dev
-    - libxmlsec1-openssl
+    - libxml2-16
+    - libxmlsec1-1
+    - libxmlsec1-openssl1
     - wget
     - libmagic1
   tools:
-    python: '3.12'
+    python: '3.14'
   jobs:
     post_checkout:
       - bash bin/rtd_post_checkout.sh

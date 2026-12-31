@@ -737,7 +737,7 @@ class SelectBoxes(BasePlugin[SelectBoxesComponent]):
     def mutate_config_dynamically(
         self,
         component: SelectBoxesComponent,
-        submission: "Submission",
+        submission: Submission,
         data: FormioData,
     ) -> None:
         add_options_to_config(component, data, submission)
@@ -829,7 +829,7 @@ class Select(BasePlugin[SelectComponent]):
     empty_value = ""
 
     def mutate_config_dynamically(
-        self, component, submission: "Submission", data: FormioData
+        self, component, submission: Submission, data: FormioData
     ) -> None:
         add_options_to_config(
             component,
@@ -941,7 +941,7 @@ class Radio(BasePlugin[RadioComponent]):
     empty_value = ""
 
     def mutate_config_dynamically(
-        self, component: RadioComponent, submission: "Submission", data: FormioData
+        self, component: RadioComponent, submission: Submission, data: FormioData
     ) -> None:
         add_options_to_config(component, data, submission)
 

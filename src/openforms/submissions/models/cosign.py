@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from django.db import models
 from django.template import loader
 from django.utils import timezone

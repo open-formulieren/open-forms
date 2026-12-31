@@ -114,6 +114,14 @@ class GetRegistrationPluginVariablesViewTest(APITestCase):
 
         self.assertEqual(status.HTTP_403_FORBIDDEN, response.status_code)
 
+    def test_get_registration_plugin_variables_smoketest(self):
+        user = StaffUserFactory.create(user_permissions=["change_form"])
+        url = reverse("api:variables:registration")
+        self.client.force_authenticate(user=user)
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
     def test_get_registration_plugin_variable(self):
         user = StaffUserFactory.create(user_permissions=["change_form"])
         url = reverse(

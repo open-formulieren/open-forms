@@ -5,8 +5,6 @@ The top-level formio package uses pure Python (no Django!) definitions and tools
 with comonent types supported by Open Forms.
 """
 
-from __future__ import annotations
-
 from .base_component import Option, supports_multiple
 from .components import (
     BSN,

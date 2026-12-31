@@ -1,10 +1,8 @@
 from collections.abc import Generator
-from typing import Any, Protocol
+from typing import Any, Protocol, TypeIs
 
 from django.utils.encoding import force_str
 from django.utils.translation import gettext as _
-
-from typing_extensions import TypeIs
 
 from openforms.appointments.registry import register as appointments_register
 from openforms.contrib.brk.checks import BRKValidatorCheck
@@ -97,7 +95,7 @@ class ConfigurationCheck:
 
         return sections
 
-    def get_register_entries(self, register) -> Generator[Entry, None, None]:
+    def get_register_entries(self, register) -> Generator[Entry]:
         for plugin in register.iter_enabled_plugins():
             if hasattr(plugin, "iter_config_checks"):
                 yield from plugin.iter_config_checks()

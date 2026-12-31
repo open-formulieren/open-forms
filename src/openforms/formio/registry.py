@@ -12,8 +12,6 @@ smeared out across the codebase in similar but different implementations, while 
 the public API better defined and smaller.
 """
 
-from __future__ import annotations
-
 import abc
 from collections.abc import Callable
 from typing import (

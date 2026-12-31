@@ -31,7 +31,7 @@ runs:
       uses: maykinmedia/setup-django-backend@4a6c5facc65bb1dd510cf06be20871db11a156b3 # v1.4.2
       with:
         apt-packages: 'libxml2-16 libxmlsec1-1 libxmlsec1-openssl1 gettext postgresql-client gdal-bin jq'
-        python-version: '3.12'
+        python-version: '3.14'
         optimize-postgres: ${{ inputs.optimize-postgres }}
         pg-service: 'postgres'
         setup-node: ${{ inputs.setup-node }}

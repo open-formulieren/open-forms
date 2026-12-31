@@ -36,10 +36,10 @@ class CSPDict(TypedDict):
 
 
 def update_analytics_tool(
-    config: "AnalyticsToolsConfiguration",
+    config: AnalyticsToolsConfiguration,
     analytics_tool: AnalyticsTools,
     is_activated: bool,
-    tool_config: "ToolConfiguration",
+    tool_config: ToolConfiguration,
 ) -> None:
     # process the CSP headers
     csps: Sequence[CSPDict] = (

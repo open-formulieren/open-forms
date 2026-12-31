@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from collections.abc import Collection
 from typing import Literal, NotRequired, Required, TypedDict
 from uuid import UUID

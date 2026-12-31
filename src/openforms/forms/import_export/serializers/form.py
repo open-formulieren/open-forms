@@ -1,10 +1,10 @@
 from urllib.parse import urlparse
+from warnings import deprecated
 
 from django.urls import reverse
 from django.utils.crypto import get_random_string
 
 import structlog
-from typing_extensions import deprecated
 
 from openforms.config.models import Theme
 from openforms.contrib.objects_api.models import ObjectsAPIGroupConfig

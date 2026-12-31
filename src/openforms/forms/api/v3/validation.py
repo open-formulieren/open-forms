@@ -149,7 +149,7 @@ def parse_and_validate_logic_actions(
                     try:
                         # type check muted since we handle it at runtime
                         date.fromisoformat(action_value)  # pyright: ignore[reportArgumentType]
-                    except (ValueError, TypeError):
+                    except ValueError, TypeError:
                         errors[action_index]["action.value"].append(
                             ErrorDetail(
                                 _(

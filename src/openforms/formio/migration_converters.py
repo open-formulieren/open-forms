@@ -121,13 +121,13 @@ def fix_column_sizes(component: Component) -> bool:
         if not size_ok:
             try:
                 column["size"] = int(size)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 column["size"] = 6
 
         if not size_mobile_ok:
             try:
                 column["sizeMobile"] = int(size_mobile)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 column["sizeMobile"] = 4
 
     return changed

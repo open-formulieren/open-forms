@@ -9,7 +9,7 @@ class ClamAVStatus:
     error: str = ""
 
 
-def verify_clamav_connection(host: str, port: int, timeout: int) -> "ClamAVStatus":
+def verify_clamav_connection(host: str, port: int, timeout: int) -> ClamAVStatus:
     scanner = clamd.ClamdNetworkSocket(
         host=host,
         port=port,

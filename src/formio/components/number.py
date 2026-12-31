@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from collections.abc import Callable, Sequence
 from typing import Annotated, Literal, override
 
@@ -22,7 +20,7 @@ from ..typing import ComponentValue
 
 type NumberValidatorKeys = Literal["required", "min", "max"]
 
-type NumberTranslatableProperties = Literal["label", "description", "tooltip"]
+type NumberTranslatableProperties = Literal["label", "description", "suffix", "tooltip"]
 
 NumberExtensions = BaseOpenFormsExtensions[NumberTranslatableProperties]
 

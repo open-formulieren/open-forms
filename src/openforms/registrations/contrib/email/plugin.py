@@ -237,7 +237,7 @@ class EmailRegistration(BasePlugin[Options]):
             theme=submission.form.theme,
         )
 
-    def update_payment_status(self, submission: "Submission", options: Options):
+    def update_payment_status(self, submission: Submission, options: Options):
         recipients = options.get("payment_emails")
         config = GlobalConfiguration.get_solo()
 

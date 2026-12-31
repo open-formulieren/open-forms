@@ -1,11 +1,8 @@
-from __future__ import annotations
-
 from collections.abc import Iterator, MutableMapping, Sequence
-from typing import Any
+from typing import Any, TypeIs
 
 import structlog
 from opentelemetry import trace
-from typing_extensions import TypeIs
 
 from openforms.typing import JSONObject
 

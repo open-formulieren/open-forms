@@ -2471,8 +2471,12 @@ paths:
       - in: query
         name: catalogue_url
         schema:
-          type: string
-          format: uri
+          oneOf:
+          - type: string
+            format: uri
+            default: ''
+          - type: string
+            maxLength: 0
         description: Filter document types against this catalogue URL.
       - in: query
         name: objects_api_group
@@ -3417,8 +3421,12 @@ paths:
       - in: query
         name: catalogue_url
         schema:
-          type: string
-          format: uri
+          oneOf:
+          - type: string
+            format: uri
+            default: ''
+          - type: string
+            maxLength: 0
         description: Filter document types against this catalogue URL.
       - in: query
         name: zgw_api_group
@@ -7114,10 +7122,13 @@ components:
             $ref: '#/components/schemas/PaymentOption'
           readOnly: true
         priceVariableKey:
-          type: string
           description: Key of the variable that contains the calculated submission
             price.
-          pattern: ^(\w|\w[\w.\-]*\w)$
+          oneOf:
+          - type: string
+            pattern: ^(\w|\w[\w.\-]*\w)$
+          - type: string
+            maxLength: 0
         appointmentOptions:
           allOf:
           - $ref: '#/components/schemas/AppointmentOptions'
@@ -7663,9 +7674,12 @@ components:
           description: internal name for management purposes
           maxLength: 50
         slug:
-          type: string
-          maxLength: 100
-          pattern: ^[-a-zA-Z0-9_]+$
+          oneOf:
+          - type: string
+            maxLength: 100
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
           deprecated: true
         configuration:
           allOf:
@@ -8060,10 +8074,13 @@ components:
         index:
           type: integer
         slug:
-          type: string
           nullable: true
-          maxLength: 100
-          pattern: ^[-a-zA-Z0-9_]+$
+          oneOf:
+          - type: string
+            maxLength: 100
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
         configuration:
           allOf:
           - $ref: '#/components/schemas/FormDefinitionConfiguration'
@@ -8203,10 +8220,13 @@ components:
           type: integer
           readOnly: true
         slug:
-          type: string
           nullable: true
-          maxLength: 100
-          pattern: ^[-a-zA-Z0-9_]+$
+          oneOf:
+          - type: string
+            maxLength: 100
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
         formDefinition:
           $ref: '#/components/schemas/FormDefinitionV3'
         isApplicable:
@@ -8272,10 +8292,13 @@ components:
         payment:
           $ref: '#/components/schemas/FormPayment'
         priceVariableKey:
-          type: string
           description: Key of the variable that contains the calculated submission
             price.
-          pattern: ^(\w|\w[\w.\-]*\w)$
+          oneOf:
+          - type: string
+            pattern: ^(\w|\w[\w.\-]*\w)$
+          - type: string
+            maxLength: 0
         appointmentOptions:
           allOf:
           - $ref: '#/components/schemas/AppointmentOptions'
@@ -8687,6 +8710,7 @@ components:
         image:
           type: string
           format: uri
+          nullable: true
           readOnly: true
           title: Help callout page image
           description: Image for the help callout page, fetched from the global configuration.
@@ -8747,14 +8771,17 @@ components:
           title: Form to start
           description: UUID of the form about to be started.
         formUrl:
-          type: string
-          format: uri
           writeOnly: true
           title: Custom form url
           description: URL where the form is embedded when this is different from
             Open Forms itself. If left blank, then the redirect URL will use Open
             Forms' own form detail page.
-          maxLength: 1000
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 1000
+          - type: string
+            maxLength: 0
         representee:
           allOf:
           - $ref: '#/components/schemas/Representee'
@@ -9036,18 +9063,24 @@ components:
           format: uuid
           readOnly: true
         component:
-          type: string
           title: Form.io component key
           description: 'Sleutel van de Form.io-component waarop de actie van toepassing
             is. Dit veld is verplicht voor de actietypes `property` - anders is het
             optioneel. '
-          pattern: ^(\w|\w[\w.\-]*\w)$
+          oneOf:
+          - type: string
+            pattern: ^(\w|\w[\w.\-]*\w)$
+          - type: string
+            maxLength: 0
         variable:
-          type: string
           title: Key of the target variable
           description: Sleutel van de variabele die aangepast wordt door de actie.
             Dit veld is verplicht voor de actietypes `variable` - anders is het optioneel.
-          pattern: ^(\w|\w[\w.\-]*\w)$
+          oneOf:
+          - type: string
+            pattern: ^(\w|\w[\w.\-]*\w)$
+          - type: string
+            maxLength: 0
         formStepSlug:
           type: string
           description: Het URL-deel van de formulierstap waarop de actie van invloed
@@ -9200,10 +9233,13 @@ components:
           format: uuid
           readOnly: true
         slug:
-          type: string
           nullable: true
-          maxLength: 100
-          pattern: ^[-a-zA-Z0-9_]+$
+          oneOf:
+          - type: string
+            maxLength: 100
+            pattern: ^[-a-zA-Z0-9_]+$
+          - type: string
+            maxLength: 0
         formDefinition:
           type: string
           readOnly: true
@@ -10179,15 +10215,21 @@ components:
           type: string
           description: Body text of the confirmation page. May contain HTML!
         reportDownloadUrl:
-          type: string
-          format: uri
           description: Download URL for the generated PDF report. Note that this contain
             a timestamped token generated by the backend.
+          oneOf:
+          - type: string
+            format: uri
+          - type: string
+            maxLength: 0
         paymentUrl:
-          type: string
-          format: uri
           description: URL to retrieve the payment information. Note that this (will)
             contain(s) a timestamped token generated by the backend.
+          oneOf:
+          - type: string
+            format: uri
+          - type: string
+            maxLength: 0
         mainWebsiteUrl:
           type: string
           readOnly: true

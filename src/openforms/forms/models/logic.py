@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import uuid as _uuid
 from collections import defaultdict
 from collections.abc import Collection, Iterator, Mapping

@@ -134,7 +134,7 @@ def _generate_checkout_input(
     request: HttpRequest,
     payment: SubmissionPayment,
     options: PaymentOptions,
-    payment_plugin: "WorldlinePaymentPlugin",
+    payment_plugin: WorldlinePaymentPlugin,
 ) -> CheckoutInput:
     return_url = payment_plugin.get_return_url(request, payment)
     language_code = get_language()

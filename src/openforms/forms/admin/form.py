@@ -312,7 +312,7 @@ class FormAdmin(
                 export_options = json.loads(request.POST.get("export_options", "{}"))
                 serializer = FormAPIExportRequestSerializer(data=export_options)
                 serializer.is_valid(raise_exception=True)
-            except (json.JSONDecodeError, serializers.ValidationError):
+            except json.JSONDecodeError, serializers.ValidationError:
                 self.message_user(
                     request,
                     _("Something went wrong while exporting form {}").format(obj),

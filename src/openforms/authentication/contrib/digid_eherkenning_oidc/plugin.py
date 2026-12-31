@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from typing import assert_never
 
 from django.utils.translation import gettext_lazy as _

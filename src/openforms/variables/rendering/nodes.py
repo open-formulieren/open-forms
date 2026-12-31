@@ -50,7 +50,7 @@ class VariablesNode(Node):
             return ""
         return _("Variables")
 
-    def get_children(self) -> Iterator["Node"]:
+    def get_children(self) -> Iterator[Node]:
         for variable in self.variables:
             node = SubmissionValueVariableNode(
                 renderer=self.renderer, variable=variable
@@ -75,7 +75,7 @@ class SubmissionValueVariableNode(Node):
     def value(self) -> Any:
         return self.variable.value
 
-    def get_children(self) -> Iterator["Node"]:
+    def get_children(self) -> Iterator[Node]:
         return iter([])
 
     @property

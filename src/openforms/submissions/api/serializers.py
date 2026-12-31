@@ -2,6 +2,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import TypedDict
+from warnings import deprecated
 
 from django.conf import settings
 from django.contrib.sessions.backends.base import SessionBase
@@ -18,7 +19,6 @@ from ordered_model.serializers import OrderedModelSerializer
 from rest_framework import serializers
 from rest_framework.reverse import reverse
 from rest_framework_nested.serializers import NestedHyperlinkedModelSerializer
-from typing_extensions import deprecated
 
 from csp_post_processor.drf.fields import CSPPostProcessedHTMLField
 from openforms.api.utils import mark_experimental

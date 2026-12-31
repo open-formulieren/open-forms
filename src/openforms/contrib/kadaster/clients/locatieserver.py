@@ -48,7 +48,7 @@ def _parse_coordinates(doc: dict, key: str) -> tuple[float, float] | None:
     try:
         # we expect a two-tuple, and not any arbitrary shape
         coord0, coord1 = fromstr(wkt_value)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         logger.info("value_parse_error", key=key, doc=doc)
         return None
     return coord0, coord1

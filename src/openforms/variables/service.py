@@ -2,8 +2,6 @@
 Public Python API to access (static) form variables.
 """
 
-from __future__ import annotations
-
 from collections.abc import Collection
 from typing import TYPE_CHECKING
 

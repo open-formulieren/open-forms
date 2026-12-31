@@ -2,8 +2,6 @@
 Adapt structlog log records to django-timeline-logger compatible properties.
 """
 
-from __future__ import annotations
-
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING

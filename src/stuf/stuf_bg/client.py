@@ -24,14 +24,14 @@ class NoServiceConfigured(RuntimeError):
     pass
 
 
-def get_client() -> "Client":
+def get_client() -> Client:
     config = StufBGConfig.get_solo()
     if not (service := config.service):
         raise NoServiceConfigured("You must configure a service!")
     return StufBGClient(service)
 
 
-def StufBGClient(service: StufService) -> "Client":
+def StufBGClient(service: StufService) -> Client:
     """
     Client instance factory, given a service configured in the database.
     """

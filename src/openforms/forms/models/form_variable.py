@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import itertools
 from copy import copy, deepcopy
 from typing import TYPE_CHECKING, ClassVar

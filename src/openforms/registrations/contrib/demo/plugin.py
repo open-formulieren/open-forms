@@ -21,7 +21,7 @@ class DemoRegistration(BasePlugin[DemoOptions]):
         if extra_line := options.get("extra_line"):
             print(extra_line)
 
-    def update_payment_status(self, submission: "Submission", options: DemoOptions):
+    def update_payment_status(self, submission: Submission, options: DemoOptions):
         print(submission)
 
     def check_config(self):
@@ -42,7 +42,7 @@ class DemoFailRegistration(BasePlugin[DemoOptions]):
     ) -> NoReturn:
         raise RegistrationFailed("Demo failing registration")
 
-    def update_payment_status(self, submission: "Submission", options: DemoOptions):
+    def update_payment_status(self, submission: Submission, options: DemoOptions):
         pass
 
     def check_config(self):
@@ -63,7 +63,7 @@ class DemoExceptionRegistration(BasePlugin[DemoOptions]):
     ) -> NoReturn:
         raise Exception("Demo exception registration")
 
-    def update_payment_status(self, submission: "Submission", options: DemoOptions):
+    def update_payment_status(self, submission: Submission, options: DemoOptions):
         pass
 
     def check_config(self):

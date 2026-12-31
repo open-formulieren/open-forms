@@ -77,7 +77,7 @@ def get_tag_names_on_dockerhub() -> list[str]:
 
 def get_supported_tags(
     tag_configurations: list[TagConfiguration],
-) -> Iterator["SupportedTag"]:
+) -> Iterator[SupportedTag]:
     existing_tags = get_tag_names_on_dockerhub()
     for config in tag_configurations:
         has_extensions = config["hasExtensionsVariant"]
@@ -123,7 +123,7 @@ def get_supported_tags(
 
 def get_available_extensions(
     extension_configurations: list[ExtensionConfiguration],
-) -> list["Extension"]:
+) -> list[Extension]:
     extensions = []
     for config in extension_configurations:
         extensions.append(

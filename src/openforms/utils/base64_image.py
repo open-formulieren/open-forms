@@ -19,7 +19,7 @@ def decode_base64_image(value: str) -> tuple[bytes, str, str]:
     # appropriate memory constraints limits should be set.
     try:
         file_data: bytes = base64.b64decode(value, validate=True)
-    except (TypeError, binascii.Error, ValueError):
+    except TypeError, binascii.Error, ValueError:
         raise ValidationError(
             _("Failed to decode the (image) file data."),
             code="invalid",

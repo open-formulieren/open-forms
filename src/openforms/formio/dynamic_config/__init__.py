@@ -2,8 +2,6 @@
 Implement component-specific dynamic configuration based on (submission) state.
 """
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING
 
 from rest_framework.request import Request

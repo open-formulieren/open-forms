@@ -69,7 +69,7 @@ def is_authenticated_with_an_allowed_plugin(request: Request, form: Form) -> boo
     try:
         get_authentication_plugin(request, form)
         return True
-    except (ValueError, KeyError):
+    except ValueError, KeyError:
         return False
 
 

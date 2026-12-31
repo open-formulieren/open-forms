@@ -1,6 +1,6 @@
 [project]
 name = "openforms"
-requires-python = "== 3.12"
+requires-python = "== 3.14"
 
 [tool.uv.pip]
 emit-index-url = false

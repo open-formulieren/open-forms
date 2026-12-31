@@ -9,8 +9,6 @@ apps/packages:
   submodules and only their 'public' API should be imported and used.
 """
 
-from __future__ import annotations
-
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, Literal
 

@@ -412,7 +412,7 @@ dnspython==2.9.2
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   django-health-check
-docutils==0.21.2
+docutils==0.23.2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -429,7 +429,7 @@ drf-polymorphic==2.1.1
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
-drf-spectacular==0.29.0
+drf-spectacular==0.30.0
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -1094,11 +1094,8 @@ typing-extensions==4.15.0
     #   opentelemetry-exporter-otlp-proto-http
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
-    #   psycopg
     #   pydantic
     #   pydantic-core
-    #   pyopenssl
-    #   referencing
     #   typing-inspection
     #   zgw-consumers
 typing-inspection==0.4.2
@@ -1141,7 +1138,7 @@ vine==5.1.0
     #   amqp
     #   celery
     #   kombu
-wcwidth==0.8.2
+wcwidth==0.9.6
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt

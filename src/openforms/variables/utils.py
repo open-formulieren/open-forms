@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from datetime import datetime, time
 from typing import TYPE_CHECKING
 
@@ -34,7 +32,7 @@ def check_initial_value(initial_value: JSONObject, data_type: str) -> JSONObject
 
     try:
         return CHECK_VARIABLE_TYPE[data_type](initial_value)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return DEFAULT_INITIAL_VALUE[data_type]
 
 

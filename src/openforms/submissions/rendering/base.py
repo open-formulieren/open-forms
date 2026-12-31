@@ -18,7 +18,7 @@ class Node(ABC):
     to yield their children. Nodes are specialized to handle the data they are given.
     """
 
-    renderer: "Renderer"
+    renderer: Renderer
 
     @property
     def mode(self) -> RenderModes:
@@ -46,13 +46,13 @@ class Node(ABC):
             return True
 
     @abstractmethod
-    def get_children(self) -> Iterator["Node"]:
+    def get_children(self) -> Iterator[Node]:
         """
         Yield the specific child nodes in the node tree.
         """
         raise NotImplementedError("You must implement the 'get_children' method.")
 
-    def __iter__(self) -> Iterator["Node"]:
+    def __iter__(self) -> Iterator[Node]:
         """
         Yield the child nodes.
         """

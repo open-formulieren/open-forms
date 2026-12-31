@@ -13,7 +13,7 @@ from openforms.formio.variables import extract_variables_from_template_propertie
 from .utils import literal_getter
 
 
-def populate_from_form_definition_name(instance: "FormStep"):
+def populate_from_form_definition_name(instance: FormStep):
     existing_slug = instance.form_definition.slug
     return existing_slug or instance.form_definition.name
 

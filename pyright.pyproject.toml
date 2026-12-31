@@ -142,7 +142,7 @@ exclude = [
 ]
 ignore = []
 
-pythonVersion = "3.12"
+pythonVersion = "3.14"
 pythonPlatform = "Linux"
 
 reportUnnecessaryTypeIgnoreComment = "error"

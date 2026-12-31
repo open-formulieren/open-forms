@@ -363,7 +363,7 @@ class PaymentPlugin(BasePlugin):
         return payment
 
     def handle_return(
-        self, request: HttpRequest, payment: "SubmissionPayment", options
+        self, request: HttpRequest, payment: SubmissionPayment, options
     ) -> HttpResponse:
         return HttpResponseRedirect(payment.submission.form_url)
 

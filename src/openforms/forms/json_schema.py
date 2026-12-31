@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import uuid
 from collections import UserDict
 from collections.abc import Collection, Iterator, Sequence

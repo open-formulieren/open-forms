@@ -2,8 +2,6 @@
 Base building blocks for Formio component type definitions.
 """
 
-from __future__ import annotations
-
 from abc import ABCMeta, abstractmethod
 from collections.abc import (
     Callable,
@@ -18,13 +16,13 @@ from typing import (
     ClassVar,
     Literal,
     Protocol,
+    TypeIs,
     TypeVar,
     dataclass_transform,
 )
 
 import msgspec
 import structlog
-from typing_extensions import TypeIs
 
 from .templating import TestWithTrace, trace
 from .typing import ComponentValue, Value

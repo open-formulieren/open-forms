@@ -17,7 +17,7 @@ class NoServiceConfigured(RuntimeError):
     pass
 
 
-def get_client(submission: Submission | None = None) -> "BRKClient":
+def get_client(submission: Submission | None = None) -> BRKClient:
     config = BRKConfig.get_solo()
     if not (service := config.service):
         raise NoServiceConfigured("No BRK service configured!")

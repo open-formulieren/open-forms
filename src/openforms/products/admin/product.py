@@ -131,7 +131,7 @@ class ProductAdminForm(forms.ModelForm):
             # implemented
             except ClientResourceNotFoundError:
                 self.add_error("producttype_uuid", _("Invalid product type ID."))
-            except (requests.exceptions.HTTPError, ClientError):
+            except requests.exceptions.HTTPError, ClientError:
                 self.add_error(
                     "producttype_uuid",
                     _(

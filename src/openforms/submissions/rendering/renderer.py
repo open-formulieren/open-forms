@@ -6,8 +6,6 @@ modes. It is aware of the intrinsic tree-like structure of a submission and asso
 printable data.
 """
 
-from __future__ import annotations
-
 from collections.abc import Iterator
 from dataclasses import dataclass
 

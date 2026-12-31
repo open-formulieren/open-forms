@@ -2,8 +2,6 @@
 Utility classes for the submission report rendering.
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 
 from django.utils.html import format_html

@@ -9,7 +9,7 @@ FROM openformulieren/open-forms-sdk:${SDK_RELEASE} AS sdk-image
 
 # Stage 1 - Backend build environment
 # includes compilers and build tooling to create the environment
-FROM python:3.12-slim-bookworm AS backend-build
+FROM python:3.14-slim-bookworm AS backend-build
 
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
         pkg-config \
@@ -43,7 +43,7 @@ COPY ./patches /tmp/patches
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git \
     && rm -rf /var/lib/apt/lists/* \
-    && /tmp/patches/apply.sh /usr/local/lib/python3.12/site-packages
+    && /tmp/patches/apply.sh /usr/local/lib/python3.14/site-packages
 
 # Download and install nvm, but exclude npm as it's not needed in prod
 COPY .nvmrc /tmp/.nvmrc
@@ -79,7 +79,7 @@ COPY ./src /app/src
 RUN npm run postinstall && npm run build
 
 # Stage 3 - Build docker image suitable for production
-FROM python:3.12-slim-bookworm
+FROM python:3.14-slim-bookworm
 
 # Stage 3.1 - Set up the needed production dependencies
 # install all the dependencies for GeoDjango
@@ -127,7 +127,7 @@ COPY \
 VOLUME ["/app/log", "/app/media", "/app/private_media", "/app/certifi_ca_bundle"]
 
 # copy backend build deps
-COPY --from=backend-build /usr/local/lib/python3.12 /usr/local/lib/python3.12
+COPY --from=backend-build /usr/local/lib/python3.14 /usr/local/lib/python3.14
 COPY --from=backend-build /usr/local/bin/uwsgi /usr/local/bin/uwsgi
 COPY --from=backend-build /usr/local/bin/celery /usr/local/bin/celery
 COPY --from=backend-build /usr/local/bin/maykin-common /usr/local/bin/maykin-common

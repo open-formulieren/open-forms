@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from abc import ABC, abstractmethod
 from collections.abc import Collection
 from dataclasses import dataclass
@@ -99,7 +97,7 @@ class BasePlugin[OptionsT: Options](ABC, AbstractBasePlugin):
         """
         return []
 
-    def get_variables(self) -> list[FormVariable]:
+    def get_variables(self) -> list["FormVariable"]:  # noqa: UP037
         """
         Return the static variables for this registration plugin.
         """

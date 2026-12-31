@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import uuid as _uuid
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, ClassVar
