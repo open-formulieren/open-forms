@@ -476,7 +476,7 @@ drf-polymorphic==2.1.1
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
-drf-spectacular==0.29.0
+drf-spectacular==0.30.0
     # via
     #   -c requirements/ci.txt
     #   -r requirements/ci.txt
