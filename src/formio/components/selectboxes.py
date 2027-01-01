@@ -16,6 +16,7 @@ from ..base_component import (
     FormioStruct,
     Option,
     Registration,
+    SupportedLanguage,
     TranslatedErrors,
 )
 from ..templating import TestWithTrace
@@ -161,3 +162,29 @@ class Selectboxes(Component, tag="selectboxes"):
         result = own.get(reference, False)
         assert isinstance(result, bool)
         return result
+
+    def localize(self, language_code: SupportedLanguage, enabled: bool) -> None:
+        """
+        Apply the translations for the requested language code to the component.
+        """
+        if extensions := self.open_forms:
+            for prop, translation in extensions.iter_translations(
+                language_code, enabled
+            ):
+                match prop:
+                    case "label":
+                        self.label = translation
+                    case "description":
+                        self.description = translation
+                    case "tooltip":
+                        self.tooltip = translation
+                    case "placeholder":
+                        self.placeholder = translation
+                    case _:  # pragma: no cover
+                        assert_never(prop)
+
+        for item in self.faq_items:
+            item.localize(language_code, enabled)
+
+        for option in self.values:
+            option.localize(language_code, enabled)

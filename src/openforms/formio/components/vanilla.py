@@ -51,7 +51,6 @@ from formio import (
     TextField,
     Time,
 )
-from formio.base_component import SupportedLanguage
 from formio.components import Column
 from formio.components.content import ContentHTML
 from formio.components.file import MimeType
@@ -85,7 +84,6 @@ from ..formatters.formio import (
 from ..registry import BasePlugin, register
 from ..serializers import build_serializer
 from ..service import as_json_schema
-from .translations import translate_options
 from .utils import _normalize_pattern, sanitize_file_name
 from .validators import Base64PNGImageValidator, EmailVerificationValidator
 
@@ -727,13 +725,6 @@ class SelectBoxesPlugin(BasePlugin[Selectboxes]):
     ) -> None:
         add_options_to_config(component, data, submission)
 
-    def localize(
-        self, component: Selectboxes, language_code: SupportedLanguage, enabled: bool
-    ):
-        if not (options := component.values):
-            return
-        translate_options(options, language_code, enabled)
-
     def build_serializer_field(
         self, component: Selectboxes, parent_key_prefix: str
     ) -> serializers.Serializer:
@@ -810,13 +801,6 @@ class SelectPlugin(BasePlugin[Select]):
         self, component: Select, submission: Submission, data: FormioData
     ) -> None:
         add_options_to_config(component, data, submission)
-
-    def localize(
-        self, component: Select, language_code: SupportedLanguage, enabled: bool
-    ):
-        if not (options := component.data.values):
-            return
-        translate_options(options, language_code, enabled)
 
     def build_serializer_field(
         self, component: Select, parent_key_prefix: str
@@ -914,13 +898,6 @@ class RadioPlugin(BasePlugin[Radio]):
         self, component: Radio, submission: Submission, data: FormioData
     ) -> None:
         add_options_to_config(component, data, submission)
-
-    def localize(
-        self, component: Radio, language_code: SupportedLanguage, enabled: bool
-    ):
-        if not (options := component.values):
-            return
-        translate_options(options, language_code, enabled)
 
     def build_serializer_field(
         self, component: Radio, parent_key_prefix: str
@@ -1131,25 +1108,6 @@ class EditGridPlugin(BasePlugin[EditGrid]):
     data_type = FormVariableDataTypes.array
     data_subtype = FormVariableDataTypes.editgrid
     empty_value = []
-
-    def localize(
-        self, component: EditGrid, language_code: SupportedLanguage, enabled: bool
-    ) -> None:
-        # EditGrid doesn't use BaseExtensions due to missing camel->snake case
-        # conversion of some translatable properties
-        if not component.open_forms or not (
-            generic_translations := component.open_forms.translations
-        ):
-            return
-
-        translations = generic_translations.get(language_code)
-        if enabled and translations is not None:
-            for field in translations.__struct_fields__:
-                if not (translation := getattr(translations, field)):
-                    continue
-                setattr(component, field, translation)
-
-        component.open_forms.translations = msgspec.UNSET
 
     def build_serializer_field(
         self, component: EditGrid, parent_key_prefix: str

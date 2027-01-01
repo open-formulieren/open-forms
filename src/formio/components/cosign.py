@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from typing import Literal, override
+from typing import Literal, assert_never, override
 
 import msgspec
 from typing_extensions import deprecated
@@ -14,6 +14,7 @@ from ..base_component import (
     FAQItem,
     FormioStruct,
     Registration,
+    SupportedLanguage,
     TranslatedErrors,
 )
 from ..templating import TestWithTrace
@@ -43,6 +44,22 @@ class CosignV1(Component, tag="coSign"):
     def _test_templates(self, test_with_trace: TestWithTrace) -> None:
         test_with_trace(self.label, attribute="label")
         test_with_trace(self.description, attribute="description")
+
+    def localize(self, language_code: SupportedLanguage, enabled: bool) -> None:
+        """
+        Apply the translations for the requested language code to the component.
+        """
+        if extensions := self.open_forms:
+            for prop, translation in extensions.iter_translations(
+                language_code, enabled
+            ):
+                match prop:
+                    case "label":
+                        self.label = translation
+                    case "description":
+                        self.description = translation
+                    case _:  # pragma: no cover
+                        assert_never(prop)
 
 
 type CosignV2ValidatorKeys = Literal["required"]
@@ -102,3 +119,24 @@ class CosignV2(Component, tag="cosign"):
         test_with_trace(self.description, attribute="description")
         test_with_trace(self.tooltip, attribute="tooltip")
         test_with_trace(self.default_value, attribute="default_value")
+
+    def localize(self, language_code: SupportedLanguage, enabled: bool) -> None:
+        """
+        Apply the translations for the requested language code to the component.
+        """
+        if extensions := self.open_forms:
+            for prop, translation in extensions.iter_translations(
+                language_code, enabled
+            ):
+                match prop:
+                    case "label":
+                        self.label = translation
+                    case "description":
+                        self.description = translation
+                    case "tooltip":
+                        self.tooltip = translation
+                    case _:  # pragma: no cover
+                        assert_never(prop)
+
+        for item in self.faq_items:
+            item.localize(language_code, enabled)

@@ -1,9 +1,18 @@
 from pathlib import Path
 from unittest import TestCase
 
+import msgspec
+from hypothesis import given, strategies as st
+
 from .. import Content, get_template_trace_context, supports_multiple
-from ..components.content import ContentHTML
+from ..base_component import PropertyTranslations, SupportedLanguage
+from ..components.content import (
+    ContentExtensions,
+    ContentHTML,
+    ContentTranslatableProperties,
+)
 from .helpers import ComponentAssertions, load_json
+from .search_strategies import language_code_like, translations
 
 TEST_FILES = Path(__file__).parent.resolve() / "files" / "content"
 
@@ -43,3 +52,76 @@ class ContentTests(ComponentAssertions, TestCase):
         component.test_templates_with_trace(do_parse)
 
         self.assertEqual(attributes, {"html"})
+
+    @given(
+        language_code=...,
+        translations=translations(ContentTranslatableProperties),
+    )
+    def test_localize_assigns_translations_to_component(
+        self,
+        language_code: SupportedLanguage,
+        translations: PropertyTranslations[ContentTranslatableProperties],
+    ):
+        component = Content(
+            key="content",
+            html=ContentHTML("untranslated"),
+            open_forms=ContentExtensions(translations=translations),
+        )
+        expected_translations = translations.get(language_code, {})
+        for property in expected_translations:
+            value = (
+                ContentHTML("untranslated") if property == "html" else "untranslated"
+            )
+            setattr(component, property, value)
+
+        component.localize(language_code, enabled=True)
+
+        # check the component translations
+        translated_properties = {
+            prop: getattr(component, prop) for prop in expected_translations
+        }
+        self.assertEqual(translated_properties, expected_translations)
+
+    @given(
+        enabled=...,
+        language_code=...,
+        translations=st.one_of(
+            [translations(ContentTranslatableProperties), st.just(msgspec.UNSET)]
+        ),
+        include_extensions=...,
+    )
+    def test_localize_always_clears_metadata(
+        self,
+        enabled: bool,
+        language_code: SupportedLanguage,
+        translations: PropertyTranslations[ContentTranslatableProperties]
+        | msgspec.UnsetType,
+        include_extensions: bool,
+    ):
+        component = Content(key="content", html=ContentHTML("untranslated"))
+        if translations or include_extensions:
+            component.open_forms = ContentExtensions(translations=translations)
+
+        component.localize(language_code, enabled)
+
+        if component.open_forms:
+            self.assertIs(component.open_forms.translations, msgspec.UNSET)
+
+    @given(
+        language_code=language_code_like(),
+        translations=translations(ContentTranslatableProperties),
+    )
+    def test_does_not_crash_for_unknown_language_codes(
+        self,
+        language_code: str,
+        translations: PropertyTranslations[ContentTranslatableProperties],
+    ):
+        component = Content(
+            key="content",
+            html=ContentHTML("untranslated"),
+            open_forms=ContentExtensions(translations=translations),
+        )
+
+        result = component.localize(language_code, enabled=True)  # pyright: ignore[reportArgumentType]
+
+        self.assertIsNone(result)

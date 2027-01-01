@@ -28,22 +28,16 @@ from typing import (
 
 from django.utils.translation import gettext as _
 
-import msgspec
 from rest_framework import serializers
 from rest_framework.request import Request
 
 from formio import (
     AnyComponent,
-    Columns,
-    Content,
-    CosignV1,
-    Fieldset,
     FormioConfig,
     FormioData,
-    SoftRequiredErrors,
     supports_multiple,
 )
-from formio.base_component import BaseOpenFormsExtensions, SupportedLanguage
+from formio.base_component import SupportedLanguage
 from formio.typing import ComponentValue
 from openforms.formio.formatters.formio import DefaultFormatter
 from openforms.plugins.plugin import AbstractBasePlugin
@@ -150,11 +144,6 @@ class BasePlugin[ComponentT: AnyComponent](AbstractBasePlugin, abc.ABC):
     def mutate_config_dynamically(
         self, component: ComponentT, submission: Submission, data: FormioData
     ) -> AnyComponent | None: ...
-
-    def localize(
-        self, component: ComponentT, language_code: SupportedLanguage, enabled: bool
-    ):
-        pass  # noop by default, specific component types can extend the base behaviour
 
     @abc.abstractmethod
     def build_serializer_field(
@@ -333,55 +322,11 @@ class ComponentRegistry(BaseRegistry[BasePlugin]):
         :param enabled: whether translations are enabled or not. If translations are not
           enabled, the translation information should still be stripped from the
           component definition(s).
+
+        .. todo:: move this out of the registry and replace with direct method calls
+          from formio config
         """
-        of_extensions = getattr(component, "open_forms", None)
-        if isinstance(of_extensions, BaseOpenFormsExtensions):
-            # apply the generic translation behaviour even for unregistered components
-            if (
-                enabled
-                and (generic_translations := of_extensions.translations)
-                and (translations := generic_translations.get(language_code))
-                is not None
-            ):
-                for prop, translation in translations.items():
-                    if not translation:
-                        continue
-                    setattr(component, prop, translation)
-
-            # always drop translation meta information
-            if of_extensions.translations:
-                of_extensions.translations = msgspec.UNSET
-
-        # translate FAQItems
-        # FIXME: remove the type-specific checks here and defer to components
-        # themselves?
-        match component:
-            case Content() | Fieldset() | Columns() | SoftRequiredErrors() | CosignV1():
-                pass
-            case _:
-                for faq_item in component.faq_items:
-                    if (
-                        enabled
-                        and (meta := faq_item.open_forms) is not msgspec.UNSET
-                        and (generic_translations := meta.translations)
-                        is not msgspec.UNSET
-                        and (translations := generic_translations.get(language_code))
-                        is not None
-                    ):
-                        for prop, translation in translations.items():
-                            if not translation:
-                                continue
-                            setattr(faq_item, prop, translation)
-
-                    # always drop translation meta information
-                    if faq_item.open_forms and faq_item.open_forms.translations:
-                        faq_item.open_forms.translations = msgspec.UNSET
-
-        # check for component-specific localization hook
-        component_type = component.type
-        if (component_type) in self:
-            component_plugin: BasePlugin[AnyComponent] = self[component_type]
-            component_plugin.localize(component, language_code, enabled=enabled)
+        component.localize(language_code, enabled)
 
     def build_serializer_field(
         self, component: AnyComponent, parent_key_prefix: str

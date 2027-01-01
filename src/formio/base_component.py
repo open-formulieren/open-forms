@@ -19,6 +19,7 @@ from typing import (
     Literal,
     Protocol,
     TypeVar,
+    assert_never,
     dataclass_transform,
 )
 
@@ -222,6 +223,29 @@ class Component(msgspec.Struct, tag_field="type", metaclass=ComponentMeta):
 
         self._test_templates(_test_with_trace)
 
+    @abstractmethod
+    def localize(self, language_code: SupportedLanguage, enabled: bool) -> None:
+        """
+        Apply the translations for the requested language code to the component.
+
+        Components should implement this in a type-safe manner to make sure that:
+
+        * no translatable properties are forgotten/skipped.
+        * the exact types of the properties are kept - some attributes may be a ``str``
+          subclass that contains additional metadata.
+
+        See :meth:`BaseOpenFormsExtensions.iter_translations` for type-safe iteration
+        of the translatable properties, best combined with a ``match`` handler for the
+        properties.
+
+        :param language_code: the language code to extract the translations for and
+          apply on the component. Typically you'll want to assign the translatable
+          properties.
+        """
+        raise NotImplementedError(
+            f"Component type '{type(self)}' must implement 'localize'"
+        )
+
     def matches_value(self, *, reference: Value, own: ComponentValue) -> bool:
         """
         Check whether the reference value matches the own value.
@@ -299,7 +323,42 @@ P = TypeVar("P", bound=str)  # needs to be defined for msgspec
 type PropertyTranslations[P] = Mapping[SupportedLanguage, Mapping[P, str]]
 
 
-class BaseOpenFormsExtensions[P](FormioStruct):
+class TranslationsMixin[P]:
+    translations: PropertyTranslations[P] | msgspec.UnsetType = msgspec.UNSET
+
+    def iter_translations(
+        self, language_code: SupportedLanguage, enabled: bool
+    ) -> Iterator[tuple[P, str]]:
+        """
+        Yield the configured translations of the requested language code.
+
+        Only non-empty translations are yielded.
+
+        The generator is one-time use, at the end the translations metadata is cleared
+        to avoid it being serialized/leaking to the frontend.
+
+        :param language_code: the language code to extract the translations for and
+          apply on the component. Typically you'll want to assign the translatable
+          properties.
+        :param enabled: flag to enable or disable real translation machinery.
+          Translations are only yielded when enabled is ``True``, otherwise only the
+          cleanup will be invoked.
+        """
+        if self.translations is msgspec.UNSET:
+            return
+
+        translations = self.translations.get(language_code)
+        if translations is not None and enabled:
+            for property, translation in translations.items():
+                if not translation:
+                    continue
+                yield property, translation
+
+        # always drop translation meta information at the end to avoid leaking it
+        self.translations = msgspec.UNSET
+
+
+class BaseOpenFormsExtensions[P](TranslationsMixin[P], FormioStruct):
     translations: PropertyTranslations[P] | msgspec.UnsetType = msgspec.UNSET
     """
     Field properties that can be translated server-side.
@@ -329,10 +388,11 @@ class Registration(FormioStruct):
 
 # Structs for radio, selectboxes, select...
 
-type OptionTranslations = PropertyTranslations[Literal["label", "description"]]
+type OptionTranslatableProperties = Literal["label", "description"]
+type OptionTranslations = PropertyTranslations[OptionTranslatableProperties]
 
 
-class OptionExtensions(FormioStruct):
+class OptionExtensions(TranslationsMixin[OptionTranslatableProperties], FormioStruct):
     translations: OptionTranslations | msgspec.UnsetType = msgspec.UNSET
 
 
@@ -342,13 +402,33 @@ class Option(FormioStruct):
     description: str = ""
     open_forms: OptionExtensions | msgspec.UnsetType = msgspec.UNSET
 
+    def localize(self, language_code: SupportedLanguage, enabled: bool) -> None:
+        """
+        Apply the translations for the requested language code to the component.
+        """
+        if not (extensions := self.open_forms):
+            return
+
+        for prop, translation in extensions.iter_translations(language_code, enabled):
+            match prop:
+                case "label":
+                    self.label = translation
+                case "description":
+                    self.description = translation
+                case _:  # pragma: no cover
+                    assert_never(prop)
+
+        # always drop extension meta information at the end to avoid leaking it
+        self.open_forms = msgspec.UNSET
+
 
 # Structs for FAQ items, which support translations as well
 
-type FAQItemTranslations = PropertyTranslations[Literal["label", "content"]]
+type FAQItemTranslatableProperties = Literal["label", "content"]
+type FAQItemTranslations = PropertyTranslations[FAQItemTranslatableProperties]
 
 
-class FAQItemExtensions(FormioStruct):
+class FAQItemExtensions(TranslationsMixin[FAQItemTranslatableProperties], FormioStruct):
     translations: FAQItemTranslations | msgspec.UnsetType = msgspec.UNSET
 
 
@@ -357,3 +437,19 @@ class FAQItem(FormioStruct):
     label: str
     content: str
     open_forms: FAQItemExtensions | msgspec.UnsetType = msgspec.UNSET
+
+    def localize(self, language_code: SupportedLanguage, enabled: bool) -> None:
+        """
+        Apply the translations for the requested language code to the component.
+        """
+        if not (extensions := self.open_forms):
+            return
+
+        for prop, translation in extensions.iter_translations(language_code, enabled):
+            match prop:
+                case "label":
+                    self.label = translation
+                case "content":
+                    self.content = translation
+                case _:  # pragma: no cover
+                    assert_never(prop)

@@ -14,6 +14,7 @@ from ..base_component import (
     FormioStruct,
     Prefill,
     Registration,
+    SupportedLanguage,
     TranslatedErrors,
 )
 from ..templating import TestWithTrace
@@ -107,3 +108,24 @@ class Postcode(Component, tag="postcode"):
         )
         for _value in normalized:
             test_with_trace(_value or "", attribute="default_value")
+
+    def localize(self, language_code: SupportedLanguage, enabled: bool) -> None:
+        """
+        Apply the translations for the requested language code to the component.
+        """
+        if extensions := self.open_forms:
+            for prop, translation in extensions.iter_translations(
+                language_code, enabled
+            ):
+                match prop:
+                    case "label":
+                        self.label = translation
+                    case "description":
+                        self.description = translation
+                    case "tooltip":
+                        self.tooltip = translation
+                    case _:  # pragma: no cover
+                        assert_never(prop)
+
+        for item in self.faq_items:
+            item.localize(language_code, enabled)

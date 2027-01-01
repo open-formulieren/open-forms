@@ -75,7 +75,6 @@ from formio.components.datetime import (
 from formio.components.editgrid import (
     EditGridExtensions,
     EditGridTranslatableProperties,
-    EditGridTranslations,
 )
 from formio.components.email import EmailExtensions, EmailTranslatableProperties
 from formio.components.fieldset import (
@@ -2109,8 +2108,6 @@ class EditGridTranslationTests(SimpleTestCase):
         prop: EditGridTranslatableProperties,
         translation: str,
     ):
-        translations = EditGridTranslations()
-        setattr(translations, prop, translation)
         component = EditGrid(
             key="editgrid",
             label="Must always have a label",
@@ -2124,7 +2121,9 @@ class EditGridTranslationTests(SimpleTestCase):
                     ),
                 )
             ],
-            open_forms=EditGridExtensions(translations={lang_code: translations}),
+            open_forms=EditGridExtensions(
+                translations={lang_code: {prop: translation}},
+            ),
         )
         setattr(component, prop, f"Default {prop} value")
 
