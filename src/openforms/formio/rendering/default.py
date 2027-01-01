@@ -41,8 +41,12 @@ class ContainerMixin:
     if TYPE_CHECKING:
 
         def _is_visible_in_editgrid_item(
-            self, formio_config_wrapper: FormioConfigurationWrapper
+            self,
+            formio_config_wrapper: FormioConfigurationWrapper,
+            editgrid_group_node: EditGridGroupNode,
         ) -> bool: ...
+
+        def _get_parent_editgrid_group_node(self) -> EditGridGroupNode | None: ...
 
     @property
     def is_visible(self) -> bool:
@@ -60,8 +64,11 @@ class ContainerMixin:
 
         # We only pass the step data, since frontend logic only has access to the
         # current step data.
-        if isinstance(self.parent_node, EditGridGroupNode):
-            if not self._is_visible_in_editgrid_item(formio_config_wrapper):
+        parent_editgrid_group_node = self._get_parent_editgrid_group_node()
+        if isinstance(parent_editgrid_group_node, EditGridGroupNode):
+            if not self._is_visible_in_editgrid_item(
+                formio_config_wrapper, parent_editgrid_group_node
+            ):
                 return False
         elif is_hidden(
             self.component,
@@ -159,6 +166,7 @@ class ColumnsNode(ContainerMixin, ComponentNode):
                         if self.json_renderer_path
                         else f"{self.key}.{index}"
                     ),
+                    parent_node=self,
                 )
 
 
@@ -338,6 +346,7 @@ class EditGridNode(ContainerMixin, ComponentNode):
                 group_index=node_index,
                 path=path,
                 json_renderer_path=json_renderer_path,
+                parent_node=self,
             )
 
 
