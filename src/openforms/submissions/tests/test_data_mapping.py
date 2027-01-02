@@ -3,6 +3,7 @@ from django.test import TestCase
 
 from privates.test import temp_private_root
 
+from formio import convert_component, to_python
 from openforms.registrations.constants import REGISTRATION_ATTRIBUTE
 from openforms.submissions.mapping import (
     FieldConf,
@@ -103,12 +104,12 @@ class MappingTests(TestCase):
         }
         submission = SubmissionFactory.from_components(
             [
-                {"key": "voornaam", "mapping_attr": "xyz_voornaam"},
-                {"key": "achternaam", "mapping_attr": "xyz_achternaam"},
+                {"key": "voornaam", "registration": {"attribute": "xyz_voornaam"}},
+                {"key": "achternaam", "registration": {"attribute": "xyz_achternaam"}},
             ],
             submitted_data={"voornaam": "Foo", "achternaam": "Bar"},
         )
-        actual = apply_data_mapping(submission, mapping, "mapping_attr")
+        actual = apply_data_mapping(submission, mapping, "registration.attribute")
         expected = {
             "persoon": {
                 "voornaam": "Foo",
@@ -124,8 +125,8 @@ class MappingTests(TestCase):
         }
         submission = SubmissionFactory.from_components(
             [
-                {"key": "voornaam", "mapping_attr": "xyz_voornaam"},
-                {"key": "achternaam", "mapping_attr": "xyz_achternaam"},
+                {"key": "voornaam", "registration": {"attribute": "xyz_voornaam"}},
+                {"key": "achternaam", "registration": {"attribute": "xyz_achternaam"}},
             ],
             submitted_data={"voornaam": "Foo", "achternaam": "Bar"},
         )
@@ -138,7 +139,7 @@ class MappingTests(TestCase):
             },
         }
         actual = apply_data_mapping(
-            submission, mapping, "mapping_attr", target_dict=target_dict
+            submission, mapping, "registration.attribute", target_dict=target_dict
         )
         # submission should be glommed into the target
         expected = {
@@ -158,13 +159,13 @@ class MappingTests(TestCase):
         }
         submission = SubmissionFactory.from_components(
             [
-                {"key": "voornaam", "mapping_attr": "xyz_voornaam"},
-                {"key": "achternaam", "mapping_attr": "xyz_achternaam"},
+                {"key": "voornaam", "registration": {"attribute": "xyz_voornaam"}},
+                {"key": "achternaam", "registration": {"attribute": "xyz_achternaam"}},
             ],
             # we only submit part of the data
             submitted_data={"voornaam": "Foo"},
         )
-        actual = apply_data_mapping(submission, mapping, "mapping_attr")
+        actual = apply_data_mapping(submission, mapping, "registration.attribute")
         expected = {
             "persoon": {
                 "voornaam": "Foo",
@@ -179,11 +180,11 @@ class MappingTests(TestCase):
         }
         submission = SubmissionFactory.from_components(
             [
-                {"key": "voornaam", "mapping_attr": "xyz_voornaam"},
+                {"key": "voornaam", "registration": {"attribute": "xyz_voornaam"}},
             ],
             submitted_data={"voornaam": "Foo"},
         )
-        actual = apply_data_mapping(submission, mapping, "mapping_attr")
+        actual = apply_data_mapping(submission, mapping, "registration.attribute")
         expected = {
             "persoon": {
                 "voornaam": "Foo",
@@ -197,11 +198,11 @@ class MappingTests(TestCase):
         }
         submission = SubmissionFactory.from_components(
             [
-                {"key": "voornaam", "mapping_attr": "xyz_voornaam"},
+                {"key": "voornaam", "registration": {"attribute": "xyz_voornaam"}},
             ],
             submitted_data=None,
         )
-        actual = apply_data_mapping(submission, mapping, "mapping_attr")
+        actual = apply_data_mapping(submission, mapping, "registration.attribute")
         expected = {
             "persoon": {
                 "voornaam": "Bar",
@@ -217,11 +218,11 @@ class MappingTests(TestCase):
         }
         submission = SubmissionFactory.from_components(
             [
-                {"key": "voornaam", "mapping_attr": "xyz_voornaam"},
+                {"key": "voornaam", "registration": {"attribute": "xyz_voornaam"}},
             ],
             submitted_data={"voornaam": "Foo"},
         )
-        actual = apply_data_mapping(submission, mapping, "mapping_attr")
+        actual = apply_data_mapping(submission, mapping, "registration.attribute")
         expected = {
             "persoon": {
                 "voornaam": "FOO",
@@ -237,13 +238,13 @@ class MappingTests(TestCase):
         }
         submission = SubmissionFactory.from_components(
             [
-                {"key": "voornaam", "mapping_attr": "xyz_voornaam"},
+                {"key": "voornaam", "registration": {"attribute": "xyz_voornaam"}},
             ],
             submitted_data={"voornaam": "Foo"},
             form__name="BarForm",
             bsn="111222333",
         )
-        actual = apply_data_mapping(submission, mapping, "mapping_attr")
+        actual = apply_data_mapping(submission, mapping, "registration.attribute")
         expected = {
             "bsn": "111222333",
             "form": "BarForm",
@@ -259,12 +260,12 @@ class MappingTests(TestCase):
         }
         submission = SubmissionFactory.from_components(
             [
-                {"key": "voornaam", "mapping_attr": "xyz_voornaam"},
+                {"key": "voornaam", "registration": {"attribute": "xyz_voornaam"}},
                 {"key": "bijnaam"},
             ],
             submitted_data={"voornaam": "Foo", "bijnaam": "Bar"},
         )
-        actual = get_unmapped_data(submission, mapping, "mapping_attr")
+        actual = get_unmapped_data(submission, mapping, "registration.attribute")
         expected = {
             "bijnaam": "Bar",
         }
@@ -277,23 +278,27 @@ class MappingTests(TestCase):
                     "key": "voornaam",
                     "label": "Voornaam",
                     "type": "textfield",
-                    "mapping_attr": "xyz_voornaam",
+                    "registration": {"attribute": "xyz_voornaam"},
                 },
                 {
                     "key": "achternaam",
                     "label": "Achternaam",
                     "type": "textfield",
-                    "mapping_attr": "xyz_achternaam",
+                    "registration": {"attribute": "xyz_achternaam"},
                 },
             ],
             submitted_data={"voornaam": "Foo", "achternaam": "Bar"},
         )
 
-        actual = get_component(submission, "xyz_achternaam", "mapping_attr")
-        expected = {
-            "key": "achternaam",
-            "label": "Achternaam",
-            "type": "textfield",
-            "mapping_attr": "xyz_achternaam",
-        }
+        actual = get_component(submission, "xyz_achternaam", "registration.attribute")
+        expected = to_python(
+            convert_component(
+                {
+                    "key": "achternaam",
+                    "label": "Achternaam",
+                    "type": "textfield",
+                    "registration": {"attribute": "xyz_achternaam"},
+                }
+            )
+        )
         self.assertEqual(actual, expected)

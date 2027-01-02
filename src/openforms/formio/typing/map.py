@@ -13,7 +13,7 @@ class MapInteractions(TypedDict):
 
 
 class Overlay(TypedDict):
-    uuid: str
+    uuid: str | None
     label: str
     url: NotRequired[str]  # added in dynamically
     type: Literal["wms", "wfs"]

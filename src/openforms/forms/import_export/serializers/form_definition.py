@@ -37,7 +37,7 @@ def clear_wms_tile_layers(data: FormDefinitionData):
         # Casting for type-safety, we know that the component is a map component
         component = cast(MapComponent, component)
         for overlay in component.get("overlays", []):
-            overlay["uuid"] = ""
+            overlay["uuid"] = None
             overlay["layers"] = []
 
 
@@ -67,7 +67,7 @@ def remove_prefill_from_component_configuration(data: FormDefinitionData):
     either the representation of data to be exported or data to be imported.
     """
     for component in iter_components(data.get("configuration", {})):
-        if "prefill" not in component:
+        if "prefill" not in component or not isinstance(component["prefill"], dict):
             return
         component["prefill"]["plugin"] = ""
         component["prefill"]["attribute"] = ""
@@ -105,11 +105,17 @@ class FormDefinitionExportSerializer(
         "translations",
     )
 
+    def _reset_formio_config_cache(self, instance: FormDefinition) -> None:
+        # invalidate cache that breaks export data processing
+        if hasattr(instance, "formio_config"):
+            del instance.formio_config
+
     def remove_sensitive_content(
         self,
         instance: FormDefinition,
         representation: FormDefinitionData,
     ) -> FormDefinitionData:
+        self._reset_formio_config_cache(instance)
         representation = super().remove_sensitive_content(instance, representation)
 
         if (form := self.context.get("form", None)) is None:
@@ -127,6 +133,20 @@ class FormDefinitionExportSerializer(
                 component["defaultValue"] = ""
 
         return representation
+
+    def remove_excluded_form_configuration(
+        self, instance: FormDefinition, representation: FormDefinitionData
+    ) -> FormDefinitionData:
+        self._reset_formio_config_cache(instance)
+        return super().remove_excluded_form_configuration(instance, representation)
+
+    def remove_excluded_additional_form_configuration(
+        self, instance: FormDefinition, representation: FormDefinitionData
+    ) -> FormDefinitionData:
+        self._reset_formio_config_cache(instance)
+        return super().remove_excluded_additional_form_configuration(
+            instance, representation
+        )
 
 
 class FormDefinitionImportSerializer(

@@ -206,7 +206,7 @@ interactions:
       "Rm9ybXVsaWVybmFhbSxJbnplbmRpbmdkYXR1bSx2b29yTmFhbSxhY2h0ZXJOYWFtLGJyZWFrDQpGb3JtIDA3NSwyMDI0LTA4LTE5IDE1OjQwOjM0LEphbmUsRG9lLA0K",
       "status": "definitief", "bestandsnaam": "open-forms-Form 075 (csv).csv", "ontvangstdatum":
       null, "beschrijving": "Ingezonden formulierdata", "indicatieGebruiksrecht":
-      false, "bestandsomvang": 96}'
+      false, "bestandsomvang": 94}'
     headers:
       Accept:
       - '*/*'

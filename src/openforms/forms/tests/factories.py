@@ -4,7 +4,7 @@ import uuid
 import factory.fuzzy
 import msgspec
 
-from formio import FormioConfig, InvalidFormioTree
+from formio import FormioConfig, InvalidFormioTree, to_python
 from openforms.authentication.registry import register as authentication_registry
 from openforms.products.tests.factories import ProductFactory
 from openforms.registrations.registry import register as registration_registry
@@ -221,17 +221,17 @@ class FormDefinitionFactory(factory.django.DjangoModelFactory[FormDefinition]):
     @classmethod
     def build(cls, **kwargs) -> FormDefinition:
         instance = super().build(**kwargs)
-        cls._verify_formio_configuration(instance)
+        cls._normalize_formio_configuration(instance)
         return instance
 
     @classmethod
     def create(cls, **kwargs) -> FormDefinition:
         instance = super().create(**kwargs)
-        cls._verify_formio_configuration(instance)
+        cls._normalize_formio_configuration(instance)
         return instance
 
     @classmethod
-    def _verify_formio_configuration(cls, instance: FormDefinition) -> None:
+    def _normalize_formio_configuration(cls, instance: FormDefinition) -> None:
         components = instance.configuration.get("components", [])
         config = FormioConfig(name="<tests>", components=components)
         try:
@@ -244,6 +244,9 @@ class FormDefinitionFactory(factory.django.DjangoModelFactory[FormDefinition]):
             raise ValueError(
                 "The formio configuration produces an invalid component tree."
             ) from exc
+        instance.configuration = {"components": to_python(config.components)}
+        if instance.pk:
+            instance.save(update_fields=("configuration",))
 
 
 class FormStepFactory(factory.django.DjangoModelFactory):
@@ -352,10 +355,9 @@ class FormVariableFactory(factory.django.DjangoModelFactory):
         else:
             candidates = FormDefinition.objects.filter(formstep__form=obj.form)
             for candidate in candidates:
-                for component in candidate.iter_components(recursive=True):
-                    if component["key"] == obj.key:
-                        obj.form_definition = candidate
-                        break
+                if obj.key in candidate.formio_config:
+                    obj.form_definition = candidate
+                    break
             else:
                 raise ValueError(
                     "Bad test data setup - no form definition definition found "

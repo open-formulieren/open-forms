@@ -9,12 +9,11 @@ from django.utils.translation import get_language, gettext_lazy as _
 
 import structlog
 
+from formio import ComponentDict, FormioConfig, to_python
 from openforms.formio.service import (
-    FormioConfigurationWrapper,
     get_translated_custom_error_messages,
     localize_components,
 )
-from openforms.formio.typing import Component
 from openforms.plugins.exceptions import InvalidPluginConfiguration
 from openforms.typing import StrOrPromise
 
@@ -211,7 +210,7 @@ class JccRestPlugin(BasePlugin):
         condition: bool | None,
         *field_values: FieldState | None,
         component_factory,
-    ) -> list[Component]:
+    ) -> list[ComponentDict]:
         """
         Returns a list with the default component when isAnyPhoneNumberRequired or
         areFirstNameOrInitialsRequired are set to True.
@@ -223,7 +222,9 @@ class JccRestPlugin(BasePlugin):
         return []
 
     def _extract_rendered_fields(
-        self, required_fields: RawCustomerFields, saved_components: dict[str, Component]
+        self,
+        required_fields: RawCustomerFields,
+        saved_components: dict[str, ComponentDict],
     ) -> dict[str, bool]:
         """
         Based on the retrieved fields returns a dict with the field name and a boolean,
@@ -320,7 +321,7 @@ class JccRestPlugin(BasePlugin):
         # current components configuration
         jcc_rest_config = JccRestConfig.get_solo()
         saved_components = jcc_rest_config.configuration["components"]
-        saved_components_by_key: dict[str, Component] = {
+        saved_components_by_key: dict[str, ComponentDict] = {
             component["key"]: component for component in saved_components
         }
 
@@ -329,7 +330,7 @@ class JccRestPlugin(BasePlugin):
             required_fields, saved_components_by_key
         )
 
-        components: list[Component] = []
+        components: list[ComponentDict] = []
         # Name / initials defaults
         components.extend(
             self._get_default_component(
@@ -361,9 +362,11 @@ class JccRestPlugin(BasePlugin):
 
         # Explicitly declared visible fields
         for field, is_required in rendered_fields.items():
-            saved_components_by_key[field].setdefault("validate", {})["required"] = (
-                is_required
-            )
+            component = saved_components_by_key[field]
+            if "validate" not in component:
+                component["validate"] = {}
+            assert isinstance(component["validate"], dict)
+            component["validate"]["required"] = is_required
             components.append(saved_components_by_key[field])
 
         rendered_keys = {component["key"] for component in components}
@@ -408,10 +411,15 @@ class JccRestPlugin(BasePlugin):
 
         # Make sure the components are localized
         current_language = get_language()
-        config_wrapper = FormioConfigurationWrapper({"components": components})
-        get_translated_custom_error_messages(config_wrapper, current_language)
-        localize_components(config_wrapper, current_language)
 
+        formio_config = FormioConfig(
+            name="<appointmnet contact details>",
+            components=components,
+        )
+        get_translated_custom_error_messages(formio_config, current_language)  # pyright: ignore[reportArgumentType]
+        localize_components(formio_config, current_language)  # pyright: ignore[reportArgumentType]
+
+        components = list(to_python(formio_config.components))
         return (components, required_group_fields)
 
     def create_appointment(

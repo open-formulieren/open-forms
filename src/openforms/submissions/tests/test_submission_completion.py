@@ -226,8 +226,8 @@ class SubmissionCompletionTests(SubmissionsMixin, APITestCase):
         Test that non-applicable form steps are not processed during validation of
         submission completion.
 
-        FIXME: this test violates the invariant that forms must have unique component
-        IDs...
+        The non-applicable steps contain required fields without data - if they were
+        validated, they would produce additional errors.
         """
         form = FormFactory.create()
         step_1 = FormStepFactory.create(
@@ -250,8 +250,9 @@ class SubmissionCompletionTests(SubmissionsMixin, APITestCase):
                 "components": [
                     {
                         "type": "number",
-                        "key": "age",
-                        "label": "Age",
+                        "key": "partnerAge",
+                        "label": "Partner age",
+                        "validate": {"required": True},
                     }
                 ]
             },
@@ -293,8 +294,9 @@ class SubmissionCompletionTests(SubmissionsMixin, APITestCase):
                 "components": [
                     {
                         "type": "textfield",
-                        "key": "driverId",
-                        "label": "Driver ID",
+                        "key": "partnerDriverId",
+                        "label": "Partner driver ID",
+                        "validate": {"required": True},
                     }
                 ]
             },
@@ -306,8 +308,8 @@ class SubmissionCompletionTests(SubmissionsMixin, APITestCase):
                 "components": [
                     {
                         "type": "textfield",
-                        "key": "driverId",
-                        "label": "Driver ID",
+                        "key": "licenseNumber",
+                        "label": "License number",
                     }
                 ]
             },
@@ -348,7 +350,7 @@ class SubmissionCompletionTests(SubmissionsMixin, APITestCase):
             submission=submission,
             form_step=step_5,
             data={
-                "driverId": "0001",
+                "licenseNumber": "0001",
             },
         )
         self._add_submission_to_session(submission)

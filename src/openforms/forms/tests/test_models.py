@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils.translation import gettext as _
 
+from formio import FormioConfig, convert_components, to_python
 from openforms.utils.tests.feature_flags import enable_feature_flag
 from openforms.variables.constants import FormVariableDataTypes, FormVariableSources
 
@@ -141,8 +142,8 @@ class FormTestCase(TestCase):
         FormStepFactory.create(form=form, form_definition=def_1)
         FormStepFactory.create(form=form, form_definition=def_2)
 
-        actual = form.get_keys_for_email_confirmation()
-        self.assertEqual(set(actual), {"aaa", "bbb"})
+        actual = set(form.get_keys_for_email_confirmation())
+        self.assertEqual(actual, {"aaa", "bbb"})
 
     def test_iter_components(self):
         form = FormFactory.create()
@@ -185,60 +186,68 @@ class FormTestCase(TestCase):
 
         with self.subTest("recursive"):
             actual = list(form.iter_components(recursive=True))
-            expected = [
-                {
-                    "key": "aaa",
-                    "label": "AAA",
-                    "type": "textfield",
-                },
-                {
-                    "key": "bbb",
-                    "type": "fieldset",
-                    "label": "BBB",
-                    "components": [
+            expected = to_python(
+                convert_components(
+                    [
+                        {
+                            "key": "aaa",
+                            "label": "AAA",
+                            "type": "textfield",
+                        },
+                        {
+                            "key": "bbb",
+                            "type": "fieldset",
+                            "label": "BBB",
+                            "components": [
+                                {
+                                    "key": "ccc",
+                                    "type": "textfield",
+                                    "label": "CCC",
+                                    "multiple": True,
+                                    "defaultValue": [],
+                                },
+                            ],
+                        },
                         {
                             "key": "ccc",
-                            "type": "textfield",
                             "label": "CCC",
+                            "type": "textfield",
                             "multiple": True,
                             "defaultValue": [],
                         },
-                    ],
-                },
-                {
-                    "key": "ccc",
-                    "label": "CCC",
-                    "type": "textfield",
-                    "multiple": True,
-                    "defaultValue": [],
-                },
-            ]
+                    ]
+                )
+            )
 
             self.assertEqual(actual, expected)
 
         with self.subTest("non-recursive"):
             actual = list(form.iter_components(recursive=False))
-            expected = [
-                {
-                    "key": "aaa",
-                    "label": "AAA",
-                    "type": "textfield",
-                },
-                {
-                    "key": "bbb",
-                    "type": "fieldset",
-                    "label": "BBB",
-                    "components": [
+            expected = to_python(
+                convert_components(
+                    [
                         {
-                            "key": "ccc",
+                            "key": "aaa",
+                            "label": "AAA",
                             "type": "textfield",
-                            "label": "CCC",
-                            "multiple": True,
-                            "defaultValue": [],
                         },
-                    ],
-                },
-            ]
+                        {
+                            "key": "bbb",
+                            "type": "fieldset",
+                            "label": "BBB",
+                            "components": [
+                                {
+                                    "key": "ccc",
+                                    "type": "textfield",
+                                    "label": "CCC",
+                                    "multiple": True,
+                                    "defaultValue": [],
+                                },
+                            ],
+                        },
+                    ]
+                )
+            )
 
             self.assertEqual(actual, expected)
 
@@ -278,18 +287,22 @@ class FormTestCase(TestCase):
 
         # check we fixed the ordering of form steps
         actual = list(form.iter_components(recursive=True))
-        expected = [
-            {
-                "key": "aaa",
-                "label": "AAA",
-                "type": "textfield",
-            },
-            {
-                "key": "bbb",
-                "label": "BBB",
-                "type": "textfield",
-            },
-        ]
+        expected = to_python(
+            convert_components(
+                [
+                    {
+                        "key": "aaa",
+                        "label": "AAA",
+                        "type": "textfield",
+                    },
+                    {
+                        "key": "bbb",
+                        "label": "BBB",
+                        "type": "textfield",
+                    },
+                ]
+            )
+        )
 
         self.assertEqual(actual, expected)
 
@@ -420,7 +433,7 @@ class FormDefinitionTestCase(TestCase):
             }
         )
 
-        keys = form_definition.get_keys_for_email_confirmation()
+        keys = set(form_definition.get_keys_for_email_confirmation())
 
         self.assertIn("aaa", keys)
         self.assertNotIn("bbb", keys)
@@ -486,6 +499,45 @@ class FormDefinitionTestCase(TestCase):
         used_in_num = fd.used_in.count()
 
         self.assertEqual(used_in_num, 0)
+
+    # TODO: hypothesis to generate any valid formio definition
+    def test_get_formio_config(self):
+        fd: FormDefinition = FormDefinitionFactory.build(
+            configuration={
+                "components": [
+                    {
+                        "type": "textfield",
+                        "key": "myLittleTextfield",
+                        "label": "Simple plain textfield component",
+                    },
+                    {
+                        "type": "fieldset",
+                        "key": "aContainer",
+                        "label": "Field set for other components",
+                        "components": [
+                            {
+                                "type": "date",
+                                "key": "itsADateThen",
+                                "label": "Normal leaf node again",
+                            },
+                        ],
+                    },
+                ],
+            }
+        )
+
+        formio_config = fd.formio_config
+
+        assert isinstance(formio_config, FormioConfig)
+        tree = formio_config.tree
+        tree2 = fd.formio_config.tree
+        # test identity (caching, to avoid excessive parsing/processing)
+        self.assertIs(tree2, tree)
+        self.assertEqual(tree.count, 3)
+        self.assertEqual(tree.count_unique, 3)
+        date_node = tree.find(data_id="itsADateThen")
+        assert date_node is not None
+        self.assertEqual(date_node.depth(), 2)
 
 
 class FormStepTestCase(TestCase):

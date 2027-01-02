@@ -66,9 +66,11 @@ class BaseExportSerializer[MT: Model, RT: Representation](serializers.Serializer
         if self.export_options.remove_sensitive_content:
             representation = self.remove_sensitive_content(instance, representation)
 
-        representation = self.remove_excluded_form_configuration(representation)
+        representation = self.remove_excluded_form_configuration(
+            instance, representation
+        )
         representation = self.remove_excluded_additional_form_configuration(
-            representation
+            instance, representation
         )
 
         return representation
@@ -83,7 +85,9 @@ class BaseExportSerializer[MT: Model, RT: Representation](serializers.Serializer
                 del cleaned_representation[key]
         return cleaned_representation
 
-    def remove_excluded_form_configuration(self, representation: RT) -> RT:
+    def remove_excluded_form_configuration(
+        self, instance: MT, representation: RT
+    ) -> RT:
         options_to_keep = set(self.export_options.form_configuration)
 
         for config in self.excluded_form_configuration_cleanup:
@@ -92,7 +96,9 @@ class BaseExportSerializer[MT: Model, RT: Representation](serializers.Serializer
 
         return representation
 
-    def remove_excluded_additional_form_configuration(self, representation: RT) -> RT:
+    def remove_excluded_additional_form_configuration(
+        self, instance: MT, representation: RT
+    ) -> RT:
         options_to_keep = set(self.export_options.additional_form_configuration)
 
         for config in self.excluded_additional_form_configuration_cleanup:

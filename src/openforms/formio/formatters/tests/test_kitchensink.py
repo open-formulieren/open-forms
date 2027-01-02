@@ -5,6 +5,7 @@ from django.utils.translation import gettext as _
 
 from privates.test import temp_private_root
 
+from formio import ComponentDict, convert_component
 from openforms.submissions.models import Submission
 from openforms.submissions.rendering import Renderer, RenderModes
 from openforms.submissions.tests.factories import (
@@ -31,14 +32,16 @@ def _get_printable_data(submission: Submission) -> list[tuple[str, Any]]:
     data = state.get_data()
     renderer = Renderer(submission, mode=RenderModes.summary, as_html=False)
 
-    for component in filter_printable(submission.form.iter_components(recursive=True)):
+    for _component in filter_printable(submission.form.iter_components(recursive=True)):
+        component = ComponentDict(**_component)
         component_node = ComponentNode.build_node(
-            step_data=data, component=component, renderer=renderer
+            step_data=data, component=convert_component(component), renderer=renderer
         )
 
         key = component["key"]
         value = component_node.display_value
-        printable_data.append((component.get("label", key), value))
+        label = str(component.get("label", key))
+        printable_data.append((label, value))
 
     return printable_data
 

@@ -794,7 +794,7 @@ def collect_invalid_map_component_overlays() -> list[InvalidMapComponentOverlay]
 
     with WMS() as wms_helper:
         for form, component, overlay in _iter_overlays():
-            overlay_url = wms_tile_layers_map.get(overlay["uuid"])
+            overlay_url = wms_tile_layers_map.get(overlay["uuid"] or "")
 
             # Is the uuid connected to a known WMS tile layer
             if not overlay_url:

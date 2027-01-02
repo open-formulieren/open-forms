@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
-from typing import Literal
+from collections.abc import Callable, Sequence
+from typing import Literal, assert_never
 
 import msgspec
 
 from ..base_component import (
+    BaseOpenFormsExtensions,
     Component,
     FAQItem,
     FormioStruct,
@@ -19,29 +20,13 @@ type EditGridTranslatableProperties = Literal[
     "label",
     "description",
     "tooltip",
-    "group_label",
-    "add_another",
-    "remove_row",
-    "save_row",
+    "groupLabel",
+    "addAnother",
+    "removeRow",
+    "saveRow",
 ]
 
-
-class EditGridTranslations(FormioStruct):
-    label: str = ""
-    description: str = ""
-    tooltip: str = ""
-    group_label: str = ""
-    add_another: str = ""
-    remove_row: str = ""
-    save_row: str = ""
-
-
-class EditGridExtensions(FormioStruct):
-    # some translatable properties need to be converted from camelcase to snake case,
-    # so we can't use BaseOpenFormsExtensions here.
-    translations: (
-        Mapping[SupportedLanguage, EditGridTranslations] | msgspec.UnsetType
-    ) = msgspec.UNSET
+EditGridExtensions = BaseOpenFormsExtensions[EditGridTranslatableProperties]
 
 
 class EditGridValidate(FormioStruct):
@@ -81,3 +66,32 @@ class EditGrid(Component, tag="editgrid"):
         test_with_trace(self.description, attribute="description")
         test_with_trace(self.group_label, attribute="group_label")
         test_with_trace(self.tooltip, attribute="tooltip")
+
+    def localize(self, language_code: SupportedLanguage, enabled: bool) -> None:
+        """
+        Apply the translations for the requested language code to the component.
+        """
+        if extensions := self.open_forms:
+            for prop, translation in extensions.iter_translations(
+                language_code, enabled
+            ):
+                match prop:
+                    case "label":
+                        self.label = translation
+                    case "description":
+                        self.description = translation
+                    case "tooltip":
+                        self.tooltip = translation
+                    case "groupLabel":
+                        self.group_label = translation
+                    case "addAnother":
+                        self.add_another = translation
+                    case "saveRow":
+                        self.save_row = translation
+                    case "removeRow":
+                        self.remove_row = translation
+                    case _:  # pragma: no cover
+                        assert_never(prop)
+
+        for item in self.faq_items:
+            item.localize(language_code, enabled)

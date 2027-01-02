@@ -7,11 +7,11 @@ from django.test import TransactionTestCase
 from django.utils.crypto import get_random_string
 from django.utils.translation import gettext as _
 
+from formio import ComponentDict, FormioConfig, to_python
 from formio.typing import MutableComponentValue
 from openforms.authentication.service import AuthAttribute
 from openforms.config.models import GlobalConfiguration
-from openforms.formio.service import FormioConfigurationWrapper
-from openforms.formio.typing import Component, FormioConfiguration
+from openforms.formio.typing import FormioConfiguration
 from openforms.forms.tests.factories import FormFactory, FormStepFactory
 from openforms.logging.models import TimelineLogProxy
 from openforms.plugins.exceptions import PluginNotEnabled
@@ -28,7 +28,7 @@ from .utils import get_test_register
 
 register = get_test_register()
 
-CONFIGURATION: FormioConfiguration = {
+CONFIGURATION: FormioConfiguration[ComponentDict] = {
     "display": "form",
     "components": [
         {
@@ -60,8 +60,10 @@ CONFIGURATION: FormioConfiguration = {
 
 
 def apply_prefill(
-    configuration: FormioConfiguration, submission: "Submission", register=None
-) -> FormioConfiguration:
+    configuration: FormioConfiguration[ComponentDict],
+    submission: "Submission",
+    register=None,
+) -> FormioConfiguration[ComponentDict]:
     # apply_prefill used to be a public function in openforms.prefill, which became
     # obsolete after introducing the variables feature and has therefore been removed.
     # The prefill is now calculated on submission start and stored in the variable values
@@ -75,8 +77,9 @@ def apply_prefill(
     configuration = deepcopy(configuration)
     _submission = Submission.objects.get(pk=submission.pk)
     prefill_variables(_submission, register=register)
-    inject_prefill(FormioConfigurationWrapper(configuration), _submission)
-    return configuration
+    config = FormioConfig(name="<test>", components=configuration["components"])
+    inject_prefill(config, _submission)
+    return {"components": to_python(config.components)}
 
 
 class PrefillHookTests(TransactionTestCase):
@@ -85,7 +88,7 @@ class PrefillHookTests(TransactionTestCase):
         return_value={"naam.voornamen": "John", "naam.geslachtsnaam": "Dodo"},
     )
     def test_fetch_values_with_multiple_people(self, m_haal_centraal):
-        components: Sequence[Component] = [
+        components: Sequence[ComponentDict] = [
             {
                 "key": "mainPersonName",
                 "type": "textfield",
@@ -132,7 +135,7 @@ class PrefillHookTests(TransactionTestCase):
         return_value={"bezoekadres.postcode": "1111 AA"},
     )
     def test_fetch_values_with_legal_entity_and_person(self, m_kvk, m_haal_centraal):
-        components: Sequence[Component] = [
+        components: Sequence[ComponentDict] = [
             {
                 "key": "companyPostcode",
                 "type": "postcode",
@@ -508,13 +511,13 @@ class PrefillHookTests(TransactionTestCase):
         Ensure that values retrieved from prefill plugins are normalized according
         to the postal code inputMask.
         """
-        configuration: FormioConfiguration = {
+        configuration: FormioConfiguration[ComponentDict] = {
             "components": [
                 {
                     "type": "postcode",
                     "key": "postcode",
                     "label": "postcode",
-                    "inputMask": "9999 AA",  # type: ignore - can't narrow to postcode component
+                    "inputMask": "9999 AA",
                     "prefill": {
                         "plugin": "postcode",
                         "attribute": "static",
@@ -618,7 +621,7 @@ class PrefillHookTests(TransactionTestCase):
         self.assertEqual("123123123", result)
 
     def test_prefill_logging_with_mismatching_login_method(self):
-        components: Sequence[Component] = [
+        components: Sequence[ComponentDict] = [
             {
                 "key": "mainPersonName",
                 "type": "textfield",
@@ -654,7 +657,7 @@ class PrefillHookTests(TransactionTestCase):
         self.assertFalse(TimelineLogProxy.objects.exists())
 
     def test_prefill_skipped_exception(self):
-        components: Sequence[Component] = [
+        components: Sequence[ComponentDict] = [
             {
                 "key": "mainPersonName",
                 "type": "textfield",
@@ -690,7 +693,7 @@ class PrefillHookTests(TransactionTestCase):
         self.assertEqual(field["defaultValue"], "")
 
     def test_prefill_generic_exception(self):
-        components: Sequence[Component] = [
+        components: Sequence[ComponentDict] = [
             {
                 "key": "mainPersonName",
                 "type": "textfield",

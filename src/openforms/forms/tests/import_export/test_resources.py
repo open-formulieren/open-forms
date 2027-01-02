@@ -265,12 +265,13 @@ class WMSTileLayerResourceTests(TestCase):
                             "polyline": False,
                         },
                         "overlays": [
-                            # This is some weird configuration without the UUID, but
-                            # technically valid.
+                            # This is some weird configuration with an empty UUID,
+                            # but technically valid. Empty strings don't pass formio
+                            # component validation.
                             {
                                 "url": "",
                                 "type": "wms",
-                                "uuid": "",
+                                "uuid": None,
                                 "label": "Overlay 1",
                                 "layers": ["layer1"],
                             },

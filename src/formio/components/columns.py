@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Literal
 
-from ..base_component import Component, FormioStruct
+from ..base_component import Component, FormioStruct, SupportedLanguage
 from ..templating import TestWithTrace
 
 
@@ -24,4 +24,7 @@ class Columns(Component, tag="columns"):
         pass
 
     def _test_templates(self, test_with_trace: TestWithTrace) -> None:
+        pass
+
+    def localize(self, language_code: SupportedLanguage, enabled: bool) -> None:
         pass

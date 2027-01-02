@@ -1,11 +1,19 @@
-from collections.abc import Iterable, Iterator, MutableSet, Sequence
+from collections.abc import Iterable, Iterator, Mapping, MutableSet, Sequence
 from itertools import pairwise
 from string import ascii_letters, digits
-from typing import get_args, get_type_hints
+from typing import assert_never, get_args, get_type_hints
 
 import msgspec
 from hypothesis import reject, strategies as st
+from typing_extensions import TypeForm
 
+from ..base_component import (
+    FAQItem,
+    FAQItemExtensions,
+    FAQItemTranslatableProperties,
+    FAQItemTranslations,
+    SupportedLanguage,
+)
 from ..components import (
     AnyComponent,
     Column,
@@ -39,12 +47,89 @@ def formio_key():
     return st.from_regex(r"\A(\w|\w[\w.\-]{0,98}\w)\Z", alphabet=alphabet)
 
 
-def _text() -> st.SearchStrategy[str]:
+def _text(min_size: int = 0) -> st.SearchStrategy[str]:
     # No null bytes - these values end up in JSONB columns in Postgres.
     return st.text(
         alphabet=st.characters(codec="utf-8", exclude_characters="\x00"),
+        min_size=min_size,
         max_size=50,
     )
+
+
+def language_code_like():
+    return st.text(
+        alphabet=st.characters(codec="utf-8", exclude_characters="\x00"),
+        min_size=2,
+        max_size=2,
+    )
+
+
+@st.composite
+def translations[T](
+    draw: st.DrawFn,
+    properties: TypeForm[T],
+) -> Mapping[SupportedLanguage, Mapping[T, str]]:
+    """
+    A search strategy that produces translation configuration for a component.
+    """
+    language_codes: list[SupportedLanguage] = draw(
+        st.lists(
+            st.from_type(SupportedLanguage),  # pyright: ignore[reportArgumentType]
+            min_size=1,
+            unique=True,
+        ),
+    )
+    translations: dict[SupportedLanguage, Mapping[T, str]] = {}
+    for language_code in language_codes:
+        translated_properties: list[T] = draw(
+            st.lists(
+                st.from_type(properties),  # pyright: ignore[reportArgumentType]
+                min_size=1,
+                unique=True,
+            ),
+        )
+        translations[language_code] = {
+            property: draw(_text(min_size=1)) for property in translated_properties
+        }
+    return translations
+
+
+@st.composite
+def faq_item(
+    draw: st.DrawFn,
+    with_translations: bool | None = None,
+) -> FAQItem:
+    _translations: FAQItemTranslations | msgspec.UnsetType = msgspec.UNSET
+    has_translations: bool
+    match with_translations:
+        case True:
+            has_translations = True
+        case False:
+            has_translations = False
+        case None:
+            has_translations = draw(st.booleans())
+        case _:  # pragma: no cover
+            assert_never(has_translations)
+
+    if has_translations:
+        _translations = draw(translations(FAQItemTranslatableProperties))
+
+    include_extensions = has_translations or draw(st.booleans())
+    extensions = (
+        FAQItemExtensions(translations=_translations)
+        if include_extensions
+        else msgspec.UNSET
+    )
+    return FAQItem(
+        # XXX: this currently does not generate unique values
+        id=draw(_text(min_size=1)),
+        label=draw(_text(min_size=1)),
+        content=draw(_text(min_size=1)),
+        open_forms=extensions,
+    )
+
+
+st.register_type_strategy(FAQItem, faq_item())
 
 
 @st.composite

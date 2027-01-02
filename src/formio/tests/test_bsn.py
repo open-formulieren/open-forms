@@ -2,10 +2,14 @@ from datetime import date, datetime, time
 from pathlib import Path
 from unittest import TestCase
 
+import msgspec
 from hypothesis import given, strategies as st
 
 from .. import BSN, get_template_trace_context, supports_multiple
+from ..base_component import FAQItem, PropertyTranslations, SupportedLanguage
+from ..components.bsn import BSNExtensions, BSNTranslatableProperties
 from .helpers import ComponentAssertions, load_json
+from .search_strategies import faq_item as st_faq_item, language_code_like, translations
 
 TEST_FILES = Path(__file__).parent.resolve() / "files" / "bsn"
 
@@ -154,3 +158,100 @@ class BSNTests(ComponentAssertions, TestCase):
         component.set_default_value(new_default_value)
 
         self.assertEqual(component.default_value, original_default_value)
+
+    @given(
+        language_code=...,
+        translations=translations(BSNTranslatableProperties),
+        faq_item=st_faq_item(with_translations=True),
+    )
+    def test_localize_assigns_translations_to_component(
+        self,
+        language_code: SupportedLanguage,
+        translations: PropertyTranslations[BSNTranslatableProperties],
+        faq_item: FAQItem,
+    ):
+        component = BSN(
+            key="bsn",
+            label="untranslated",
+            open_forms=BSNExtensions(translations=translations),
+            faq_items=[faq_item],
+        )
+        expected_translations = translations.get(language_code, {})
+        for property in expected_translations:
+            setattr(component, property, "untranslated")
+        assert faq_item.open_forms
+        assert faq_item.open_forms.translations
+        expected_faq_item_translations = faq_item.open_forms.translations.get(
+            language_code, {}
+        )
+
+        component.localize(language_code, enabled=True)
+
+        # check the component translations
+        translated_properties = {
+            prop: getattr(component, prop) for prop in expected_translations
+        }
+        self.assertEqual(translated_properties, expected_translations)
+        # check the faq item translations
+        translated_faq_item_properties = {
+            prop: getattr(component.faq_items[0], prop)
+            for prop in expected_faq_item_translations
+        }
+        self.assertEqual(translated_faq_item_properties, expected_faq_item_translations)
+
+    @given(
+        enabled=...,
+        language_code=...,
+        translations=st.one_of(
+            [translations(BSNTranslatableProperties), st.just(msgspec.UNSET)]
+        ),
+        include_extensions=...,
+        faq_item=...,
+    )
+    def test_localize_always_clears_metadata(
+        self,
+        enabled: bool,
+        language_code: SupportedLanguage,
+        translations: PropertyTranslations[BSNTranslatableProperties]
+        | msgspec.UnsetType,
+        include_extensions: bool,
+        faq_item: FAQItem | None,
+    ):
+        component = BSN(key="bsn", label="untranslated")
+        if translations or include_extensions:
+            component.open_forms = BSNExtensions(translations=translations)
+        if faq_item is not None:
+            component.faq_items = [faq_item]
+
+        component.localize(language_code, enabled)
+
+        if component.open_forms:
+            self.assertIs(component.open_forms.translations, msgspec.UNSET)
+
+        if faq_item is not None:
+            if faq_item.open_forms:
+                self.assertIs(faq_item.open_forms.translations, msgspec.UNSET)
+            else:
+                self.assertIs(faq_item.open_forms, msgspec.UNSET)
+
+    @given(
+        language_code=language_code_like(),
+        translations=translations(BSNTranslatableProperties),
+        faq_item=st_faq_item(with_translations=True),
+    )
+    def test_does_not_crash_for_unknown_language_codes(
+        self,
+        language_code: str,
+        translations: PropertyTranslations[BSNTranslatableProperties],
+        faq_item: FAQItem,
+    ):
+        component = BSN(
+            key="bsn",
+            label="untranslated",
+            open_forms=BSNExtensions(translations=translations),
+            faq_items=[faq_item],
+        )
+
+        result = component.localize(language_code, enabled=True)  # pyright: ignore[reportArgumentType]
+
+        self.assertIsNone(result)
